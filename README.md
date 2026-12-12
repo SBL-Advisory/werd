@@ -2,11 +2,40 @@
 
 A daily portion of remembrance and worship. A free, offline, Arabic-first Android app for prayer times, daily Azkar and the Qibla. No ads, accounts, tracking or backend.
 
-Status: planning and foundation. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+Status: in development. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 - Product spec: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md)
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
 - Content sources and what may be committed: [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md)
 - Design: [docs/design/](docs/design/)
+
+## Develop
+
+Werd is an Expo app (SDK 58, React Native New Architecture, Expo Router). It uses native modules, so it runs as a development build, not in Expo Go.
+
+Requirements: Node 24 (see `.nvmrc`), JDK 17, and the Android SDK with an emulator or a phone with USB debugging.
+
+```bash
+npm ci                 # install exact locked versions
+npm run android        # build the development app and run it on the emulator or phone
+npm start              # start Metro for an installed development build
+```
+
+Checks, also run in CI on every pull request:
+
+```bash
+npm run check          # all of the below
+npm run typecheck      # TypeScript, strict
+npm run lint           # ESLint, including the start/end-only layout rule
+npm run format:check   # Prettier
+npm test               # Jest
+npm run check:no-content   # fails if private content files are tracked
+```
+
+Add packages with `npx expo install <package>` so versions match the SDK. The `android/` and `ios/` folders are generated and never committed.
+
+Production builds remove the internet permission. The app config reads `EAS_BUILD_PROFILE`: when it is `production`, `android.permission.INTERNET` is blocked from the merged manifest.
+
+## License
 
 Code is MIT licensed. Religious texts are not part of this repository.
