@@ -15,6 +15,19 @@ export function memoryDatabase(): Database & { raw: DatabaseSync } {
       (raw.prepare(source).get(...params) as T | undefined) ?? null,
     getAllAsync: async <T>(source: string, ...params: SqlValue[]) =>
       raw.prepare(source).all(...params) as T[],
+    // Node's SQLite has one connection; tests run statements one at a time.
+    withExclusiveTransactionAsync: async (task) => {
+      raw.exec('BEGIN');
+      try {
+        await task({
+          runAsync: async (source, ...params: SqlValue[]) => raw.prepare(source).run(...params),
+        });
+        raw.exec('COMMIT');
+      } catch (error) {
+        raw.exec('ROLLBACK');
+        throw error;
+      }
+    },
     withTransactionAsync: async (task) => {
       raw.exec('BEGIN');
       try {

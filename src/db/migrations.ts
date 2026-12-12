@@ -43,6 +43,27 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE user_location ADD COLUMN display_name_ar TEXT;
     `,
   },
+  {
+    version: 3,
+    description: 'Azkar progress, favorites and My Werd',
+    sql: `
+      CREATE TABLE azkar_progress (
+        day TEXT NOT NULL,
+        list_id TEXT NOT NULL,
+        item_id TEXT NOT NULL,
+        count INTEGER NOT NULL CHECK (count >= 0),
+        PRIMARY KEY (day, list_id, item_id)
+      );
+      CREATE TABLE favorites (
+        item_id TEXT PRIMARY KEY NOT NULL,
+        added_at TEXT NOT NULL
+      );
+      CREATE TABLE my_werd (
+        item_id TEXT PRIMARY KEY NOT NULL,
+        position INTEGER NOT NULL
+      );
+    `,
+  },
 ];
 
 export const LATEST_VERSION = MIGRATIONS.at(-1)?.version ?? 0;

@@ -78,11 +78,13 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 - [ ] Run the background top-up in a fresh process on a device; WorkManager re-registers its job on each start, which defeats a forced run from adb
 
 ### Step 7 - Azkar, My Werd, home (M4)
-- [ ] Collections: Waking, Morning, Evening, After prayer, Sleep, plus the full library
-- [ ] Reader and counter, progress, reset, favorites, text size, copy and share with reference
-- [ ] My Werd: an ordered personal daily list with its own progress
-- [ ] Time-aware home card that suggests the fitting list and never hides any
-- [ ] Unreviewed-content banner in development builds, release gate in CI
+- [x] Collections: Waking, Morning and evening (one list, as both sources give it), After prayer, Sleep, plus the full library
+- [x] Reader and counter, progress, reset, favorites, text size, copy and share with reference
+- [x] My Werd: an ordered personal daily list with its own progress
+- [x] Time-aware home card that suggests the fitting list and never hides any
+- [x] Unreviewed-content banner in development builds, release gate in the app config (a production build fails without a signed-off bundle)
+- [ ] Open, for the content review: whether to split Morning and Evening into two lists with Dorar's evening wording shown in the evening
+- [ ] Open, for the content review: English section names for the library (titles are Dorar's Arabic in both languages for now)
 
 ### Step 8 - Qibla (M5)
 - [ ] Bearing calculation with independent fixtures

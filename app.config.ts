@@ -1,3 +1,6 @@
+import { existsSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+
 import type { ExpoConfig } from 'expo/config';
 
 export const APP_ID = 'com.sbladvisory.werd';
@@ -53,8 +56,34 @@ const fontPlugin: [string, Record<string, unknown>] = [
   },
 ];
 
-export function buildAppConfig(buildProfile: string | undefined): ExpoConfig {
+/** What the release gate needs to know about the generated Azkar bundle. */
+export type ContentStatus = { placeholder: boolean; signedOff: boolean } | null;
+
+const BUNDLE = path.join(__dirname, 'src', 'content', 'generated', 'azkar-bundle.json');
+
+/** Reads the generated bundle's flags, or null when it has not been built. */
+export function readContentStatus(file = BUNDLE): ContentStatus {
+  if (!existsSync(file)) return null;
+  const bundle = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+  return { placeholder: bundle.placeholder === true, signedOff: bundle.signedOff === true };
+}
+
+/**
+ * The release gate: a production build needs the real Azkar, reviewed and
+ * signed off. Development builds show unreviewed content behind a banner.
+ */
+export function assertReleasableContent(status: ContentStatus): void {
+  if (!status) throw new Error('Release gate: the Azkar bundle has not been built.');
+  if (status.placeholder) throw new Error('Release gate: the Azkar bundle is a placeholder.');
+  if (!status.signedOff) throw new Error('Release gate: the Azkar content is not signed off.');
+}
+
+export function buildAppConfig(
+  buildProfile: string | undefined,
+  contentStatus: () => ContentStatus = readContentStatus,
+): ExpoConfig {
   const isProduction = buildProfile === 'production';
+  if (isProduction) assertReleasableContent(contentStatus());
 
   return {
     name: 'Werd',

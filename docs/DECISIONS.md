@@ -59,4 +59,12 @@ Each entry: the decision, why, and what would change it. Newest first within eac
 | Notifications are off until turned on. Once on, the five prayers alert at their time; sunrise and the Azkar reminders stay off until chosen | No permission prompt without a reason the user has seen. Sunrise is not a prayer |
 | Azkar reminders follow Fajr (morning), Asr (evening) and Isha (sleep) by a chosen number of minutes, or ring at a clock time in the location's zone | The times of morning and evening azkar are counted from these prayers. A fixed clock time suits people who prefer it |
 | The app starts from its own `index.ts`, which defines the background task before Expo Router loads | Android may start the app in the background for the task alone; the task must be defined before anything else runs |
+| Morning and evening azkar are one list, as both sources give them, with the source's own morning and evening notes shown in the text | Splitting them needs the evening wording matched item by item, which is a content review decision |
+| English translations are kept in the bundle but not shown | The translation's reuse permission has not been answered |
+| Azkar progress is per list and per day in the location's zone, kept for seven days. The same zikr counted in two lists counts separately | A day's werd starts fresh; a zikr can belong to more than one list |
+| The home card suggests: after-prayer azkar for 20 minutes after each prayer, waking azkar in the 90 minutes before Fajr, morning from Fajr to Dhuhr, evening from Asr to Isha, sleep from Isha until the waking window. Between Dhuhr and Asr it lists the daily lists | A suggestion, not a ruling: every list is always one tap away |
+| Tapping a reminder opens its list; the route is read from the notification's ID, not from its data | Alarms already scheduled keep working without being scheduled again |
+| A production build fails in `app.config.ts` unless the Azkar bundle exists, is not the placeholder and is signed off | The release gate cannot be skipped by forgetting a CI step |
+| `.easignore` sends the generated Azkar bundle with an EAS build; the source CSVs stay local | EAS uploads by `.gitignore` otherwise, and a cloud build would have no Azkar |
+| The reader hides the source's own item numbers ("5-") and copied text leaves them out | They count within the source's sections, so in a merged list they read as gaps and repeats |
 | Stacked pull requests, run without stopping after the design pick | Owner's instruction for this project |

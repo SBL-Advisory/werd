@@ -1,0 +1,46 @@
+# EAS uploads by this file instead of .gitignore. It is .gitignore except that
+# the generated Azkar bundle is sent, so a cloud build can pass the release gate.
+# The source CSVs and content-source/ stay local.
+
+# Private Azkar sources and anything generated from them (see docs/CONTENT_SOURCES.md)
+*.csv
+content-source/
+src/content/generated/*
+!src/content/generated/azkar-bundle.json
+.content-cache/
+
+# Dependencies and builds
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+*.apk
+*.aab
+
+# Local env and signing
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+credentials.json
+
+# Tooling
+coverage/
+*.log
+.DS_Store
+Thumbs.db
+
+# Expo and native tooling
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.metro-health-check*
+*.tsbuildinfo
