@@ -1,4 +1,10 @@
-import { assertReleasableContent, buildAppConfig } from '../app.config';
+import {
+  assertReleasableContent,
+  buildAppConfig,
+  stripUnused,
+  UNUSED_COMPONENTS,
+  UNUSED_PERMISSIONS,
+} from '../app.config';
 
 const signed = () => ({ placeholder: false, signedOff: true });
 
@@ -35,5 +41,50 @@ describe('buildAppConfig', () => {
 
   it('does not check content for development builds', () => {
     expect(() => buildAppConfig('development', () => null)).not.toThrow();
+  });
+});
+
+describe('stripUnused', () => {
+  const manifest = () => ({
+    manifest: {
+      $: { 'xmlns:android': 'http://schemas.android.com/apk/res/android' },
+      'uses-permission': [
+        { $: { 'android:name': 'android.permission.POST_NOTIFICATIONS' } },
+        { $: { 'android:name': 'com.google.android.c2dm.permission.RECEIVE' } },
+      ],
+      application: [
+        {
+          $: { 'android:name': '.MainApplication' },
+          service: [{ $: { 'android:name': 'com.example.KeptService' } }],
+        },
+      ],
+    },
+  });
+
+  it('marks every unused permission and component for removal and keeps the rest', () => {
+    const result = stripUnused(manifest() as never) as unknown as ReturnType<typeof manifest>;
+    const root = result.manifest;
+    expect(root.$).toHaveProperty('xmlns:tools');
+    const permissions = root['uses-permission'];
+    expect(permissions).toContainEqual({
+      $: { 'android:name': 'android.permission.POST_NOTIFICATIONS' },
+    });
+    for (const name of UNUSED_PERMISSIONS) {
+      expect(permissions).toContainEqual({ $: { 'android:name': name, 'tools:node': 'remove' } });
+    }
+    // The library's own entry is replaced by the removal, not kept beside it.
+    expect(
+      permissions.filter(
+        (p) => p.$['android:name'] === 'com.google.android.c2dm.permission.RECEIVE',
+      ),
+    ).toHaveLength(1);
+
+    const app = root.application[0] as unknown as Record<string, { $: Record<string, string> }[]>;
+    expect(app.service).toContainEqual({ $: { 'android:name': 'com.example.KeptService' } });
+    for (const [tag, names] of Object.entries(UNUSED_COMPONENTS)) {
+      for (const name of names) {
+        expect(app[tag]).toContainEqual({ $: { 'android:name': name, 'tools:node': 'remove' } });
+      }
+    }
   });
 });

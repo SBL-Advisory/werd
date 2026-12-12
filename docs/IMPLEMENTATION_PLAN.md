@@ -25,7 +25,8 @@ Werd is a free, offline, Arabic-first Android app for prayer times, daily Azkar 
 | 6 | M3: notifications | L |
 | 7 | M4: Azkar, My Werd, time-aware home | L |
 | 8 | M5: Qibla | M |
-| 9 | M6: quality and release preparation | L |
+| 9 | M6: home screen widgets | L |
+| 10 | M7: quality and release preparation | L |
 
 Notifications come before Azkar: they carry the most technical risk, and the content needs time for permission and sign-off.
 
@@ -91,11 +92,29 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 - [ ] Heading adapter, smoothing, accuracy and calibration states, offline declination
 - [ ] Degrees fallback and interference note
 
-### Step 9 - Quality and release (M6)
+### Step 9 - Home screen widgets (M6)
+Native Android widgets that work without opening the app, offline, in Arabic and English, light and dark.
+
+- [ ] Prayer widget in three sizes:
+  - small: the next prayer, its time and a live countdown
+  - wide: the five prayers and sunrise in a row with their times, the next one highlighted, the countdown, and a bar showing how far the time between the previous and the next prayer has gone
+  - large: the date (Gregorian and Hijri) and place, then each prayer on its own line with its time and "passed", "now" or the time left
+- [ ] Live countdown: the next prayer counts down, and for a while after a prayer begins the widget shows the time since it began (for example "Maghrib began 12 min ago"). Uses Android's built-in chronometer in the widget, which ticks every second without waking the app or draining the battery
+- [ ] The widget redraws itself at each prayer time and at midnight with an alarm, so the highlighted prayer and the date are always right, also after a reboot or a change of time zone
+- [ ] Data: the app writes the coming days' prayer times, the place, the language and the theme to the widget's storage whenever it syncs notifications. The widget never calculates or reads the network
+- [ ] Tapping the widget opens the prayer times; tapping the countdown area opens the suggested Azkar list
+- [ ] Azkar widget: the list suggested for the time of day and today's progress, opening the reader
+- [ ] Built as a local Expo module in Kotlin (`AppWidgetProvider` and `RemoteViews`) with a config plugin, so `android/` stays generated
+- [ ] Spike first (S5): read the Expo SDK docs for local modules and widgets, and confirm the chronometer countdown on Android 13 to 16, including Samsung's launcher
+- [ ] Unit tests for choosing the previous, current and next prayer from the stored times (JS side, and Kotlin tests for the widget side)
+- [ ] Later, with the iOS app: WidgetKit widgets with the same layouts and a live timer, and lock screen widgets
+
+### Step 10 - Quality and release (M7)
 - [ ] Accessibility, offline, performance and migration passes
 - [ ] Tablet layout: limit the content width (seen on a 1200 px wide Samsung tablet, where rows span the full screen)
 - [ ] Privacy policy on GitHub Pages, in-app privacy and sources pages, attributions
 - [ ] Signing, store listing, screenshots, Data safety form, internal testing track
+- [ ] Closed test with at least 12 testers for 14 days in a row before production can be requested. Line up the testers early
 - [ ] Release gate green with content signed off
 
 ## Verification
