@@ -36,6 +36,22 @@ Add packages with `npx expo install <package>` so versions match the SDK. The `a
 
 Production builds remove the internet permission. The app config reads `EAS_BUILD_PROFILE`: when it is `production`, `android.permission.INTERNET` is blocked from the merged manifest.
 
+### Content
+
+The Azkar come from private sources in the `SBL-Advisory/werd-content` repository (see [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md)). With it cloned next to this repo, or `WERD_CONTENT_DIR` pointing to it:
+
+```bash
+npm run content:import         # verify the sources' hashes and print their shape
+npm run content:build          # build the bundle and the review report
+npm run content:release-check  # fails until the review is complete and signed off
+```
+
+Without access, `npm run content:placeholder` writes a bundle with placeholder text so the app still runs.
+
+### Windows
+
+The native build can exceed Windows' 260-character path limit in CMake 3.22's ninja. Enable long paths in Windows, install CMake 3.31 or newer from the Android SDK Manager, and point `cmake.dir` in `android/local.properties` at it.
+
 ## License
 
 Code is MIT licensed. Religious texts are not part of this repository.

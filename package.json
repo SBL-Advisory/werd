@@ -15,7 +15,11 @@
     "test": "jest",
     "test:watch": "jest --watch",
     "check:no-content": "node scripts/check-no-content.mjs",
-    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run check:no-content"
+    "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run check:no-content",
+    "content:import": "tsx scripts/content/import.ts",
+    "content:build": "tsx scripts/content/build.ts",
+    "content:release-check": "tsx scripts/content/build.ts --release",
+    "content:placeholder": "tsx scripts/content/placeholder.ts"
   },
   "dependencies": {
     "expo": "~58.1.3",
@@ -28,12 +32,14 @@
     "react-dom": "19.3.0",
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
-    "react-native-screens": "~4.31.0"
+    "react-native-screens": "~4.31.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@testing-library/react-native": "14.1.1",
     "@types/jest": "30.0.0",
     "@types/react": "~19.3.0",
+    "csv-parse": "7.0.3",
     "eslint": "9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "10.2.0",
@@ -41,6 +47,7 @@
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "prettier": "3.10.2",
+    "tsx": "4.23.15",
     "typescript": "~6.0.3"
   },
   "jest": {
