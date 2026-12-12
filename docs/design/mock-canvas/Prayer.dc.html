@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Prayer times screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Aref+Ruqaa:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;family=Scheherazade+New:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.ink}}; font-family: {{t.ui}}; display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 20px 20px 0">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: {{t.brand}}; font-size: 28px; font-weight: 700; line-height: 1.3">مواقيت الصلاة</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{t.muted}}">السبت ١٢ ديسمبر ٢٠٢٦، [التاريخ الهجري]</p>
+<a href="#" style="align-self: flex-start; min-height: 36px; display: flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 18px; background: {{t.surface2}}; text-decoration: none; font-size: 13px; color: {{t.ink}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"></path><circle cx="12" cy="10" r="2"></circle></svg>الموقع: مثال توضيحي، تغيير</a>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0; background: {{t.surface}}; border: {{t.cardBorder}}; border-radius: {{t.radius}}; overflow: hidden">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="6">
+<li style="min-height: 58px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 16px; background: {{r.bg}}; color: {{r.ink}}; border-bottom: 1px solid {{t.line}}">
+<div style="display: flex; flex-direction: column; gap: 0">
+<span style="font-size: 17px; font-weight: {{r.weight}}">{{r.name}}</span>
+<span style="font-size: 12px; opacity: .85">{{r.note}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: 19px; font-weight: 600">{{r.time}}</span>
+<button aria-label="{{r.bellLabel}}" style="width: 44px; height: 44px; border: 0; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center; padding: 0; opacity: {{r.bellOpacity}}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{r.bell}}"></path></svg></button>
+</div>
+</li>
+</sc-for>
+</ul>
+<div style="background: {{t.surface}}; border: {{t.cardBorder}}; border-radius: {{t.radius}}; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{t.muted}}">طريقة الحساب</span><span style="font-weight: 600">رابطة العالم الإسلامي</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span style="color: {{t.muted}}">صلاة العصر</span><span style="font-weight: 600">الجمهور</span></div>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 22px; border: 1.5px solid {{t.accent}}; color: {{t.accent}}; text-decoration: none; font-size: 15px; font-weight: 600">تغيير إعدادات الحساب</a>
+</div>
+<p style="margin: 0; display: flex; align-items: center; gap: 8px; font-size: 13px; color: {{t.muted}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{t.accent}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg>التنبيهات مجدولة حتى ٢٦ ديسمبر</p>
+</div>
+<nav aria-label="التنقل الرئيسي" style="position: absolute; inset-inline: 0; bottom: 0; height: 74px; background: {{t.surface}}; border-top: 1px solid {{t.line}}; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+<a href="#" aria-current="{{tab.current}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{tab.color}}; font-size: 12px; font-weight: {{tab.weight}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tab.icon}}"></path></svg>
+<span>{{tab.label}}</span>
+</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"t":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = this.props.t ?? { bg: '#F2F5F1', surface: '#FFFFFF', surface2: '#E6EEE8', ink: '#0E2A22', muted: '#4F6159', accent: '#0F5B45', onAccent: '#FFFFFF', line: '#D5DED8', radius: '16px', ui: "'Noto Kufi Arabic', sans-serif", brand: "'Amiri', serif", cardBorder: '1px solid #D5DED8' };
+    const bellOn = 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0';
+    const bellOff = bellOn + 'M4 4l16 16';
+    const list = [
+      ['الفجر', '٥:٠٧ ص', 'تنبيه عند الأذان', true],
+      ['الشروق', '٦:٢٩ ص', 'بدون تنبيه', false],
+      ['الظهر', '١١:٥٤ ص', 'تنبيه عند الأذان', true],
+      ['العصر', '٣:١٨ م', 'القادمة، بعد ١ س ٢٤ د', true],
+      ['المغرب', '٥:٤١ م', 'تنبيه قبل ١٠ دقائق', true],
+      ['العشاء', '٧:٠١ م', 'تنبيه عند الأذان', true],
+    ];
+    const rows = list.map(([name, time, note, on], i) => {
+      const next = i === 3;
+      return { name, time, note, bell: on ? bellOn : bellOff, bellOpacity: on ? 1 : 0.55,
+        bellLabel: on ? 'تنبيه ' + name + ' مفعّل' : 'تنبيه ' + name + ' متوقف',
+        bg: next ? t.accent : 'transparent', ink: next ? t.onAccent : t.ink, weight: next ? 700 : 500 };
+    });
+    const icons = { home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', prayer: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', azkar: 'M4 5h6a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM20 5h-6a2 2 0 0 0-2 2v12h6a2 2 0 0 0 2-2z', qibla: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM15 9l-2 4-4 2 2-4z' };
+    const tab = (key, label, on) => ({ label, icon: icons[key], current: on ? 'page' : 'false', color: on ? t.accent : t.muted, weight: on ? 600 : 400 });
+    return { t, rows, tabs: [tab('home', 'الرئيسية', false), tab('prayer', 'الصلاة', true), tab('azkar', 'الأذكار', false), tab('qibla', 'القبلة', false)] };
+  }
+}
+</script>
+</body>
+</html>

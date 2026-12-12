@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Azkar reader screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Aref+Ruqaa:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;family=Scheherazade+New:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; background: {{t.bg}}; color: {{t.ink}}; font-family: {{t.ui}}; display: flex; flex-direction: column; gap: 12px; padding: 12px 20px 20px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<a href="#" aria-label="رجوع" style="width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; color: {{t.ink}}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></a>
+<h1 style="margin: 0; font-family: {{t.brand}}; font-size: 22px; font-weight: 700">أذكار الصباح</h1>
+<button aria-label="إضافة إلى المفضلة" style="width: 44px; height: 44px; border: 0; background: transparent; color: {{t.accent}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: {{t.muted}}">الذكر ٤ من ٢٣</span>
+<div style="height: 4px; border-radius: 2px; background: {{t.surface2}}"><div style="height: 4px; width: 17%; border-radius: 2px; background: {{t.accent}}"></div></div>
+</div>
+<article style="background: {{t.surface}}; border: {{t.cardBorder}}; border-radius: {{t.radius}}; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+<p style="margin: 0; font-family: {{t.text}}; font-size: 25px; line-height: 1.9; text-align: center">[نص الذكر من ملف المحتوى الخاص]</p>
+<span style="align-self: center; padding: 4px 14px; border-radius: 14px; background: {{t.surface2}}; font-size: 13px; color: {{t.ink}}">[عدد المرات]</span>
+<p dir="ltr" lang="en" style="margin: 0; font-family: Georgia, serif; font-size: 13px; line-height: 1.55; color: {{t.muted}}; text-align: left">[English translation from the private content file]</p>
+<div style="height: 1px; background: {{t.line}}"></div>
+<p style="margin: 0; font-size: 12px; line-height: 1.7; color: {{t.muted}}">المصدر: [التخريج]</p>
+<a href="#" style="font-size: 13px; font-weight: 600; color: {{t.accent}}; min-height: 32px; display: flex; align-items: center">عرض الدليل والتخريج</a>
+</article>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px">
+<button aria-label="اضغط للعد، بقي مرتان" style="width: 116px; height: 116px; border-radius: 58px; border: 0; padding: 0; background: {{t.accent}}; color: {{t.onAccent}}; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; box-shadow: 0 0 0 6px {{t.surface2}}, 0 0 0 7px {{t.line}}; font-family: {{t.ui}}">
+<span style="font-size: 40px; font-weight: 600; line-height: 1.1">٢</span>
+<span style="font-size: 12px">اضغط للعدّ</span>
+</button>
+<span style="font-size: 13px; color: {{t.muted}}">قرأته مرة من ثلاث</span>
+</div>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto">
+<div style="display: flex; gap: 8px">
+<button aria-label="تصغير الخط" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 14px; font-family: {{t.ui}}">أ-</button>
+<button aria-label="تكبير الخط" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; font-size: 18px; font-family: {{t.ui}}">أ+</button>
+<button aria-label="مشاركة" style="width: 44px; height: 44px; border-radius: 22px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M5 13v6h14v-6"></path></svg></button>
+</div>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; gap: 6px; padding: 0 18px; border-radius: 22px; background: {{t.surface2}}; color: {{t.ink}}; text-decoration: none; font-size: 15px; font-weight: 600">التالي<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"t":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = this.props.t ?? { bg: '#F2F5F1', surface: '#FFFFFF', surface2: '#E6EEE8', ink: '#0E2A22', muted: '#4F6159', accent: '#0F5B45', onAccent: '#FFFFFF', line: '#D5DED8', radius: '16px', ui: "'Noto Kufi Arabic', sans-serif", text: "'Amiri', serif", brand: "'Amiri', serif", cardBorder: '1px solid #D5DED8' };
+    return { t };
+  }
+}
+</script>
+</body>
+</html>

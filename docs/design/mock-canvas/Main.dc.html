@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Werd - logos and palettes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Aref+Ruqaa:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;family=Scheherazade+New:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3b4a6b}a:hover{color:#1d2740}
+</style>
+</helmet>
+<div style="width: 1440px; min-height: 1180px; box-sizing: border-box; padding: 56px; background: #ECEDEF; font-family: 'Inter', system-ui, sans-serif; color: #1A1D24; display: flex; flex-direction: column; gap: 32px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 style="margin: 0; font-size: 40px; font-weight: 600; letter-spacing: -0.5px">Werd <span style="font-family: 'Amiri', serif; font-weight: 700">ورد</span>: three directions</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5060; max-width: 760px">Each direction has a logo, a light and dark palette and its fonts. The boards below show four screens in Arabic plus the Azkar reader at night. Prayer times, bearing and location are illustrative, not calculated.</p>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4A5060; max-width: 330px; text-align: right">Recommended: <strong style="color: #1A1D24">A, Rosette</strong>. It carries both meanings of ورد, a rose and a daily portion, and holds up best at 16 px.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px">
+<sc-for list="{{dirs}}" as="d" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 20px; background: #FFFFFF; border-radius: 20px; padding: 24px; box-shadow: 0 1px 2px rgba(20,24,36,.06)">
+<div style="height: 240px; border-radius: 14px; background: {{d.tileBg}}; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{d.isA}}" hint-placeholder-val="{{ true }}">
+<svg width="150" height="150" viewBox="0 0 256 256" role="img" aria-label="Rosette mark"><path fill="{{d.mark}}" fill-rule="evenodd" d="M128 128 A64 64 0 0 1 128.00 28.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 57.29 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 228.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 128.00 228.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 28.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 57.29 A64 64 0 0 1 128 128 Z"></path><circle cx="128" cy="128" r="9" fill="{{d.mark2}}"></circle></svg>
+</sc-if>
+<sc-if value="{{d.isB}}" hint-placeholder-val="{{ false }}">
+<svg width="150" height="150" viewBox="0 0 256 256" role="img" aria-label="Sun path mark"><g transform="translate(0 6)"><path d="M44 168 A84 84 0 0 1 167.4 93.8" fill="none" stroke="{{d.mark}}" stroke-width="18" stroke-linecap="round"></path><circle cx="167.4" cy="93.8" r="22" fill="{{d.mark2}}"></circle><circle cx="200.7" cy="126" r="10" fill="{{d.mark}}"></circle><circle cx="212" cy="168" r="10" fill="{{d.mark}}"></circle></g></svg>
+</sc-if>
+<sc-if value="{{d.isC}}" hint-placeholder-val="{{ false }}">
+<svg width="150" height="150" viewBox="0 0 256 256" role="img" aria-label="Seal mark"><rect x="20" y="20" width="216" height="216" rx="18" fill="none" stroke="{{d.mark}}" stroke-width="10"></rect><rect x="38" y="38" width="180" height="180" rx="8" fill="none" stroke="{{d.mark}}" stroke-width="3"></rect><text x="128" y="150" text-anchor="middle" font-family="Aref Ruqaa, serif" font-size="112" font-weight="700" fill="{{d.mark2}}">ورد</text></svg>
+</sc-if>
+</div>
+<div style="display: flex; align-items: center; gap: 18px; color: #1A1D24">
+<span style="font-size: 12px; color: #4A5060">At size</span>
+<sc-if value="{{d.isA}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; align-items: flex-end; gap: 14px"><svg width="64" height="64" viewBox="0 0 256 256" aria-hidden="true"><path fill="{{d.mark}}" fill-rule="evenodd" d="M128 128 A64 64 0 0 1 128.00 28.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 57.29 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 228.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 128.00 228.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 28.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 57.29 A64 64 0 0 1 128 128 Z"></path></svg><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><path fill="{{d.mark}}" fill-rule="evenodd" d="M128 128 A64 64 0 0 1 128.00 28.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 57.29 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 228.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 128.00 228.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 28.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 57.29 A64 64 0 0 1 128 128 Z"></path></svg><svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><path fill="{{d.mark}}" fill-rule="evenodd" d="M128 128 A64 64 0 0 1 128.00 28.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 57.29 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 228.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 128.00 228.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 28.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 57.29 A64 64 0 0 1 128 128 Z"></path></svg></div>
+</sc-if>
+<sc-if value="{{d.isB}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-end; gap: 14px"><svg width="64" height="64" viewBox="0 0 256 256" aria-hidden="true"><path d="M44 174 A84 84 0 0 1 167.4 99.8" fill="none" stroke="{{d.mark}}" stroke-width="18" stroke-linecap="round"></path><circle cx="167.4" cy="99.8" r="22" fill="{{d.mark}}"></circle><circle cx="200.7" cy="132" r="10" fill="{{d.mark}}"></circle><circle cx="212" cy="174" r="10" fill="{{d.mark}}"></circle></svg><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><path d="M44 174 A84 84 0 0 1 167.4 99.8" fill="none" stroke="{{d.mark}}" stroke-width="18" stroke-linecap="round"></path><circle cx="167.4" cy="99.8" r="22" fill="{{d.mark}}"></circle><circle cx="200.7" cy="132" r="10" fill="{{d.mark}}"></circle><circle cx="212" cy="174" r="10" fill="{{d.mark}}"></circle></svg><svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><path d="M44 174 A84 84 0 0 1 167.4 99.8" fill="none" stroke="{{d.mark}}" stroke-width="22" stroke-linecap="round"></path><circle cx="167.4" cy="99.8" r="26" fill="{{d.mark}}"></circle></svg></div>
+</sc-if>
+<sc-if value="{{d.isC}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: flex-end; gap: 14px"><svg width="64" height="64" viewBox="0 0 256 256" aria-hidden="true"><rect x="20" y="20" width="216" height="216" rx="18" fill="none" stroke="{{d.mark}}" stroke-width="12"></rect><text x="128" y="150" text-anchor="middle" font-family="Aref Ruqaa, serif" font-size="112" font-weight="700" fill="{{d.mark}}">ورد</text></svg><svg width="32" height="32" viewBox="0 0 256 256" aria-hidden="true"><rect x="20" y="20" width="216" height="216" rx="18" fill="none" stroke="{{d.mark}}" stroke-width="16"></rect><text x="128" y="152" text-anchor="middle" font-family="Aref Ruqaa, serif" font-size="120" font-weight="700" fill="{{d.mark}}">ورد</text></svg><svg width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><rect x="20" y="20" width="216" height="216" rx="18" fill="{{d.mark}}"></rect><text x="128" y="156" text-anchor="middle" font-family="Aref Ruqaa, serif" font-size="130" font-weight="700" fill="#FFFFFF">ورد</text></svg></div>
+</sc-if>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 22px; font-weight: 600">{{d.name}}</h2>
+<p style="margin: 0; font-size: 15px; line-height: 1.5; color: #2B303B">{{d.idea}}</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4A5060">{{d.why}}</p>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #4A5060">Risk: {{d.risk}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 12px; color: #4A5060">Light</span>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{d.light}}" as="s" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 36px; border-radius: 8px; background: {{s.hex}}; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08)"></div><span style="font-size: 10px; color: #4A5060">{{s.hex}}</span></div>
+</sc-for>
+</div>
+<span style="font-size: 12px; color: #4A5060">Dark</span>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{d.dark}}" as="s" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; gap: 4px"><div style="height: 36px; border-radius: 8px; background: {{s.hex}}; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08)"></div><span style="font-size: 10px; color: #4A5060">{{s.hex}}</span></div>
+</sc-for>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 4px; border-top: 1px solid #E3E5EA; padding-top: 14px">
+<span style="font-size: 13px; color: #2B303B">Azkar text: {{d.textFont}}</span>
+<span style="font-size: 13px; color: #2B303B">Interface: {{d.uiFont}}</span>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1180}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const sw = (xs) => xs.map((hex) => ({ hex }));
+    return {
+      dirs: [
+        { isA: true, isB: false, isC: false, name: 'A. Rosette', tileBg: '#F2F5F1', mark: '#0F5B45', mark2: '#A9823A',
+          idea: 'Eight petals woven into a rosette, whose inner spaces form a star: ورد as a rose and as a daily portion.',
+          why: 'Calm and classic, rooted in Islamic geometry without the usual star or mosque cliché. Emerald for remembrance, gold used sparingly.',
+          risk: 'A rosette is a familiar shape. The interlace is what makes it ownable, so keep it.',
+          light: sw(['#F2F5F1', '#FFFFFF', '#0E2A22', '#4F6159', '#0F5B45', '#A9823A']),
+          dark: sw(['#0A1C16', '#11281F', '#E8F1EC', '#9DB3A8', '#4DB38A', '#D2B06A']),
+          textFont: 'Amiri', uiFont: 'Noto Kufi Arabic' },
+        { isA: false, isB: true, isC: false, name: 'B. Sun path', tileBg: '#101A3A', mark: '#E2BE85', mark2: '#F1E6D2',
+          idea: 'The sun’s arc across the sky, filled up to the current prayer, with the remaining prayers still ahead as dots.',
+          why: 'Modern and calm at night, built around time, which is how the app is used. The mark can animate as the day moves.',
+          risk: 'At a glance it can read as a loading spinner. Needs the dots to stay visible.',
+          light: sw(['#EEF1F7', '#FFFFFF', '#0F1833', '#4E5873', '#1E2F63', '#B88A45']),
+          dark: sw(['#0B1330', '#141E45', '#F1E9DA', '#A3ACC6', '#E2BE85', '#26326A']),
+          textFont: 'Scheherazade New', uiFont: 'IBM Plex Sans Arabic' },
+        { isA: false, isB: false, isC: true, name: 'C. Seal', tileBg: '#F3EDE0', mark: '#221B13', mark2: '#8E2A1B',
+          idea: 'The word ورد in Ruqaa script inside a double-ruled seal, like a stamp in a handwritten book of supplications.',
+          why: 'Warm and personal, the closest to the feel of reading from a printed book. Red ink marks headings, as in manuscripts.',
+          risk: 'Set in a ready-made font, so not ownable yet, and weakest at 16 px. Would need custom lettering.',
+          light: sw(['#F3EDE0', '#F9F5EC', '#221B13', '#5F5546', '#8E2A1B', '#CDBFA6']),
+          dark: sw(['#16120D', '#201A13', '#EEE4D0', '#B3A68E', '#E07A5F', '#3A3024']),
+          textFont: 'Amiri', uiFont: 'Noto Naskh Arabic, wordmark Aref Ruqaa' },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

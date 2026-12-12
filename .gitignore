@@ -1,0 +1,29 @@
+# Private Azkar sources and anything generated from them (see docs/CONTENT_SOURCES.md)
+*.csv
+content-source/
+src/content/generated/
+.content-cache/
+
+# Dependencies and builds
+node_modules/
+.expo/
+dist/
+web-build/
+android/
+ios/
+*.apk
+*.aab
+
+# Local env and signing
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+credentials.json
+
+# Tooling
+coverage/
+*.log
+.DS_Store
+Thumbs.db
