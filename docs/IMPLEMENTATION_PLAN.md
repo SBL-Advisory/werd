@@ -49,12 +49,12 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 - [x] Review report written to the private content repo
 
 ### Step 4 - Design system and onboarding (M1)
-- [ ] Theme tokens from direction A, light and dark; fonts Amiri (Azkar text) and Noto Kufi Arabic (interface)
-- [ ] App icon, adaptive icon and splash from the Rosette mark
-- [ ] i18n (Arabic default, English), RTL/LTR with reload on language change, safe-area insets
-- [ ] SQLite with versioned migrations and migration tests
-- [ ] Onboarding: language, location, calculation method, notifications
-- [ ] Settings persistence
+- [x] Theme tokens from direction A, light and dark; fonts Amiri (Azkar text) and Noto Kufi Arabic (interface)
+- [x] App icon, adaptive icon and splash from the Rosette mark
+- [x] i18n (Arabic default, English), RTL/LTR with reload on language change, safe-area insets
+- [x] SQLite with versioned migrations and migration tests
+- [x] Onboarding: language, location, calculation method (the notifications step is added in M3, with the notifications themselves)
+- [x] Settings persistence
 
 ### Step 5 - Prayer times (M2)
 - [ ] `PrayerCalculationProvider` over `adhan`, dates built in the location's time zone
@@ -66,6 +66,7 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 
 ### Step 6 - Notifications (M3)
 - [ ] Permission education, exact-timing request with idle-tolerant fallback
+- [ ] Notifications step in onboarding
 - [ ] Per-prayer preferences and offsets; Azkar reminders anchored to Fajr and Asr or to a clock time
 - [ ] Deterministic IDs, reconciliation on launch, foreground and settings change; daily background top-up
 - [ ] Reliability screen and test notification

@@ -1,0 +1,62 @@
+import type { Database } from './types';
+
+export type Migration = { version: number; description: string; sql: string };
+
+/**
+ * Append only. Never edit a migration that has shipped: add a new one.
+ * Dates are stored as ISO 8601 strings in UTC.
+ */
+export const MIGRATIONS: Migration[] = [
+  {
+    version: 1,
+    description: 'Settings, location and prayer calculation settings',
+    sql: `
+      CREATE TABLE app_settings (
+        key TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL
+      );
+      CREATE TABLE user_location (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        latitude REAL NOT NULL,
+        longitude REAL NOT NULL,
+        display_name TEXT NOT NULL,
+        time_zone TEXT NOT NULL,
+        source TEXT NOT NULL CHECK (source IN ('device', 'manual')),
+        updated_at TEXT NOT NULL
+      );
+      CREATE TABLE prayer_calculation_settings (
+        id INTEGER PRIMARY KEY CHECK (id = 1),
+        method_id TEXT NOT NULL,
+        asr_method TEXT NOT NULL CHECK (asr_method IN ('standard', 'hanafi')),
+        high_latitude_rule TEXT NOT NULL,
+        adjustments_json TEXT NOT NULL DEFAULT '{}',
+        updated_at TEXT NOT NULL
+      );
+    `,
+  },
+];
+
+export const LATEST_VERSION = MIGRATIONS.at(-1)?.version ?? 0;
+
+export async function currentVersion(db: Database): Promise<number> {
+  const row = await db.getFirstAsync<{ user_version: number }>('PRAGMA user_version');
+  return row?.user_version ?? 0;
+}
+
+/** Brings the database to the latest version. Each migration runs in its own transaction. */
+export async function migrate(db: Database, migrations: Migration[] = MIGRATIONS): Promise<number> {
+  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  const from = await currentVersion(db);
+  const latest = migrations.at(-1)?.version ?? 0;
+  if (from > latest) {
+    throw new Error(`Database version ${from} is newer than this app (${latest})`);
+  }
+  for (const migration of migrations) {
+    if (migration.version <= from) continue;
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(migration.sql);
+      await db.execAsync(`PRAGMA user_version = ${migration.version}`);
+    });
+  }
+  return currentVersion(db);
+}
