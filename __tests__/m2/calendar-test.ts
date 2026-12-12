@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { formatGregorian, formatHijri, formatTime } from '@/features/prayer/domain/format';
-import { durationShort, durationWords, localDigits } from '@/i18n/numbers';
+import { arabicNumerals, durationShort, durationWords } from '@/i18n/numbers';
 import {
   addDays,
   calendarDateIn,
@@ -73,10 +73,14 @@ describe('formatting', () => {
     expect(formatGregorian(day, 'en')).toBe('Sunday, March 8, 2026');
   });
 
-  it('writes Arabic dates and times with Arabic-Indic digits', () => {
-    expect(formatGregorian(day, 'ar')).not.toMatch(/[0-9]/);
-    expect(formatGregorian(day, 'ar')).toContain('٢٠٢٦');
-    expect(formatTime(new Date('2026-03-08T12:00:00Z'), 'Asia/Riyadh', 'ar')).toContain('٣:٠٠');
+  it('writes Arabic dates and times with Arabic numerals (0-9), never Hindi ones', () => {
+    const hindi = /[\u0660-\u0669\u06f0-\u06f9]/;
+    expect(formatGregorian(day, 'ar')).not.toMatch(hindi);
+    expect(formatGregorian(day, 'ar')).toContain('2026');
+    const time = formatTime(new Date('2026-03-08T12:00:00Z'), 'Asia/Riyadh', 'ar');
+    expect(time).not.toMatch(hindi);
+    expect(time).toContain('3:00');
+    expect(formatHijri(day, 0, 'ar') ?? '').not.toMatch(hindi);
   });
 });
 
@@ -84,10 +88,10 @@ describe('durations', () => {
   it('spell Arabic counts with the right noun form', () => {
     expect(durationWords(1, 0, 'ar')).toBe('ساعة واحدة');
     expect(durationWords(2, 2, 'ar')).toBe('ساعتان ودقيقتان');
-    expect(durationWords(0, 5, 'ar')).toBe('٥ دقائق');
-    expect(durationWords(3, 24, 'ar')).toBe('٣ ساعات و٢٤ دقيقة');
-    expect(durationWords(0, 10, 'ar')).toBe('١٠ دقائق');
-    expect(durationWords(0, 11, 'ar')).toBe('١١ دقيقة');
+    expect(durationWords(0, 5, 'ar')).toBe('5 دقائق');
+    expect(durationWords(3, 24, 'ar')).toBe('3 ساعات و24 دقيقة');
+    expect(durationWords(0, 10, 'ar')).toBe('10 دقائق');
+    expect(durationWords(0, 11, 'ar')).toBe('11 دقيقة');
   });
 
   it('spell English counts with singular and plural', () => {
@@ -98,7 +102,13 @@ describe('durations', () => {
   it('shorten for display', () => {
     expect(durationShort(1, 24, 'en')).toBe('1 h 24 min');
     expect(durationShort(0, 7, 'en')).toBe('7 min');
-    expect(durationShort(1, 24, 'ar')).toBe('١ س ٢٤ د');
-    expect(localDigits('12:05', 'en')).toBe('12:05');
+    expect(durationShort(1, 24, 'ar')).toBe('1 س 24 د');
+  });
+
+  it('turns any Hindi or Persian digits and separators into Arabic numerals', () => {
+    expect(arabicNumerals('٣:٠٥ م')).toBe('3:05 م');
+    expect(arabicNumerals('۱۲')).toBe('12');
+    expect(arabicNumerals('٢٤٫٥ و١٬٠٠٠')).toBe('24.5 و1,000');
+    expect(arabicNumerals('12:05')).toBe('12:05');
   });
 });

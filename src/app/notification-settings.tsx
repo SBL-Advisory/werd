@@ -23,7 +23,6 @@ import {
 import { useNotificationActions } from '@/features/notifications/use-notification-actions';
 import { formatTime } from '@/features/prayer/domain/format';
 import { PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
-import { localDigits } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
 import type { PrayerName } from '@/state/settings-types';
 
@@ -90,12 +89,11 @@ export default function NotificationSettings() {
       reminders: { ...p.reminders, [key]: { ...p.reminders[key], ...change(p.reminders[key]) } },
     }));
 
-  const minutes = (value: number) => localDigits(String(value), language);
   const offsetText = (offset: number) =>
     offset === 0
       ? t('notifications.atTheTime')
       : t(offset < 0 ? 'notifications.minutesBefore' : 'notifications.minutesAfter', {
-          value: minutes(Math.abs(offset)),
+          value: String(Math.abs(offset)),
         });
   const clockText = (value: number) =>
     formatTime(new Date(Date.UTC(2000, 0, 1, 0, value)), 'UTC', language);
@@ -213,7 +211,7 @@ export default function NotificationSettings() {
         />
         {actions.scheduled !== null ? (
           <AppText variant="small" color="muted">
-            {t('notifications.scheduled', { count: minutes(actions.scheduled) })}
+            {t('notifications.scheduled', { count: String(actions.scheduled) })}
           </AppText>
         ) : null}
         {actions.permission === 'granted' ? (

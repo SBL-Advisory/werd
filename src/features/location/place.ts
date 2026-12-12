@@ -1,5 +1,4 @@
 import { isValidTimeZone, utcOffsetMinutes } from '@/features/prayer/domain/zoned-date';
-import { localDigits } from '@/i18n/numbers';
 import type { Language, UserLocation } from '@/state/settings-types';
 
 import { cityName, countryName, nearestCity, type City } from './cities';
@@ -38,7 +37,7 @@ function isUnsetZone(zone: string): boolean {
 }
 
 /**
- * "24.470° N, 39.600° E", or in Arabic "٢٤٫٤٧٠° ش، ٣٩٫٦٠٠° ق". Hemisphere
+ * "24.470° N, 39.600° E", or in Arabic "24.470° ش، 39.600° ق". Hemisphere
  * letters instead of minus signs keep the reading order right in both
  * directions.
  */
@@ -46,8 +45,7 @@ export function coordinatesLabel(latitude: number, longitude: number, language: 
   const [north, south, east, west, separator] =
     language === 'ar' ? ['ش', 'ج', 'ق', 'غ', '، '] : ['N', 'S', 'E', 'W', ', '];
   const part = (value: number, positive: string, negative: string) => {
-    const number = localDigits(Math.abs(value).toFixed(3), language);
-    return `${language === 'ar' ? number.replace('.', '٫') : number}° ${value < 0 ? negative : positive}`;
+    return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
   };
   return `${part(latitude, north, south)}${separator}${part(longitude, east, west)}`;
 }
