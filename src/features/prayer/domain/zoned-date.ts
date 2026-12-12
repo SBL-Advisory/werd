@@ -68,6 +68,26 @@ export function utcOffsetMinutes(instant: Date, timeZone: string): number {
   return Math.round((wall - Math.floor(instant.getTime() / 1000) * 1000) / 60_000);
 }
 
+/**
+ * The instant a clock in the zone reads `minutes` after midnight on that day.
+ * In an overlap, when the clock reads that time twice, it is the first reading.
+ * In a gap, when the clock skips that time, it is read with the offset from
+ * before the change, which lands as far past the gap as the time was into it
+ * (02:30 in a 02:00 to 03:00 gap gives 03:30).
+ */
+export function instantAt(date: CalendarDate, minutes: number, timeZone: string): Date {
+  const wall = Date.UTC(date.year, date.month - 1, date.day, 0, minutes);
+  // Zones change their offset at most once in two days, so the offsets a day
+  // either side are the only two the clock can be using.
+  const before = utcOffsetMinutes(new Date(wall - 86_400_000), timeZone);
+  const after = utcOffsetMinutes(new Date(wall + 86_400_000), timeZone);
+  const valid = [before, after]
+    .map((offset) => wall - offset * 60_000)
+    .filter((instant, i) => utcOffsetMinutes(new Date(instant), timeZone) === [before, after][i])
+    .sort((a, b) => a - b);
+  return new Date(valid[0] ?? wall - before * 60_000);
+}
+
 export function dateKey({ year, month, day }: CalendarDate): string {
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }

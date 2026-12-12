@@ -1,3 +1,4 @@
+import { normalizePreferences } from '@/features/notifications/domain/preferences';
 import type { AppSettings, CalculationSettings, UserLocation } from '@/state/settings-types';
 import { DEFAULT_SETTINGS } from '@/state/settings-types';
 
@@ -13,7 +14,9 @@ export async function loadAppSettings(db: Database): Promise<AppSettings> {
   for (const { key, value } of rows) {
     if (key in settings) {
       try {
-        (settings as Record<string, unknown>)[key] = JSON.parse(value);
+        const parsed: unknown = JSON.parse(value);
+        (settings as Record<string, unknown>)[key] =
+          key === 'notifications' ? normalizePreferences(parsed) : parsed;
       } catch {
         // A value that cannot be read keeps its default.
       }

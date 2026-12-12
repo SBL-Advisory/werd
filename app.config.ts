@@ -77,6 +77,10 @@ export function buildAppConfig(buildProfile: string | undefined): ExpoConfig {
         monochromeImage: './assets/android-icon-monochrome.png',
       },
       predictiveBackGestureEnabled: false,
+      // Prayer alerts ask for exact alarms and fall back to inexact ones when
+      // the user declines. USE_EXACT_ALARM is not declared: Play reserves it
+      // for alarm-clock and calendar apps.
+      permissions: ['android.permission.SCHEDULE_EXACT_ALARM'],
       blockedPermissions: isProduction ? PRODUCTION_BLOCKED_PERMISSIONS : [],
     },
     web: {
@@ -104,6 +108,8 @@ export function buildAppConfig(buildProfile: string | undefined): ExpoConfig {
             'Werd uses your location only to calculate prayer times and the Qibla direction.',
         },
       ],
+      ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F5B45' }],
+      'expo-background-task',
     ],
     experiments: {
       typedRoutes: true,

@@ -1,3 +1,7 @@
+import {
+  DEFAULT_NOTIFICATIONS,
+  type NotificationPreferences,
+} from '@/features/notifications/domain/preferences';
 import type { CalculationMethodId, HighLatitudeRule } from '@/features/prayer/domain/methods';
 import type { ThemePreference } from '@/theme/theme';
 
@@ -11,6 +15,7 @@ export type AppSettings = {
   onboarded: boolean;
   /** Days added to the Hijri date, -2 to 2, for places where the month started earlier or later. */
   hijriAdjustment: number;
+  notifications: NotificationPreferences;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -19,6 +24,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   languageConfirmed: false,
   onboarded: false,
   hijriAdjustment: 0,
+  notifications: DEFAULT_NOTIFICATIONS,
 };
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
