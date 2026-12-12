@@ -1,0 +1,9 @@
+<resources>
+  <string name="werd_widget_small_name">Next prayer</string>
+  <string name="werd_widget_wide_name">Prayer times</string>
+  <string name="werd_widget_large_name">Prayer times, full day</string>
+  <string name="werd_widget_small_description">The next prayer and a countdown</string>
+  <string name="werd_widget_wide_description">The day\'s prayers in a row, with a countdown</string>
+  <string name="werd_widget_large_description">The date and each prayer with the time left</string>
+  <string name="werd_widget_open">Open Werd and choose your location</string>
+</resources>

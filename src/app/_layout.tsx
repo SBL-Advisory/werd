@@ -15,6 +15,7 @@ import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-re
 import { setForegroundHandler } from '@/features/notifications/platform';
 import { useNotificationRoute } from '@/features/notifications/use-notification-route';
 import { useNotificationSync } from '@/features/notifications/use-notification-sync';
+import { useWidgetSync } from '@/features/widgets/use-widget-sync';
 import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { i18n, initI18n } from '@/i18n';
 import { attachDatabase, useSettings } from '@/state/settings-store';
@@ -104,6 +105,7 @@ function AzkarDay() {
 function Navigator() {
   const { colors, scheme } = useTheme();
   useNotificationSync();
+  useWidgetSync();
   useNotificationRoute();
   return (
     <LocaleProvider direction={I18nManager.isRTL ? 'rtl' : 'ltr'}>

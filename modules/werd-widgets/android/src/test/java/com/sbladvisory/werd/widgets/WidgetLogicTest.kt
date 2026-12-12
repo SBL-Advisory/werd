@@ -1,0 +1,116 @@
+package com.sbladvisory.werd.widgets
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+private const val MIN = 60_000L
+private const val DAY = 24 * 60 * MIN
+
+private val LABELS =
+  Labels(
+    next = "Next prayer",
+    until = "in {d}",
+    since = "began {d} ago",
+    lessThanMinute = "less than a minute",
+    hourUnit = "h",
+    minuteUnit = "min",
+    passed = "Passed",
+    now = "Now",
+    stale = "Open Werd",
+  )
+
+/** A day starting at [start] with the six times at fixed minutes after midnight. */
+private fun day(start: Long): Day {
+  val minutes =
+    listOf("fajr" to 300, "sunrise" to 400, "dhuhr" to 720, "asr" to 900, "maghrib" to 1020, "isha" to 1100)
+  return Day(
+    startsAt = start,
+    gregorian = "day ${start / DAY}",
+    hijri = null,
+    times = minutes.map { (prayer, m) -> Time(prayer, prayer.uppercase(), start + m * MIN, "$m") },
+  )
+}
+
+private fun snapshot(days: Int = 3) = Snapshot(false, "system", "Cairo", LABELS, (0 until days).map { day(it * DAY) })
+
+class WidgetLogicTest {
+  @Test
+  fun countsDownToTheNextPrayer() {
+    val state = WidgetLogic.stateAt(snapshot(), 800 * MIN)!!
+    assertEquals("asr", state.focus.prayer)
+    assertFalse(state.began)
+    assertEquals("in 1 h 40 min", state.countdown)
+    assertEquals(Status.NEXT, state.rows[3].status)
+    assertEquals(Status.PASSED, state.rows[2].status)
+    assertEquals("in 1 h 40 min", state.rows[3].text)
+  }
+
+  @Test
+  fun roundsTheCountdownUpToTheMinute() {
+    val state = WidgetLogic.stateAt(snapshot(), 900 * MIN - 30_000)!!
+    assertEquals("in 1 min", state.countdown)
+    assertEquals("less than a minute", WidgetLogic.duration(0, LABELS))
+    assertEquals("2 h 0 min", WidgetLogic.duration(120, LABELS))
+  }
+
+  @Test
+  fun saysWhenAPrayerBeganForHalfAnHour() {
+    val state = WidgetLogic.stateAt(snapshot(), 1020 * MIN + 12 * MIN + 30_000)!!
+    assertTrue(state.began)
+    assertEquals("maghrib", state.focus.prayer)
+    assertEquals("began 12 min ago", state.countdown)
+    assertEquals(Status.NOW, state.rows[4].status)
+    val later = WidgetLogic.stateAt(snapshot(), 1020 * MIN + 30 * MIN)!!
+    assertFalse(later.began)
+    assertEquals("isha", later.focus.prayer)
+  }
+
+  @Test
+  fun sunriseIsNeverTheFocus() {
+    val state = WidgetLogic.stateAt(snapshot(), 350 * MIN)!!
+    assertEquals("dhuhr", state.focus.prayer)
+    val after = WidgetLogic.stateAt(snapshot(), 410 * MIN)!!
+    assertFalse(after.began)
+    assertEquals("dhuhr", after.focus.prayer)
+  }
+
+  @Test
+  fun afterIshaShowsTomorrowsFajrWithTomorrowsRows() {
+    val now = 1200 * MIN
+    val state = WidgetLogic.stateAt(snapshot(), now)!!
+    assertEquals("fajr", state.focus.prayer)
+    assertEquals(DAY + 300 * MIN, state.focus.at)
+    assertEquals(DAY + 300 * MIN, state.rows[0].time.at)
+    assertEquals("day 0", state.today.gregorian)
+    // The rows are tomorrow's, so the date shown with them is tomorrow's too.
+    assertEquals("day 1", state.focusDay.gregorian)
+  }
+
+  @Test
+  fun progressRunsFromThePreviousPrayerToTheNext() {
+    // Dhuhr 720, Asr 900: halfway at 810.
+    assertEquals(500, WidgetLogic.stateAt(snapshot(), 810 * MIN)!!.progress)
+  }
+
+  @Test
+  fun nothingWhenTheStoredDaysHaveRunOut() {
+    assertNull(WidgetLogic.stateAt(snapshot(days = 1), 1200 * MIN))
+    assertNull(WidgetLogic.stateAt(snapshot(), -5 * MIN))
+  }
+
+  @Test
+  fun nextChangeIsTheSoonestBoundary() {
+    assertEquals(900 * MIN, WidgetLogic.nextChange(snapshot(), 800 * MIN))
+    assertEquals(1020 * MIN + 30 * MIN, WidgetLogic.nextChange(snapshot(), 1030 * MIN))
+    assertEquals(DAY, WidgetLogic.nextChange(snapshot(), 1140 * MIN))
+  }
+
+  @Test
+  fun nextMinuteIsTheNextWholeMinute() {
+    assertEquals(2 * MIN, WidgetLogic.nextMinute(MIN + 1))
+    assertEquals(2 * MIN, WidgetLogic.nextMinute(MIN))
+  }
+}

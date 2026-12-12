@@ -45,9 +45,14 @@ export function durationWords(hours: number, minutes: number, language: Language
   return parts.join(language === 'ar' ? ' و' : ' and ');
 }
 
+/** The short hour and minute units, such as "h" and "min". */
+export function durationUnits(language: Language): [hour: string, minute: string] {
+  return language === 'ar' ? ['س', 'د'] : ['h', 'min'];
+}
+
 /** A short duration for display, such as "1 h 24 min". */
 export function durationShort(hours: number, minutes: number, language: Language): string {
-  const [h, m] = language === 'ar' ? ['س', 'د'] : ['h', 'min'];
+  const [h, m] = durationUnits(language);
   const text = hours > 0 ? `${hours} ${h} ${minutes} ${m}` : `${minutes} ${m}`;
   return text;
 }

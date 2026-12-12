@@ -15,6 +15,7 @@ import { useAsyncAction } from '@/hooks/use-async-action';
 import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
 import { useSettings } from '@/state/settings-store';
+import { WerdWidgets } from '../../modules/werd-widgets';
 import type { Language } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
 
@@ -117,6 +118,19 @@ export default function SettingsScreen() {
           onPress={() => router.push('/prayer-settings')}
         />
       </Section>
+
+      {WerdWidgets ? (
+        <Section title={t('widgets.title')}>
+          <AppText color="muted">{t('widgets.body')}</AppText>
+          <Button
+            label={t('widgets.add')}
+            kind="secondary"
+            onPress={() => {
+              if (!WerdWidgets?.requestPinPrayerWidget()) Alert.alert(t('widgets.manual'));
+            }}
+          />
+        </Section>
+      ) : null}
     </Screen>
   );
 }

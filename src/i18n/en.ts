@@ -179,6 +179,17 @@ export const en: DeepStrings<Strings> = {
     choose: 'Your azkar',
     allLists: 'All lists',
   },
+  widgets: {
+    since: 'began {{duration}} ago',
+    passed: 'Passed',
+    now: 'Now',
+    stale: 'Open Werd to update the times',
+    title: 'Home screen widget',
+    body: 'See the prayer times and a live countdown without opening the app.',
+    add: 'Add to home screen',
+    manual:
+      'Your launcher cannot add it from here. Long-press an empty spot on the home screen, choose Widgets, then Werd.',
+  },
   qibla: {
     title: 'Qibla',
     bearing: '{{degrees}}° from north',
