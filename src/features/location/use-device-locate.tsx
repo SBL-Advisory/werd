@@ -12,13 +12,12 @@ export type LocateStatus = 'idle' | 'locating' | DeviceLocationFailure | 'saveFa
 
 /** Reads the device location and saves it, tracking progress and failure for the screen. */
 export function useDeviceLocate() {
-  const { t } = useTranslation();
   const setLocation = useSettings((s) => s.setLocation);
   const [status, setStatus] = useState<LocateStatus>('idle');
 
   const locate = async () => {
     setStatus('locating');
-    const result = await getDeviceLocation(t('onboarding.currentLocation'));
+    const result = await getDeviceLocation();
     if (!result.ok) {
       setStatus(result.reason);
       return;

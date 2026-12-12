@@ -3,10 +3,19 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { Button } from '@/components/button';
 import { Icon } from '@/components/icons';
 import { PlaceholderCard } from '@/components/placeholder-card';
 import { Rosette } from '@/components/rosette';
 import { Screen, TAB_EDGES } from '@/components/screen';
+import { deviceTimeZone } from '@/features/location/device-location';
+import { placeLabel } from '@/features/location/place';
+import { NextPrayerCard } from '@/features/prayer/components/next-prayer-card';
+import { PrayerList } from '@/features/prayer/components/prayer-list';
+import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
+import { calendarDateIn } from '@/features/prayer/domain/zoned-date';
+import { usePrayerDay } from '@/features/prayer/use-prayer-day';
+import { useNow } from '@/hooks/use-now';
 import { useSettings } from '@/state/settings-store';
 import { radius, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
@@ -14,13 +23,16 @@ import { useTheme } from '@/theme/theme-provider';
 export default function HomeScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const now = useNow();
+  const day = usePrayerDay(now);
   const language = useSettings((s) => s.language);
-  const today = new Date().toLocaleDateString(language, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  });
+  const location = useSettings((s) => s.location);
+  const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
+
+  // Without a saved location, the date is the one on the phone.
+  const today = day?.date ?? calendarDateIn(now, deviceTimeZone());
+  const hijri = formatHijri(today, hijriAdjustment, language);
+  const separator = language === 'ar' ? '، ' : ', ';
 
   return (
     <Screen edges={TAB_EDGES}>
@@ -42,8 +54,36 @@ export default function HomeScreen() {
       </View>
       <View>
         <AppText variant="title">{t('home.greeting')}</AppText>
-        <AppText color="muted">{today}</AppText>
+        <AppText color="muted">
+          {formatGregorian(today, language)}
+          {hijri ? `${separator}${hijri}` : ''}
+        </AppText>
       </View>
+
+      {location && day ? (
+        <>
+          {day.next ? (
+            <NextPrayerCard
+              next={day.next}
+              now={now}
+              timeZone={location.timeZone}
+              footnote={placeLabel(location, language)}
+            />
+          ) : null}
+          <PrayerList
+            compact
+            times={day.schedule.times}
+            next={day.next}
+            timeZone={location.timeZone}
+          />
+        </>
+      ) : (
+        <View style={styles.noLocation}>
+          <AppText color="muted">{t('prayer.noLocationBody')}</AppText>
+          <Button label={t('prayer.noLocationTitle')} onPress={() => router.push('/settings')} />
+        </View>
+      )}
+
       <PlaceholderCard text={t('home.comingSoon')} />
     </Screen>
   );
@@ -60,4 +100,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  noLocation: { gap: 8 },
 });

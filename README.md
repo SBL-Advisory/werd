@@ -48,6 +48,16 @@ npm run content:release-check  # fails until the review is complete and signed o
 
 Without access, `npm run content:placeholder` writes a bundle with placeholder text so the app still runs.
 
+### City list
+
+The offline city list is committed, built from GeoNames data. To rebuild it, download `cities15000.zip` and `alternateNamesV2.zip` from https://download.geonames.org/export/dump/, unzip them and run:
+
+```bash
+npm run cities:build -- --cities=path/to/cities15000.txt --alternates=path/to/alternateNamesV2.txt
+```
+
+Third-party data and its licenses are listed in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
+
 ### Windows
 
 The native build can exceed Windows' 260-character path limit in CMake 3.22's ninja. Enable long paths in Windows, install CMake 3.31 or newer from the Android SDK Manager, and point `cmake.dir` in `android/local.properties` at it.

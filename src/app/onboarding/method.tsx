@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/app-text';
@@ -7,7 +7,7 @@ import { Button } from '@/components/button';
 import { MethodPicker } from '@/components/method-picker';
 import { OptionRow } from '@/components/option-row';
 import { Screen } from '@/components/screen';
-import { defaultCalculation } from '@/features/prayer/domain/default-calculation';
+import { useSuggestedCalculation } from '@/features/prayer/use-prayer-day';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useSettings } from '@/state/settings-store';
 import type { CalculationSettings } from '@/state/settings-types';
@@ -18,7 +18,7 @@ export default function MethodStep() {
   const saved = useSettings((s) => s.calculation);
   const setCalculation = useSettings((s) => s.setCalculation);
   const setSetting = useSettings((s) => s.setSetting);
-  const suggestion = useMemo(() => defaultCalculation(), []);
+  const suggestion = useSuggestedCalculation();
   const [draft, setDraft] = useState<CalculationSettings>(saved ?? suggestion);
   const { busy, failed, run } = useAsyncAction();
 

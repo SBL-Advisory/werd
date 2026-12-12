@@ -1,21 +1,22 @@
-import { useEffect, type ReactNode } from 'react';
+import { useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { MethodPicker } from '@/components/method-picker';
 import { OptionRow } from '@/components/option-row';
 import { HEADER_EDGES, Screen } from '@/components/screen';
-import { LocateMessage, useDeviceLocate } from '@/features/location/use-device-locate';
-import { defaultCalculation } from '@/features/prayer/domain/default-calculation';
+import { Section } from '@/components/section';
+import { LocationActions } from '@/features/location/components/location-actions';
+import { placeLabel } from '@/features/location/place';
+import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
 import { useSettings } from '@/state/settings-store';
 import type { Language } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
-import { space } from '@/theme/theme';
 
 const THEMES: { value: ThemePreference; key: 'themeSystem' | 'themeLight' | 'themeDark' }[] = [
   { value: 'system', key: 'themeSystem' },
@@ -25,12 +26,13 @@ const THEMES: { value: ThemePreference; key: 'themeSystem' | 'themeLight' | 'the
 
 export default function SettingsScreen() {
   const { t } = useTranslation();
-  const { language, theme, location, calculation, setSetting, setCalculation } = useSettings();
-  const { status, locate } = useDeviceLocate();
+  const router = useRouter();
+  const language = useSettings((s) => s.language);
+  const theme = useSettings((s) => s.theme);
+  const location = useSettings((s) => s.location);
+  const setSetting = useSettings((s) => s.setSetting);
+  const calculation = useCalculationSettings();
   const { failed, run } = useAsyncAction();
-  const suggestion = defaultCalculation();
-  const current = calculation ?? suggestion;
-  const locating = status === 'locating';
 
   // A failed change can come from anywhere on this long page, so it is announced in an alert.
   useEffect(() => {
@@ -44,6 +46,8 @@ export default function SettingsScreen() {
       initI18n(next);
       if (directionMismatch(next)) await applyDirection(next);
     });
+
+  const separator = language === 'ar' ? '، ' : ', ';
 
   return (
     <Screen edges={HEADER_EDGES}>
@@ -73,51 +77,34 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title={t('settings.location')}>
+        {location ? (
+          <>
+            <AppText>{placeLabel(location, language)}</AppText>
+            <AppText variant="small" color="muted">
+              {t('location.timeZone', { zone: location.timeZone })}
+            </AppText>
+          </>
+        ) : (
+          <AppText color="muted">{t('settings.noLocation')}</AppText>
+        )}
+        <LocationActions primary={location ? 'city' : 'device'} />
+        <AppText variant="label" color="muted">
+          {t('location.credit')}
+        </AppText>
+      </Section>
+
+      <Section title={t('prayerSettings.title')}>
         <AppText color="muted">
-          {location
-            ? `${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)} · ${location.timeZone}`
-            : t('settings.noLocation')}
+          {t(`methods.${calculation.methodId}`)}
+          {separator}
+          {t(`asr.${calculation.asrMethod}`)}
         </AppText>
         <Button
-          label={locating ? t('onboarding.locating') : t('onboarding.useDeviceLocation')}
+          label={t('prayer.settings')}
           kind="secondary"
-          busy={locating}
-          onPress={locate}
+          onPress={() => router.push('/prayer-settings')}
         />
-        <LocateMessage status={status} />
-      </Section>
-
-      <Section title={t('settings.method')}>
-        <MethodPicker
-          value={current.methodId}
-          suggested={suggestion.methodId}
-          onChange={(methodId) => void run(() => setCalculation({ ...current, methodId }))}
-        />
-      </Section>
-
-      <Section title={t('onboarding.asrTitle')}>
-        {(['standard', 'hanafi'] as const).map((asr) => (
-          <OptionRow
-            key={asr}
-            label={t(`asr.${asr}`)}
-            selected={current.asrMethod === asr}
-            onPress={() => void run(() => setCalculation({ ...current, asrMethod: asr }))}
-          />
-        ))}
       </Section>
     </Screen>
   );
 }
-
-function Section({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <View style={styles.section}>
-      <AppText variant="heading" accessibilityRole="header">
-        {title}
-      </AppText>
-      {children}
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({ section: { gap: space.sm } });

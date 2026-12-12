@@ -37,20 +37,27 @@ export async function saveAppSetting<K extends SettingKey>(
 type LocationRow = {
   latitude: number;
   longitude: number;
+  city_id: number | null;
+  country_code: string | null;
   display_name: string;
+  display_name_ar: string | null;
   time_zone: string;
   source: 'device' | 'manual';
 };
 
 export async function loadLocation(db: Database): Promise<UserLocation | null> {
   const row = await db.getFirstAsync<LocationRow>(
-    'SELECT latitude, longitude, display_name, time_zone, source FROM user_location WHERE id = 1',
+    `SELECT latitude, longitude, city_id, country_code, display_name, display_name_ar, time_zone, source
+     FROM user_location WHERE id = 1`,
   );
   return row
     ? {
         latitude: row.latitude,
         longitude: row.longitude,
+        cityId: row.city_id,
+        countryCode: row.country_code,
         displayName: row.display_name,
+        displayNameAr: row.display_name_ar,
         timeZone: row.time_zone,
         source: row.source,
       }
@@ -63,14 +70,19 @@ export async function saveLocation(
   now = new Date(),
 ): Promise<void> {
   await db.runAsync(
-    `INSERT INTO user_location (id, latitude, longitude, display_name, time_zone, source, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO user_location (id, latitude, longitude, city_id, country_code, display_name,
+       display_name_ar, time_zone, source, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET latitude = excluded.latitude, longitude = excluded.longitude,
-       display_name = excluded.display_name, time_zone = excluded.time_zone,
-       source = excluded.source, updated_at = excluded.updated_at`,
+       city_id = excluded.city_id, country_code = excluded.country_code,
+       display_name = excluded.display_name, display_name_ar = excluded.display_name_ar,
+       time_zone = excluded.time_zone, source = excluded.source, updated_at = excluded.updated_at`,
     location.latitude,
     location.longitude,
+    location.cityId,
+    location.countryCode,
     location.displayName,
+    location.displayNameAr,
     location.timeZone,
     location.source,
     now.toISOString(),

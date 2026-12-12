@@ -3,6 +3,8 @@ import * as Location from 'expo-location';
 
 import type { UserLocation } from '@/state/settings-types';
 
+import { locationAtPosition } from './place';
+
 /**
  * - denied: the user said no, and the app may ask again.
  * - blocked: the system will not show the prompt again; only system settings can allow it.
@@ -19,10 +21,11 @@ export function deviceTimeZone(): string {
 }
 
 /**
- * Reads the device position through the fused location provider. No
- * address lookup is made: nothing about the position leaves the phone.
+ * Reads the device position through the fused location provider and names it
+ * after the nearest bundled city. No address lookup is made: nothing about the
+ * position leaves the phone.
  */
-export async function getDeviceLocation(displayName: string): Promise<DeviceLocationResult> {
+export async function getDeviceLocation(): Promise<DeviceLocationResult> {
   try {
     const { status, canAskAgain } = await Location.requestForegroundPermissionsAsync();
     if (status !== Location.PermissionStatus.GRANTED) {
@@ -37,13 +40,11 @@ export async function getDeviceLocation(displayName: string): Promise<DeviceLoca
     });
     return {
       ok: true,
-      location: {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-        displayName,
-        timeZone: deviceTimeZone(),
-        source: 'device',
-      },
+      location: locationAtPosition(
+        position.coords.latitude,
+        position.coords.longitude,
+        deviceTimeZone(),
+      ),
     };
   } catch (error) {
     console.warn('Device location failed', error);

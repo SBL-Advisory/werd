@@ -43,6 +43,14 @@ Each entry: the decision, why, and what would change it. Newest first within eac
 |---|---|
 | Expo development build, TypeScript strict, Expo Router, npm, exact versions | Spec; npm is already installed and avoids pnpm hoisting issues with Expo |
 | `adhan` behind `PrayerCalculationProvider`, dates built in the location's time zone | `adhan` reads the device's local date fields |
+| Bundled city list: GeoNames cities over 15,000 people, with language-tagged Arabic and English names and country names from CLDR, about 2.5 MB loaded on first use | Offline search in both languages. Untagged GeoNames alternates gave poor Arabic names. Credited in the app (CC BY 4.0) |
+| A device position takes the name and time zone of the nearest city within 150 km, but only when that city's clock agrees with the phone's (or the phone is on UTC). Otherwise it keeps the phone's zone and is named by its coordinates | Near a border the nearest city can be in the next country and an hour apart, while the network sets the phone's zone for where it actually is. At sea or in remote areas the phone zone is the only guide |
+| A saved location stores its city's names in both languages and its country | Home and Prayer never load the 2.5 MB city list; only search and device location do |
+| A city zone the phone does not know is replaced by its older name (Kyiv by Kiev, Yangon by Rangoon and so on), else by the phone's zone | Phones with old time zone data would otherwise fail to format any time |
+| The calculation method is suggested from the location's country, falling back to the phone's region; a saved choice is never changed by moving | The authority that matters is the one where the user prays. Silently changing a saved method would move prayer times without warning |
+| Polar regions use `adhan`'s "closest day" resolution when the sun does not rise or set | Gives real times from the nearest day that has them instead of no times at all |
+| Hijri date from the Umm al-Qura calendar in `Intl`, for the civil day, with a -2 to +2 day adjustment | Available offline on Hermes (spike S1). Local moon sighting differs, hence the adjustment |
+| The Arabic interface shows Arabic-Indic digits for times, dates and counts | As in the approved design. English uses Western digits |
 | No reverse geocoding; a bundled city list names places offline | Platform geocoders send coordinates to a network service |
 | SQLite with plain versioned SQL migrations | Spec; migrations testable in Node |
 | Notifications: exact timing is the recommended path, with an idle-tolerant fallback and a daily background top-up | Android defers ordinary alarms while idle, and Fajr comes after a night of idling. `USE_EXACT_ALARM` is not declared |

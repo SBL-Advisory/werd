@@ -6,7 +6,8 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Screen } from '@/components/screen';
-import { LocateMessage, useDeviceLocate } from '@/features/location/use-device-locate';
+import { LocationActions } from '@/features/location/components/location-actions';
+import { placeLabel } from '@/features/location/place';
 import { useSettings } from '@/state/settings-store';
 import { space } from '@/theme/theme';
 
@@ -14,8 +15,7 @@ export default function LocationStep() {
   const { t } = useTranslation();
   const router = useRouter();
   const location = useSettings((s) => s.location);
-  const { status, locate } = useDeviceLocate();
-  const locating = status === 'locating';
+  const language = useSettings((s) => s.language);
 
   return (
     <Screen>
@@ -23,26 +23,20 @@ export default function LocationStep() {
         {t('onboarding.locationTitle')}
       </AppText>
       <AppText color="muted">{t('onboarding.locationBody')}</AppText>
-      <Button
-        label={locating ? t('onboarding.locating') : t('onboarding.useDeviceLocation')}
-        busy={locating}
-        kind={location ? 'secondary' : 'primary'}
-        onPress={locate}
-      />
       {location ? (
         <Card>
           <AppText variant="heading">{t('onboarding.locationSaved')}</AppText>
-          <AppText color="muted">
-            {location.latitude.toFixed(4)}, {location.longitude.toFixed(4)} · {location.timeZone}
+          <AppText>{placeLabel(location, language)}</AppText>
+          <AppText variant="small" color="muted">
+            {t('location.timeZone', { zone: location.timeZone })}
           </AppText>
         </Card>
       ) : null}
-      <LocateMessage status={status} />
+      <LocationActions primary="device" />
       <View style={styles.actions}>
         <Button
           label={location ? t('onboarding.continue') : t('onboarding.skipLocation')}
           kind={location ? 'primary' : 'secondary'}
-          disabled={locating}
           onPress={() => router.push('/onboarding/method')}
         />
       </View>
