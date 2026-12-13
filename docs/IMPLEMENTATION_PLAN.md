@@ -1,0 +1,104 @@
+# Werd (ورد) - Implementation plan
+
+**Status:** approved plan, revision 3 (2026-12-12). Design direction A (Rosette) chosen.
+**Product spec:** [PRODUCT_SPEC.md](PRODUCT_SPEC.md). **Decisions and reasons:** [DECISIONS.md](DECISIONS.md). **Content rules:** [CONTENT_SOURCES.md](CONTENT_SOURCES.md).
+
+Werd is a free, offline, Arabic-first Android app for prayer times, daily Azkar and the Qibla. No backend, accounts, ads or analytics. This plan follows the spec's scope and milestone order, except where the content audit or platform research showed the spec cannot be followed as written. Those changes are listed in DECISIONS.md.
+
+## How the work runs
+
+- Each step below is one GitHub issue, one branch named `<issue#>-<slug>` and one pull request.
+- Pull requests are **stacked**: each branch starts from the previous step's branch, and each pull request targets it. The first targets `main`.
+- Every change gets a code review before it is committed. The assistant never merges and never force-pushes. A fix to a lower pull request is merged upward, never rebased.
+- Merge bottom-up with "Create a merge commit", not squash, so the stack stays clean.
+- Work does not stop for device-only checks (recorded as pending in the pull request), permission replies, or content sign-off (development builds show unsigned content behind a banner and the release gate stays shut).
+
+## Steps
+
+| Step | Scope | Size |
+|---|---|---|
+| 1 | Plan, decisions, content rules, design files | S |
+| 2 | M0: Expo scaffold, tooling, CI, tab shell | M |
+| 3 | Content pipeline: import, classify, match, merge, validate, report | L |
+| 4 | M1: design system (direction A), onboarding, RTL, SQLite, settings | M |
+| 5 | M2: prayer times | L |
+| 6 | M3: notifications | L |
+| 7 | M4: Azkar, My Werd, time-aware home | L |
+| 8 | M5: Qibla | M |
+| 9 | M6: quality and release preparation | L |
+
+Notifications come before Azkar: they carry the most technical risk, and the content needs time for permission and sign-off.
+
+### Step 2 - Foundation (M0)
+- [ ] Expo (current stable SDK), TypeScript strict, Expo Router, pinned exact versions
+- [ ] `app.config.ts`: name Werd / ورد, Android package `com.sbladvisory.werd`, internet permission blocked in production builds
+- [ ] ESLint (including a rule against left/right layout properties), Prettier, Jest with `jest-expo`
+- [ ] Tab shell: Home, Prayer, Azkar, Qibla
+- [ ] GitHub Actions: typecheck, lint, test
+- [ ] README with exact setup and build commands
+- [ ] Spikes, each producing real adapter code: S1 time zones and Hijri dates on Hermes, S2 notifications on a device, S3 compass heading, S4 Arabic fonts
+
+### Step 3 - Content pipeline
+- [ ] Import Hisn (268 items) and Dorar (921 rows) from `WERD_CONTENT_DIR` (default `../werd-content`)
+- [ ] Classify Dorar rows: wording, heading, evidence-only, explanatory
+- [ ] Match and merge: one stored copy per zikr, placed in every list it belongs to
+- [ ] Annotations: character ranges over the untouched source text, each with a hash of the text it was made against
+- [ ] Quran verses taken verbatim from the Tanzil text by surah and ayah
+- [ ] Disputed flag only where Dorar names a zikr as weak or not authentic, each match confirmed by the owner
+- [ ] `content:import`, `content:match`, `content:validate`, `content:report`
+- [ ] Review report written to the private content repo
+
+### Step 4 - Design system and onboarding (M1)
+- [ ] Theme tokens from direction A, light and dark; fonts Amiri (Azkar text) and Noto Kufi Arabic (interface)
+- [ ] App icon, adaptive icon and splash from the Rosette mark
+- [ ] i18n (Arabic default, English), RTL/LTR with reload on language change, safe-area insets
+- [ ] SQLite with versioned migrations and migration tests
+- [ ] Onboarding: language, location, calculation method, notifications
+- [ ] Settings persistence
+
+### Step 5 - Prayer times (M2)
+- [ ] `PrayerCalculationProvider` over `adhan`, dates built in the location's time zone
+- [ ] Bundled city list for manual location and offline place names (no reverse geocoding)
+- [ ] Device location flow with denial handling and no repeated prompts
+- [ ] Daily schedule, next prayer, countdown recomputed on foreground and date change
+- [ ] Hijri date with a -2 to +2 day adjustment
+- [ ] Fixtures from published timetables, high latitude, midnight and daylight-saving cases
+
+### Step 6 - Notifications (M3)
+- [ ] Permission education, exact-timing request with idle-tolerant fallback
+- [ ] Per-prayer preferences and offsets; Azkar reminders anchored to Fajr and Asr or to a clock time
+- [ ] Deterministic IDs, reconciliation on launch, foreground and settings change; daily background top-up
+- [ ] Reliability screen and test notification
+- [ ] Device tests in idle mode, recorded
+
+### Step 7 - Azkar, My Werd, home (M4)
+- [ ] Collections: Waking, Morning, Evening, After prayer, Sleep, plus the full library
+- [ ] Reader and counter, progress, reset, favorites, text size, copy and share with reference
+- [ ] My Werd: an ordered personal daily list with its own progress
+- [ ] Time-aware home card that suggests the fitting list and never hides any
+- [ ] Unreviewed-content banner in development builds, release gate in CI
+
+### Step 8 - Qibla (M5)
+- [ ] Bearing calculation with independent fixtures
+- [ ] Heading adapter, smoothing, accuracy and calibration states, offline declination
+- [ ] Degrees fallback and interference note
+
+### Step 9 - Quality and release (M6)
+- [ ] Accessibility, offline, performance and migration passes
+- [ ] Privacy policy on GitHub Pages, in-app privacy and sources pages, attributions
+- [ ] Signing, store listing, screenshots, Data safety form, internal testing track
+- [ ] Release gate green with content signed off
+
+## Verification
+
+- Typecheck, lint and tests pass locally and in CI on every pull request.
+- `git ls-files` shows no source CSV and no generated religious text in this repository.
+- Content tests: no duplicate wording, no disputed item in a default daily list, annotations re-join to the source exactly, every verse byte-identical to the Tanzil file.
+- A production build has no `INTERNET` permission and runs in airplane mode.
+- Each pull request states which device checks ran and which are pending.
+
+## Not verified yet
+
+- Reuse terms of dorar.net, sunnah.com and Tanzil come from search summaries. Each is confirmed at the point of use.
+- How `expo-notifications` schedules alarms without exact-alarm access is unknown until its source is read (spike S2).
+- That a production build runs without the internet permission must be proven on a device.

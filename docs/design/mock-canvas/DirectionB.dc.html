@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Direction B</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Aref+Ruqaa:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;family=Scheherazade+New:wght@400;700&amp;family=Inter:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#3b4a6b}a:hover{color:#1d2740}
+</style>
+</helmet>
+<div style="width: 2174px; height: 1140px; box-sizing: border-box; padding: 48px; background: #E4E6EA; font-family: 'Inter', system-ui, sans-serif; color: #1A1D24; display: flex; flex-direction: column; gap: 28px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 34px; font-weight: 600">B. Sun path</h1>
+<p style="margin: 0; font-size: 16px; line-height: 1.5; color: #4A5060">Night navy and sand, modern. The day as an arc, Scheherazade New for the Azkar text, IBM Plex Sans Arabic for the interface. Times, bearing and progress are illustrative.</p>
+</div>
+<div style="display: flex; gap: 32px; align-items: flex-start">
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 600; color: #2B303B">Home</span><div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 1px rgba(20,24,36,.12), 0 18px 40px rgba(20,24,36,.12)"><dc-import name="Home" t="{{ light }}" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 600; color: #2B303B">Prayer times</span><div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 1px rgba(20,24,36,.12), 0 18px 40px rgba(20,24,36,.12)"><dc-import name="Prayer" t="{{ light }}" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 600; color: #2B303B">Azkar reader</span><div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 1px rgba(20,24,36,.12), 0 18px 40px rgba(20,24,36,.12)"><dc-import name="Reader" t="{{ light }}" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 600; color: #2B303B">Qibla</span><div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 1px rgba(20,24,36,.12), 0 18px 40px rgba(20,24,36,.12)"><dc-import name="Qibla" t="{{ light }}" hint-size="390px,844px"></dc-import></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 600; color: #2B303B">Azkar reader at night</span><div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden; box-shadow: 0 0 0 1px rgba(20,24,36,.12), 0 18px 40px rgba(20,24,36,.12)"><dc-import name="Reader" t="{{ dark }}" hint-size="390px,844px"></dc-import></div></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2174,"height":1140}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { light: {"isA":false,"isB":true,"isC":false,"notB":false,"ui":"'IBM Plex Sans Arabic', sans-serif","text":"'Scheherazade New', serif","brand":"'IBM Plex Sans Arabic', sans-serif","bg":"#EEF1F7","surface":"#FFFFFF","surface2":"#E3E8F2","ink":"#0F1833","muted":"#4E5873","accent":"#1E2F63","onAccent":"#FFFFFF","gold":"#E2BE85","line":"#D3D9E6","radius":"22px","heroBg":"#101A3A","heroInk":"#F1E6D2","nextBg":"#101A3A","nextInk":"#F1E6D2","nextRule":"rgba(241,230,210,.3)","cardBorder":"0 solid transparent"}, dark: {"isA":false,"isB":true,"isC":false,"notB":false,"ui":"'IBM Plex Sans Arabic', sans-serif","text":"'Scheherazade New', serif","brand":"'IBM Plex Sans Arabic', sans-serif","bg":"#0B1330","surface":"#141E45","surface2":"#1F2A5A","ink":"#F1E9DA","muted":"#A3ACC6","accent":"#E2BE85","onAccent":"#0B1330","gold":"#E2BE85","line":"#26326A","radius":"22px","heroBg":"#141E45","heroInk":"#F1E9DA","nextBg":"#141E45","nextInk":"#F1E9DA","nextRule":"rgba(241,233,218,.25)","cardBorder":"0 solid transparent"} };
+  }
+}
+</script>
+</body>
+</html>

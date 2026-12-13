@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Home screen</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&amp;family=Aref+Ruqaa:wght@400;700&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;family=Noto+Kufi+Arabic:wght@400;500;600&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;family=Scheherazade+New:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}a:hover{opacity:.85}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.ink}}; font-family: {{t.ui}}; display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 0">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 8px">
+<sc-if value="{{t.isA}}" hint-placeholder-val="{{ true }}"><svg width="30" height="30" viewBox="0 0 256 256" aria-hidden="true"><path fill="{{t.accent}}" fill-rule="evenodd" d="M128 128 A64 64 0 0 1 128.00 28.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 57.29 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 228.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 128.00 228.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 28.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 57.29 A64 64 0 0 1 128 128 Z"></path><circle cx="128" cy="128" r="9" fill="{{t.gold}}"></circle></svg></sc-if>
+<sc-if value="{{t.isB}}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 256 256" aria-hidden="true"><path d="M44 174 A84 84 0 0 1 167.4 99.8" fill="none" stroke="{{t.accent}}" stroke-width="20" stroke-linecap="round"></path><circle cx="167.4" cy="99.8" r="24" fill="{{t.accent}}"></circle><circle cx="200.7" cy="132" r="11" fill="{{t.accent}}"></circle><circle cx="212" cy="174" r="11" fill="{{t.accent}}"></circle></svg></sc-if>
+<sc-if value="{{t.isC}}" hint-placeholder-val="{{ false }}"><svg width="30" height="30" viewBox="0 0 256 256" aria-hidden="true"><rect x="20" y="20" width="216" height="216" rx="18" fill="none" stroke="{{t.ink}}" stroke-width="14"></rect><text x="128" y="152" text-anchor="middle" font-family="Aref Ruqaa, serif" font-size="120" font-weight="700" fill="{{t.accent}}">ورد</text></svg></sc-if>
+<span style="font-family: {{t.brand}}; font-size: 26px; font-weight: 700; line-height: 1">ورد</span>
+</div>
+<button aria-label="الإعدادات" style="width: 44px; height: 44px; border-radius: 22px; border: 0; background: {{t.surface2}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"></path></svg></button>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<h1 style="margin: 0; font-size: 24px; font-weight: 600; line-height: 1.4">السلام عليكم</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: {{t.muted}}">السبت ١٢ ديسمبر ٢٠٢٦، [التاريخ الهجري]</p>
+</div>
+<sc-if value="{{t.notB}}" hint-placeholder-val="{{ true }}">
+<div style="background: {{t.nextBg}}; color: {{t.nextInk}}; border: {{t.cardBorder}}; border-radius: {{t.radius}}; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 13px; opacity: .85">الصلاة القادمة</span>
+<span style="font-family: {{t.brand}}; font-size: 36px; font-weight: 700; line-height: 1.2">العصر</span>
+</div>
+<div style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px">
+<span style="font-size: 28px; font-weight: 600; line-height: 1.2">٣:١٨ م</span>
+<span style="font-size: 14px">بعد ١ س ٢٤ د</span>
+</div>
+</div>
+<div style="height: 1px; background: {{t.nextRule}}"></div>
+<span style="font-size: 13px; opacity: .85">الموقع: مثال توضيحي</span>
+</div>
+</sc-if>
+<sc-if value="{{t.isB}}" hint-placeholder-val="{{ false }}">
+<div style="background: {{t.heroBg}}; color: {{t.heroInk}}; border-radius: {{t.radius}}; padding: 16px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 4px">
+<svg width="300" height="96" viewBox="0 0 300 96" aria-hidden="true"><path d="M20 92 A130 130 0 0 1 280 92" fill="none" stroke="{{t.heroInk}}" stroke-opacity=".25" stroke-width="3" stroke-dasharray="2 8" stroke-linecap="round"></path><path d="M20 92 A130 130 0 0 1 199 15" fill="none" stroke="{{t.gold}}" stroke-width="6" stroke-linecap="round"></path><circle cx="20" cy="92" r="6" fill="{{t.gold}}"></circle><circle cx="150" cy="4" r="6" fill="{{t.gold}}"></circle><circle cx="199" cy="15" r="11" fill="{{t.gold}}"></circle><circle cx="260" cy="58" r="6" fill="{{t.heroInk}}" fill-opacity=".55"></circle><circle cx="280" cy="92" r="6" fill="{{t.heroInk}}" fill-opacity=".55"></circle></svg>
+<span style="font-size: 13px; opacity: .8">الصلاة القادمة</span>
+<span style="font-size: 30px; font-weight: 600; line-height: 1.25">العصر ٣:١٨ م</span>
+<span style="font-size: 14px; color: {{t.gold}}">بعد ١ س ٢٤ د، الموقع: مثال توضيحي</span>
+</div>
+</sc-if>
+<div style="background: {{t.surface}}; border: {{t.cardBorder}}; border-radius: {{t.radius}}; padding: 10px 8px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px">
+<sc-for list="{{prayers}}" as="p" hint-placeholder-count="5">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0; border-radius: 12px; background: {{p.bg}}; color: {{p.ink}}">
+<span style="font-size: 12px">{{p.name}}</span>
+<span style="font-size: 15px; font-weight: 600">{{p.time}}</span>
+</div>
+</sc-for>
+</div>
+<div style="background: {{t.surface}}; border: {{t.cardBorder}}; border-radius: {{t.radius}}; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 12px; color: {{t.muted}}">مقترح الآن، بعد صلاة الظهر</span>
+<span style="font-size: 17px; font-weight: 600">أذكار بعد الصلاة</span>
+</div>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; padding: 0 18px; border-radius: 22px; background: {{t.accent}}; color: {{t.onAccent}}; text-decoration: none; font-size: 15px; font-weight: 600">ابدأ</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{links}}" as="l" hint-placeholder-count="4">
+<a href="#" style="min-height: 82px; box-sizing: border-box; background: {{t.surface}}; border: {{t.cardBorder}}; border-radius: {{t.radius}}; padding: 12px 14px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; color: {{t.ink}}">
+<span style="font-size: 16px; font-weight: 600">{{l.title}}</span>
+<span style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 12px; color: {{t.muted}}">{{l.sub}}</span><span style="height: 4px; border-radius: 2px; background: {{t.surface2}}; display: block"><span style="display: block; height: 4px; border-radius: 2px; width: {{l.pct}}; background: {{t.accent}}"></span></span></span>
+</a>
+</sc-for>
+</div>
+</div>
+<nav aria-label="التنقل الرئيسي" style="position: absolute; inset-inline: 0; bottom: 0; height: 74px; background: {{t.surface}}; border-top: 1px solid {{t.line}}; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<sc-for list="{{tabs}}" as="tab" hint-placeholder-count="4">
+<a href="#" aria-current="{{tab.current}}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; text-decoration: none; color: {{tab.color}}; font-size: 12px; font-weight: {{tab.weight}}">
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{tab.icon}}"></path></svg>
+<span>{{tab.label}}</span>
+</a>
+</sc-for>
+</nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"t":{"editor":null},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const t = this.props.t ?? { isA: true, isB: false, isC: false, notB: true, bg: '#F2F5F1', surface: '#FFFFFF', surface2: '#E6EEE8', ink: '#0E2A22', muted: '#4F6159', accent: '#0F5B45', onAccent: '#FFFFFF', gold: '#A9823A', line: '#D5DED8', radius: '16px', ui: "'Noto Kufi Arabic', sans-serif", text: "'Amiri', serif", brand: "'Amiri', serif", heroBg: '#0F5B45', heroInk: '#FFFFFF', nextBg: '#0F5B45', nextInk: '#FFFFFF', nextRule: 'rgba(255,255,255,.3)', cardBorder: '1px solid #D5DED8' };
+    const names = [['الفجر', '٥:٠٧'], ['الظهر', '١١:٥٤'], ['العصر', '٣:١٨'], ['المغرب', '٥:٤١'], ['العشاء', '٧:٠١']];
+    const prayers = names.map(([name, time], i) => ({ name, time, bg: i === 2 ? t.accent : 'transparent', ink: i === 2 ? t.onAccent : t.ink }));
+    const links = [
+      { title: 'أذكار الصباح', sub: 'مكتملة', pct: '100%' },
+      { title: 'أذكار المساء', sub: 'تبدأ بعد العصر', pct: '0%' },
+      { title: 'وِردي', sub: '٧ من ١٢', pct: '58%' },
+      { title: 'التسبيح', sub: '٩٩ اليوم', pct: '100%' },
+    ];
+    const icons = { home: 'M4 11 12 4l8 7v9h-5v-6H9v6H4z', prayer: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2', azkar: 'M4 5h6a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM20 5h-6a2 2 0 0 0-2 2v12h6a2 2 0 0 0 2-2z', qibla: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM15 9l-2 4-4 2 2-4z' };
+    const tab = (key, label, on) => ({ label, icon: icons[key], current: on ? 'page' : 'false', color: on ? t.accent : t.muted, weight: on ? 600 : 400 });
+    return { t, prayers, links, tabs: [tab('home', 'الرئيسية', true), tab('prayer', 'الصلاة', false), tab('azkar', 'الأذكار', false), tab('qibla', 'القبلة', false)] };
+  }
+}
+</script>
+</body>
+</html>
