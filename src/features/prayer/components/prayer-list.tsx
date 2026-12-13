@@ -36,6 +36,9 @@ export function PrayerList({ times, next, timeZone, compact = false, alerts }: P
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
   const shown = compact ? times.filter((p) => p.prayer !== 'sunrise') : times;
+  // Five cells share one row, so with large system text each name and time
+  // shrinks to fit its cell instead of wrapping.
+  const fit = compact ? ({ numberOfLines: 1, adjustsFontSizeToFit: true } as const) : null;
 
   return (
     <View
@@ -66,11 +69,11 @@ export function PrayerList({ times, next, timeZone, compact = false, alerts }: P
               highlighted ? { backgroundColor: colors.accent } : null,
             ]}
           >
-            <AppText variant={compact ? 'small' : 'body'} color={ink}>
+            <AppText variant={compact ? 'small' : 'body'} color={ink} {...fit}>
               {name}
             </AppText>
             <View style={compact ? null : styles.end}>
-              <AppText variant={compact ? 'small' : 'heading'} color={ink}>
+              <AppText variant={compact ? 'small' : 'heading'} color={ink} {...fit}>
                 {time}
               </AppText>
               {alert === null ? null : (
