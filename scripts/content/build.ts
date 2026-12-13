@@ -2,7 +2,8 @@
 //   --write-annotations  record ranges for new items in src/content/annotations.json
 //   --accept-changed=<id,id>  re-annotate items whose source text changed, after
 //                        reviewing the change (implies --write-annotations)
-//   --release            fail unless every review item is closed and the report is signed off
+//   --release            fail unless the report is signed off and no review item is open
+//                        beyond those the sign-off accepts
 import { mkdirSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -105,7 +106,5 @@ console.log('Open review items:');
 for (const [k, n] of Object.entries(pending)) console.log(`  ${k}: ${n}`);
 
 if (args.has('--release')) {
-  const open = Object.values(pending).reduce((a, b) => a + b, 0);
-  if (open > 0 || !bundle.signedOff)
-    fail('Release gate: content review is not complete and signed off.');
+  if (!bundle.signedOff) fail('Release gate: content review is not complete and signed off.');
 }

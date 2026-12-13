@@ -10,6 +10,7 @@ import { classifyDorar, type ClassifiedDorarRow } from './classify';
 import { parseCount } from './counts';
 import { proposeDisputes, type DisputeProposal } from './disputes';
 import { duplicatePairs, matchAll, type Match, type Pair } from './match';
+import { pendingReview } from './validate';
 import { normalizeArabic } from './normalize';
 import { findVerseRuns, indexByOpening, verseKey, type Quran } from './quran';
 import { segmentText, textOf } from './segments';
@@ -26,8 +27,16 @@ export type Decisions = {
   reviewedVerseItems: string[];
 };
 
-/** Source hashes recorded when the owner signed off the review report, or null. */
-export type SignOff = { hisnSha256: string; dorarSha256: string } | null;
+/**
+ * The owner's sign-off of the review report, or null: the source hashes it was
+ * given against, and how many review items of each kind (as named by
+ * pendingReview) were still open and accepted as they stand.
+ */
+export type SignOff = {
+  hisnSha256: string;
+  dorarSha256: string;
+  acceptedOpenItems: Record<string, number>;
+} | null;
 
 export type CollectionSources = Record<
   CollectionId,
@@ -210,7 +219,9 @@ export function buildBundle(input: BuildInput): BuildResult {
     for (const id of sorted) canonicalOf.set(id, sorted[0]!);
   }
 
-  // 5. Disputes: proposals from Dorar's grading notes, flagged once confirmed.
+  // 5. Disputes: proposals from Dorar's grading notes. A confirmed one removes the
+  // stored zikr from the app (the stored azkar, the library and the daily lists),
+  // with every source row merged into it, since those are the same wording.
   const proposals = proposeDisputes(dorarAll, [
     ...dorarIncluded.map((r) => ({ id: r.id, key: r.key })),
     ...hisn.map((h) => ({ id: h.row.id, key: h.key })),
@@ -254,6 +265,7 @@ export function buildBundle(input: BuildInput): BuildResult {
 
   for (const group of groupList) {
     const id = group[0]!;
+    if (disputedIds.has(id)) continue;
     const dorarRow = dorarById.get(id);
     const hisnItem = hisnById.get(id);
     const arabic = dorarRow ? dorarRow.title : hisnItem!.row.arabic;
@@ -353,7 +365,6 @@ export function buildBundle(input: BuildInput): BuildResult {
       references,
       sourceIds: group,
       verses,
-      disputed: disputedIds.has(id),
       sourceUrl: dorarRow?.sourceUrl || null,
     });
   }
@@ -399,10 +410,7 @@ export function buildBundle(input: BuildInput): BuildResult {
     bundle: {
       schemaVersion: 1,
       placeholder: false,
-      signedOff:
-        input.signOff !== null &&
-        input.signOff.hisnSha256 === input.hisn.sha256 &&
-        input.signOff.dorarSha256 === input.dorar.sha256,
+      signedOff: isSignedOff(input, review),
       sources: [
         { name: 'hisn', file: input.hisn.file, sha256: input.hisn.sha256 },
         { name: 'dorar', file: input.dorar.file, sha256: input.dorar.sha256 },
@@ -414,6 +422,7 @@ export function buildBundle(input: BuildInput): BuildResult {
         dorarIncluded,
         hisn.map((h) => h.row),
         canonicalOf,
+        disputedIds,
       ),
     },
     review,
@@ -421,6 +430,20 @@ export function buildBundle(input: BuildInput): BuildResult {
       annotations.find((a) => a.id === id)!,
     ),
   };
+}
+
+/**
+ * True while the sign-off matches both sources and no kind of review item has
+ * more open than the owner accepted. A new open item voids it.
+ */
+function isSignedOff(input: BuildInput, review: Review): boolean {
+  const signOff = input.signOff;
+  if (!signOff) return false;
+  if (signOff.hisnSha256 !== input.hisn.sha256 || signOff.dorarSha256 !== input.dorar.sha256)
+    return false;
+  return Object.entries(pendingReview(review)).every(
+    ([kind, open]) => open <= (signOff.acceptedOpenItems[kind] ?? 0),
+  );
 }
 
 function buildCollections(
@@ -451,6 +474,7 @@ function buildLibrary(
   dorarIncluded: ClassifiedDorarRow[],
   hisnRows: HisnRow[],
   canonicalOf: Map<string, string>,
+  removed: Set<string>,
 ): LibraryNode[] {
   const node = (id: string, title: string): LibraryNode => ({
     id,
@@ -459,7 +483,7 @@ function buildLibrary(
     children: [],
   });
   const pushUnique = (list: string[], id: string) => {
-    if (!list.includes(id)) list.push(id);
+    if (!removed.has(id) && !list.includes(id)) list.push(id);
   };
 
   const dorarRoot = node('dorar', 'dorar');
@@ -492,5 +516,10 @@ function buildLibrary(
     }
     pushUnique(chapter.itemIds, canonicalOf.get(row.id)!);
   }
-  return [dorarRoot, hisnRoot];
+  // A section whose azkar were all removed is dropped with them.
+  const prune = (nodes: LibraryNode[]): LibraryNode[] =>
+    nodes
+      .map((n) => ({ ...n, children: prune(n.children) }))
+      .filter((n) => n.itemIds.length > 0 || n.children.length > 0);
+  return [dorarRoot, hisnRoot].map((root) => ({ ...root, children: prune(root.children) }));
 }

@@ -40,8 +40,6 @@ export const ZikrSchema = z.object({
   /** Every source row this stored zikr stands for, its own ID first. */
   sourceIds: z.array(z.string()).min(1),
   verses: z.array(VerseSchema),
-  /** Named weak or not authentic by Dorar. Never placed in a default daily list. */
-  disputed: z.boolean(),
   sourceUrl: z.string().nullable(),
 });
 

@@ -80,7 +80,7 @@ export function renderReport(
   line(
     'A Dorar row that names a narration weak or not authentic quotes this zikr. Confirm or reject each',
   );
-  line('in `disputed.ts`. Confirmed items leave the daily lists and stay in the library.');
+  line('in `disputed.ts`. Confirmed items are removed from the app.');
   line();
   for (const p of review.disputeProposals) {
     line(`- **${p.decision}** ${where(p.itemId, lookup)} quoted by ${where(p.dorarRow, lookup)}`);

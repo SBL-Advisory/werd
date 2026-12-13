@@ -21,7 +21,6 @@ export function zikr(id: string, overrides: Partial<Zikr> = {}): Zikr {
     references: [{ source: 'dorar', sourceId: id, text: ` Reference for ${id} ` }],
     sourceIds: [id],
     verses: [],
-    disputed: false,
     sourceUrl: null,
     ...overrides,
   };

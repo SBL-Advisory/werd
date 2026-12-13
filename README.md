@@ -43,7 +43,7 @@ The Azkar come from private sources in the `SBL-Advisory/werd-content` repositor
 ```bash
 npm run content:import         # verify the sources' hashes and print their shape
 npm run content:build          # build the bundle and the review report
-npm run content:release-check  # fails until the review is complete and signed off
+npm run content:release-check  # fails unless the review is signed off and nothing new is open
 ```
 
 Without access, `npm run content:placeholder` writes a bundle with placeholder text so the app still runs.
