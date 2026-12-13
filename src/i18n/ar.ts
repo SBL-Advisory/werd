@@ -188,6 +188,44 @@ export const ar = {
     manual:
       'لا يمكن لواجهة هاتفك إضافتها من هنا. اضغط مطولًا على مكان فارغ في الشاشة الرئيسية، واختر الأدوات ثم ورد.',
   },
+  about: {
+    title: 'حول ورد',
+    open: 'حول ورد، والخصوصية والمصادر',
+    privacyTitle: 'الخصوصية',
+    privacyData:
+      'لا يجمع ورد أي بيانات شخصية. يبقى موقعك وإعداداتك وما أنجزته من الأذكار على هاتفك.',
+    privacyNone: 'لا حساب ولا إعلانات ولا تحليلات ولا نسخ احتياطي.',
+    privacyLink: 'اقرأ سياسة الخصوصية',
+    sourcesTitle: 'المصادر',
+    sourcesBody: 'تُنقل الأذكار كما تنشرها مصادرها، مع مراجع كل مصدر، ولا يُكتب شيء منها من الذاكرة.',
+    sources: {
+      dorar: {
+        name: 'الدرر السنية: موسوعة الأذكار',
+        detail: 'نص الأذكار وأدلتها وأحكامها. dorar.net',
+      },
+      hisn: { name: 'حصن المسلم', detail: 'لسعيد بن علي بن وهف القحطاني، كما نُشر على sunnah.com' },
+      tanzil: {
+        name: 'مشروع تنزيل (Tanzil Project)',
+        detail:
+          'الآيات منقولة بنصها. Tanzil Quran Text (Uthmani, Version 1.1), Copyright (C) 2007-2026 Tanzil Project. License: Creative Commons Attribution 3.0. tanzil.net',
+      },
+      cldr: { name: 'Unicode CLDR', detail: 'أسماء الدول. برخصة Unicode License v3' },
+      geonames: { name: 'GeoNames', detail: 'أسماء المدن ومواقعها. برخصة CC BY 4.0' },
+      adhan: { name: 'Adhan', detail: 'حساب مواقيت الصلاة، من Batoul Apps. برخصة MIT' },
+      wmm: {
+        name: 'النموذج المغناطيسي العالمي 2025',
+        detail: 'لبوصلة القبلة، من NOAA وهيئة المسح الجيولوجي البريطانية. ملكية عامة',
+      },
+    },
+    appTitle: 'التطبيق',
+    version: 'الإصدار {{version}}',
+    code: 'الشيفرة المصدرية على GitHub',
+    codeDetail: 'مجاني ومفتوح المصدر، برخصة MIT',
+    linkFailed: 'تعذّر فتح هذا الرابط. انسخه وافتحه في متصفحك:',
+    copyLink: 'نسخ الرابط',
+    close: 'إغلاق',
+    opensBrowser: 'يفتح في المتصفح',
+  },
   qibla: {
     title: 'القبلة',
     bearing: '{{degrees}}° من الشمال',

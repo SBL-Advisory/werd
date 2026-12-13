@@ -116,7 +116,9 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 ### Step 10 - Quality and release (M7)
 - [ ] Accessibility, offline, performance and migration passes
 - [x] Tablet layout: content is a centred column at most 680 dp wide (`contentColumn` in `src/theme/theme.ts`), so phones are unchanged. Checked on the Samsung tablet (800 dp wide)
-- [ ] Privacy policy on GitHub Pages, in-app privacy and sources pages, attributions
+- [x] Privacy policy in `docs/PRIVACY.md` (Arabic and English); its GitHub link is the policy URL for the store, so no Pages site is needed. An About screen (from Settings) with the privacy summary, the sources and their credits, the version and the code
+- [x] App data is left out of Android backups (`allowBackup: false`), as the privacy policy says
+- [ ] Block the storage permissions too: the generated manifest and expo-file-system declare read and write storage up to Android 12, which Werd never uses. Confirm on the first production build
 - [ ] Signing, store listing, screenshots, Data safety form, internal testing track
 - [ ] Closed test with at least 12 testers for 14 days in a row before production can be requested. Line up the testers early
 - [ ] Release gate green with content signed off

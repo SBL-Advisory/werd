@@ -1,0 +1,109 @@
+# Werd privacy policy
+
+Last updated: 12 December 2026. [النسخة العربية أدناه](#سياسة-الخصوصية-لتطبيق-ورد).
+
+Werd (ورد) is a free app for prayer times, azkar and the Qibla, made by SBL Advisory. Its code is open at https://github.com/SBL-Advisory/werd.
+
+**In short: Werd collects no personal data. What it keeps stays on your phone.**
+
+## What Werd keeps, and where
+
+Everything below is stored only on your phone, inside the app:
+
+- **Your location.** It is either the city you choose or, if you allow it, your phone's position. Werd uses it to work out prayer times and the Qibla direction on the phone.
+- **Your settings.** This covers the calculation method, the language, the theme and your reminders.
+- **Your azkar.** This covers today's progress, your favorites and your My Werd list. Progress older than a week is removed the next time you open Werd.
+
+The home screen widgets show the same information, from a copy Werd keeps for them on the phone.
+
+## What Werd does not do
+
+- No account and no sign-in.
+- No ads, no analytics, no crash reporting and no tracking.
+- No sending, sharing or selling of data.
+- No backups: Werd's data is not included in your phone's backup to your Google account.
+
+## Permissions
+
+Each of these is used only on the phone:
+
+- **Location.** Used to find where you are for prayer times, and needed by the Qibla compass, which reads the phone's compass through Android's location service. For prayer times it is optional: you can choose a city instead.
+- **Notifications.** Optional. They are used for the prayer and azkar reminders you turn on, which are scheduled on the phone.
+- **Alarms and reminders.** They make the reminders and the home screen widgets update on time.
+- **Run at start-up.** It sets the reminders again after the phone restarts.
+- **Vibration.** It is used for reminders.
+- **Keep the phone awake briefly, and view network state.** Android's scheduling libraries that deliver the reminders on time declare these. Werd sends nothing over the network.
+
+The Qibla compass reads the phone's direction only; it does not keep your position for it.
+
+## Deleting your data
+
+To remove everything Werd has kept, uninstall it, or clear its storage in your phone's settings under Apps, then Werd.
+
+## Children
+
+Werd is suitable for all ages and collects no data from anyone.
+
+## Links
+
+The About page in the app links to websites: this policy, the content sources and the source code. Opening a link uses your browser, under that website's own privacy policy.
+
+## Changes and contact
+
+If this policy changes, the new version is published here with a new date. For questions, email google@sbladvisory.com or open an issue at https://github.com/SBL-Advisory/werd/issues.
+
+---
+
+# سياسة الخصوصية لتطبيق ورد
+
+آخر تحديث: 12 ديسمبر 2026.
+
+ورد تطبيق مجاني لمواقيت الصلاة والأذكار والقبلة، من إعداد SBL Advisory. شيفرته مفتوحة على https://github.com/SBL-Advisory/werd.
+
+**باختصار: لا يجمع ورد أي بيانات شخصية، وما يحفظه يبقى على هاتفك.**
+
+## ما يحفظه ورد وأين
+
+كل ما يلي محفوظ على هاتفك فقط، داخل التطبيق:
+
+- **موقعك:** المدينة التي تختارها، أو موقع هاتفك إن سمحت بذلك. يستعمله ورد لحساب مواقيت الصلاة واتجاه القبلة على الهاتف.
+- **إعداداتك:** طريقة الحساب واللغة والمظهر والتنبيهات.
+- **أذكارك:** ما أنجزته اليوم، ومفضلتك، وقائمة وردي. ويُحذف ما مضى عليه أكثر من أسبوع عند فتحك ورد في المرة التالية.
+
+وتعرض أدوات الشاشة الرئيسية المعلومات نفسها، من نسخة يحفظها ورد لها على الهاتف.
+
+## ما لا يفعله ورد
+
+- لا حساب ولا تسجيل دخول.
+- لا إعلانات، ولا تحليلات، ولا تقارير أعطال، ولا تتبع.
+- لا يرسل البيانات ولا يشاركها ولا يبيعها.
+- لا نسخ احتياطي: لا تُضم بيانات ورد إلى النسخة الاحتياطية لهاتفك في حساب Google.
+
+## الأذونات
+
+كل إذن منها يُستعمل على الهاتف فقط:
+
+- **الموقع:** يُستعمل لمعرفة مكانك من أجل مواقيت الصلاة، وتحتاجه بوصلة القبلة لأنها تقرأ بوصلة الهاتف عبر خدمة الموقع في Android. وهو اختياري لمواقيت الصلاة: يمكنك اختيار مدينة بدلًا منه.
+- **الإشعارات:** اختيارية. تُستعمل لتنبيهات الصلاة والأذكار التي تفعّلها، وتُجدول على الهاتف.
+- **المنبهات والتذكيرات:** تجعل التنبيهات وأدوات الشاشة الرئيسية تتحدث في وقتها.
+- **التشغيل عند بدء الهاتف:** يعيد ضبط التنبيهات بعد إعادة تشغيل الهاتف.
+- **الاهتزاز:** يُستعمل للتنبيهات.
+- **إبقاء الهاتف مستيقظًا لحظات، ومعرفة حالة الشبكة:** تطلبهما مكتبات الجدولة في Android التي توصل التنبيهات في وقتها. ولا يرسل ورد شيئًا عبر الشبكة.
+
+وبوصلة القبلة تقرأ اتجاه الهاتف فقط، ولا تحفظ موقعك لأجلها.
+
+## حذف بياناتك
+
+لحذف كل ما حفظه ورد، احذف التطبيق، أو امسح بياناته من إعدادات هاتفك في التطبيقات ثم ورد.
+
+## الأطفال
+
+ورد مناسب لكل الأعمار، ولا يجمع بيانات من أحد.
+
+## الروابط
+
+في صفحة «حول ورد» داخل التطبيق روابط إلى مواقع: هذه السياسة، ومصادر المحتوى، والشيفرة المصدرية. وفتح الرابط يتم في متصفحك، وتسري عليه سياسة الخصوصية لذلك الموقع.
+
+## التغييرات والتواصل
+
+إن تغيرت هذه السياسة فستُنشر النسخة الجديدة هنا بتاريخ جديد. وللاستفسار، راسلنا على google@sbladvisory.com أو افتح بلاغًا على https://github.com/SBL-Advisory/werd/issues.

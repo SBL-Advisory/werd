@@ -197,6 +197,9 @@ export function buildAppConfig(
         monochromeImage: './assets/android-icon-monochrome.png',
       },
       predictiveBackGestureEnabled: false,
+      // Nothing of Werd's goes into the user's Google backup: what it keeps
+      // stays on the phone, as the privacy policy says.
+      allowBackup: false,
       // Prayer alerts ask for exact alarms and fall back to inexact ones when
       // the user declines. USE_EXACT_ALARM is not declared: Play reserves it
       // for alarm-clock and calendar apps.

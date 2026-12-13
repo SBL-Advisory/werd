@@ -192,6 +192,48 @@ export const en: DeepStrings<Strings> = {
     manual:
       'Your launcher cannot add it from here. Long-press an empty spot on the home screen, choose Widgets, then Werd.',
   },
+  about: {
+    title: 'About Werd',
+    open: 'About Werd, privacy and sources',
+    privacyTitle: 'Privacy',
+    privacyData:
+      'Werd collects no personal data. Your location, settings and azkar progress stay on your phone.',
+    privacyNone: 'No account, no ads, no analytics and no backups.',
+    privacyLink: 'Read the privacy policy',
+    sourcesTitle: 'Sources',
+    sourcesBody:
+      "The azkar are copied as their sources publish them, with each source's references. Nothing is written from memory.",
+    sources: {
+      dorar: {
+        name: 'Dorar azkar encyclopedia',
+        detail: 'Azkar wording, evidence and grading. dorar.net',
+      },
+      hisn: {
+        name: 'Hisn al-Muslim',
+        detail: "By Sa'id bin Ali bin Wahf al-Qahtani, as published on sunnah.com",
+      },
+      tanzil: {
+        name: 'Tanzil Project',
+        detail:
+          'Quran verses, copied verbatim. Tanzil Quran Text (Uthmani, Version 1.1), Copyright (C) 2007-2026 Tanzil Project. License: Creative Commons Attribution 3.0. tanzil.net',
+      },
+      cldr: { name: 'Unicode CLDR', detail: 'Country names. Unicode License v3' },
+      geonames: { name: 'GeoNames', detail: 'City names and positions. CC BY 4.0' },
+      adhan: { name: 'Adhan', detail: 'Prayer time calculation, by Batoul Apps. MIT license' },
+      wmm: {
+        name: 'World Magnetic Model 2025',
+        detail: 'For the Qibla compass, by NOAA and the British Geological Survey. Public domain',
+      },
+    },
+    appTitle: 'The app',
+    version: 'Version {{version}}',
+    code: 'Source code on GitHub',
+    codeDetail: 'Free and open source, MIT license',
+    linkFailed: 'This link could not be opened. Copy it and open it in your browser:',
+    copyLink: 'Copy link',
+    close: 'Close',
+    opensBrowser: 'Opens in your browser',
+  },
   qibla: {
     title: 'Qibla',
     bearing: '{{degrees}}° from north',

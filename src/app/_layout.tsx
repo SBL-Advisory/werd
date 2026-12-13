@@ -149,6 +149,7 @@ function Navigator() {
           name="my-werd"
           options={{ headerShown: true, title: i18n.t('azkar.lists.my-werd') }}
         />
+        <Stack.Screen name="about" options={{ headerShown: true, title: i18n.t('about.title') }} />
         <Stack.Screen
           name="location-search"
           options={{ headerShown: true, title: i18n.t('location.chooseCity') }}
