@@ -137,7 +137,7 @@ One pull request from `main` (issue #43), not stacked.
 - [x] Hijri months found by walking days through `Intl` (`src/features/calendar/domain/month.ts`); checked on Hermes on the emulator
 - [x] "Date on the prayer widget" in Settings: Hijri, Gregorian, both (the default) or none, for the small, wide and large prayer widgets. The azkar widgets are unchanged
 - [x] Widget previews rebuilt by `make_previews.py`
-- [ ] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`: the small and wide pictures do not show the date line yet
+- [x] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`, in English and Arabic, so the small and wide pictures show the date line
 
 ## Verification
 
