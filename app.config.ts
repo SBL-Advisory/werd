@@ -19,15 +19,19 @@ type Manifest = AndroidConfig.Manifest.AndroidManifest;
  * Permissions that libraries add and Werd never uses:
  * - push messaging, the install referrer, foreground services and drawing
  *   over other apps;
- * - launcher badge permissions (Werd never sets a badge).
+ * - launcher badge permissions (Werd never sets a badge);
+ * - shared storage up to Android 12, declared by the template and by
+ *   expo-file-system (Werd keeps its files in its own app storage).
  */
 export const UNUSED_PERMISSIONS = [
   'android.permission.FOREGROUND_SERVICE',
   'android.permission.FOREGROUND_SERVICE_LOCATION',
   'android.permission.READ_APP_BADGE',
+  'android.permission.READ_EXTERNAL_STORAGE',
   // In the template's main manifest for the dev menu overlay; debug builds
   // declare it in their own manifest, which this removal does not touch.
   'android.permission.SYSTEM_ALERT_WINDOW',
+  'android.permission.WRITE_EXTERNAL_STORAGE',
   'com.google.android.c2dm.permission.RECEIVE',
   'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
   'com.anddoes.launcher.permission.UPDATE_COUNT',
