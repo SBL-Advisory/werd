@@ -42,10 +42,17 @@
       android:visibility="gone"
       android:textSize="14sp" />
     <TextView
-      android:id="@+id/werd_w_place"
+      android:id="@+id/werd_w_date"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:layout_marginTop="6dp"
+      android:ellipsize="end"
+      android:maxLines="1"
+      android:textSize="11sp" />
+    <TextView
+      android:id="@+id/werd_w_place"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
       android:ellipsize="end"
       android:maxLines="1"
       android:textSize="11sp" />

@@ -91,14 +91,18 @@ object SnapshotStore {
       rtl = root.getBoolean("rtl"),
       theme = root.getString("theme"),
       place = root.getString("place"),
+      // Added later: an older app's snapshot has no such field.
+      dateDisplay = root.optString("dateDisplay", DATE_BOTH),
       labels = labels,
       days =
         (0 until days.length()).map { i ->
           val d = days.getJSONObject(i)
           val times = d.getJSONArray("times")
+          val gregorian = d.getString("gregorian")
           Day(
             startsAt = d.getLong("startsAt"),
-            gregorian = d.getString("gregorian"),
+            gregorian = gregorian,
+            gregorianShort = d.optString("gregorianShort", gregorian),
             hijri = if (d.isNull("hijri")) null else d.getString("hijri"),
             times =
               (0 until times.length()).map { j ->

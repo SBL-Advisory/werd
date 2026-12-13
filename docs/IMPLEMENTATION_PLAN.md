@@ -27,6 +27,7 @@ Werd is a free, offline, Arabic-first Android app for prayer times, daily Azkar 
 | 8 | M5: Qibla | M |
 | 9 | M6: home screen widgets | L |
 | 10 | M7: quality and release preparation | L |
+| 11 | Calendar screen and the date on the prayer widgets | M |
 
 Notifications come before Azkar: they carry the most technical risk, and the content needs time for permission and sign-off.
 
@@ -98,9 +99,9 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 Native Android widgets that work without opening the app, offline, in Arabic and English, light and dark.
 
 - [x] Prayer widget in three sizes:
-  - small: the next prayer, its time and a live countdown
-  - wide: the five prayers and sunrise in a row with their times, the next one highlighted, the countdown, and a bar showing how far the time between the previous and the next prayer has gone
-  - large: the date (Gregorian and Hijri) and place, then each prayer on its own line with its time and "passed", "now" or the time left
+  - small: the next prayer, its time, a live countdown and the date
+  - wide: the five prayers and sunrise in a row with their times, the next one highlighted, the countdown, the date, and a bar showing how far the time between the previous and the next prayer has gone
+  - large: the date and place, then each prayer on its own line with its time and "passed", "now" or the time left
 - [x] Live countdown: the next prayer counts down, and for 30 minutes after a prayer begins the widget shows the time since it began (for example "Maghrib began 12 min ago"). Minute text with 0-9 digits, redrawn each minute by a non-waking exact alarm; Android's chronometer when exact alarms are not allowed (it uses the phone's own digits). See DECISIONS
 - [x] The widget redraws itself with an alarm (each minute, or at each prayer time and midnight with the chronometer), and after a reboot, an app update, a change of time or time zone
 - [x] Data: the app writes a week of prayer times, the place, the language and the theme to the widget's storage on launch, on return to the foreground, on any change and from the daily background task, even with notifications off. The widget never calculates or reads the network
@@ -128,6 +129,15 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 - [ ] In the Play Console (owner): create the app, fill in the listing and App content from the guide, upload the AAB to internal testing
 - [ ] Closed test with at least 12 testers for 14 days in a row before production can be requested. Line up the testers early
 - [x] Release gate green with content signed off (2026-12-12): `npm run content:release-check` passes
+
+### Step 11 - Calendar and widget date
+One pull request from `main` (issue #43), not stacked.
+
+- [x] Calendar screen, opened from the date line on Home and Prayer: a month grid in weeks from Sunday, read by Hijri months (Umm al-Qura with the user's adjustment) or Gregorian months, each day with its number in the other calendar and the other calendar's first days in gold. Previous and next month, back to today, and a link to the Hijri adjustment
+- [x] Hijri months found by walking days through `Intl` (`src/features/calendar/domain/month.ts`); checked on Hermes on the emulator
+- [x] "Date on the prayer widget" in Settings: Hijri, Gregorian, both (the default) or none, for the small, wide and large prayer widgets. The azkar widgets are unchanged
+- [x] Widget previews rebuilt by `make_previews.py`
+- [ ] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`: the small and wide pictures do not show the date line yet
 
 ## Verification
 

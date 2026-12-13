@@ -20,6 +20,8 @@ const PATHS = {
   chevronUp: 'M6 15l6-6 6 6',
   /** Points right; flip it in right-to-left layouts. */
   chevronEnd: 'M9 6l6 6-6 6',
+  /** Points left; flip it in right-to-left layouts. */
+  chevronStart: 'M15 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6 6 18',
   refresh: 'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',
   library: 'M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-.8 3.4 15.6-3 .8z',

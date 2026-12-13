@@ -26,7 +26,11 @@ def prayer_values(size):
         'werd_w_countdown': ('@string/werd_p_until_asr', 'gold' if size != 'small' else 'on_accent'),
         'werd_w_label': ('@string/werd_p_next', 'on_accent'),
         'werd_w_time': ('@string/werd_p_t_asr', 'on_accent'),
-        'werd_w_date': ('@string/werd_p_date', 'ink'),
+        'werd_w_date': {
+            'small': ('@string/werd_p_date_small', 'on_accent'),
+            'wide': ('@string/werd_p_date_wide', 'muted'),
+            'large': ('@string/werd_p_date', 'ink'),
+        }[size],
     }
     for i, p in enumerate(PRAYERS):
         hl = i == NEXT

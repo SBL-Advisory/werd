@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
@@ -16,8 +16,18 @@ import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
 import { useSettings } from '@/state/settings-store';
 import { WerdWidgets } from '../../modules/werd-widgets';
-import type { Language } from '@/state/settings-types';
+import type { Language, WidgetDate } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
+
+const WIDGET_DATES: {
+  value: WidgetDate;
+  key: 'dateHijri' | 'dateGregorian' | 'dateBoth' | 'dateNone';
+}[] = [
+  { value: 'hijri', key: 'dateHijri' },
+  { value: 'gregorian', key: 'dateGregorian' },
+  { value: 'both', key: 'dateBoth' },
+  { value: 'none', key: 'dateNone' },
+];
 
 const THEMES: { value: ThemePreference; key: 'themeSystem' | 'themeLight' | 'themeDark' }[] = [
   { value: 'system', key: 'themeSystem' },
@@ -34,6 +44,7 @@ export default function SettingsScreen() {
   const setSetting = useSettings((s) => s.setSetting);
   const calculation = useCalculationSettings();
   const notificationsOn = useSettings((s) => s.notifications.enabled);
+  const widgetDate = useSettings((s) => s.widgetDate);
   const { failed, run } = useAsyncAction();
 
   // A failed change can come from anywhere on this long page, so it is announced in an alert.
@@ -132,6 +143,23 @@ export default function SettingsScreen() {
               }}
             />
           ))}
+          <AppText variant="small" color="muted" accessibilityRole="header">
+            {t('widgets.date')}
+          </AppText>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('widgets.date')}
+            style={styles.options}
+          >
+            {WIDGET_DATES.map(({ value, key }) => (
+              <OptionRow
+                key={value}
+                label={t(`widgets.${key}`)}
+                selected={widgetDate === value}
+                onPress={() => void run(() => setSetting('widgetDate', value))}
+              />
+            ))}
+          </View>
         </Section>
       ) : null}
 
@@ -141,3 +169,5 @@ export default function SettingsScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({ options: { gap: 8 } });

@@ -7,6 +7,9 @@ import type { ThemePreference } from '@/theme/theme';
 
 export type Language = 'ar' | 'en';
 
+/** Which date the prayer widgets show. */
+export type WidgetDate = 'hijri' | 'gregorian' | 'both' | 'none';
+
 export type AppSettings = {
   language: Language;
   theme: ThemePreference;
@@ -18,6 +21,7 @@ export type AppSettings = {
   notifications: NotificationPreferences;
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
+  widgetDate: WidgetDate;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -28,6 +32,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hijriAdjustment: 0,
   notifications: DEFAULT_NOTIFICATIONS,
   azkarTextSize: 1,
+  widgetDate: 'both',
 };
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';

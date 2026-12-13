@@ -54,10 +54,17 @@ export default function HomeScreen() {
       </View>
       <View>
         <AppText variant="title">{t('home.greeting')}</AppText>
-        <AppText color="muted">
-          {formatGregorian(today, language)}
-          {hijri ? `${separator}${hijri}` : ''}
-        </AppText>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityHint={t('calendar.open')}
+          onPress={() => router.push('/calendar')}
+          style={styles.date}
+        >
+          <AppText color="muted">
+            {formatGregorian(today, language)}
+            {hijri ? `${separator}${hijri}` : ''}
+          </AppText>
+        </Pressable>
       </View>
 
       {location && day ? (
@@ -101,4 +108,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   noLocation: { gap: 8 },
+  date: { minHeight: touchTarget, justifyContent: 'center' },
 });

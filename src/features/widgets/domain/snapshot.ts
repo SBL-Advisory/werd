@@ -1,4 +1,9 @@
-import { formatGregorian, formatHijri, formatTime } from '@/features/prayer/domain/format';
+import {
+  formatGregorian,
+  formatGregorianShort,
+  formatHijri,
+  formatTime,
+} from '@/features/prayer/domain/format';
 import type { PrayerCalculationProvider } from '@/features/prayer/domain/prayer-calculation';
 import { addDays, calendarDateIn, dateKey, instantAt } from '@/features/prayer/domain/zoned-date';
 import type {
@@ -6,13 +11,18 @@ import type {
   Language,
   PrayerName,
   UserLocation,
+  WidgetDate,
 } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
 
 /** Days of prayer times handed to the widgets, so they stay right if the app is not opened for a while. */
 export const WIDGET_DAYS = 7;
 
-/** Bumped when the shape changes; the widget ignores a snapshot it does not know. */
+/**
+ * Bumped when the shape changes; the widget ignores a snapshot it does not know.
+ * Added fields keep the version: the widget reads them with defaults, so it
+ * goes on working with a snapshot an older app wrote.
+ */
 export const WIDGET_SNAPSHOT_VERSION = 1;
 
 /** Interface words for the widget, already in the app's language. `{d}` marks the duration. */
@@ -45,7 +55,10 @@ export type WidgetDay = {
   date: string;
   /** Midnight at the location, in milliseconds since the epoch. */
   startsAt: number;
+  /** With the weekday: "Sunday, March 8, 2026". */
   gregorian: string;
+  /** Without the weekday, with a short month: "Mar 8, 2026". */
+  gregorianShort: string;
   hijri: string | null;
   times: WidgetTime[];
 };
@@ -56,6 +69,8 @@ export type WidgetSnapshot = {
   rtl: boolean;
   theme: ThemePreference;
   place: string;
+  /** Which date the prayer widgets show. */
+  dateDisplay: WidgetDate;
   labels: WidgetLabels;
   days: WidgetDay[];
 };
@@ -68,6 +83,7 @@ type SnapshotInput = {
   language: Language;
   theme: ThemePreference;
   place: string;
+  dateDisplay: WidgetDate;
   /** Prayer names in the app's language. */
   names: Record<PrayerName, string>;
   labels: WidgetLabels;
@@ -91,6 +107,7 @@ export function buildWidgetSnapshot(input: SnapshotInput): WidgetSnapshot {
       date: dateKey(date),
       startsAt: instantAt(date, 0, location.timeZone).getTime(),
       gregorian: formatGregorian(date, language),
+      gregorianShort: formatGregorianShort(date, language),
       hijri: formatHijri(date, input.hijriAdjustment, language),
       times: schedule.times.flatMap(({ prayer, time }) =>
         time
@@ -112,6 +129,7 @@ export function buildWidgetSnapshot(input: SnapshotInput): WidgetSnapshot {
     rtl: language === 'ar',
     theme: input.theme,
     place: input.place,
+    dateDisplay: input.dateDisplay,
     labels: input.labels,
     days,
   };

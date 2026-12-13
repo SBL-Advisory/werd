@@ -53,6 +53,7 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
           hijriAdjustment: settings.hijriAdjustment,
           language: settings.language,
           theme: settings.theme,
+          widgetDate: settings.widgetDate,
         }),
       ]);
       const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');

@@ -10,6 +10,7 @@ import type {
   Language,
   PrayerName,
   UserLocation,
+  WidgetDate,
 } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
 
@@ -28,6 +29,7 @@ export type WidgetSyncInput = {
   hijriAdjustment: number;
   language: Language;
   theme: ThemePreference;
+  widgetDate: WidgetDate;
   now?: Date;
 };
 
@@ -67,6 +69,7 @@ export async function syncWidgets(input: WidgetSyncInput): Promise<void> {
     language,
     theme: input.theme,
     place: placeLabel(location, language),
+    dateDisplay: input.widgetDate,
     names,
     labels,
     now: input.now ?? new Date(),
