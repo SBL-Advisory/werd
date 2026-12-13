@@ -36,6 +36,25 @@ describe('migrations', () => {
     expect((await loadAppSettings(db)).theme).toBe('dark');
   });
 
+  it('keep a location saved before version 2, with no city', async () => {
+    const db = memoryDatabase();
+    await migrate(db, MIGRATIONS.slice(0, 1));
+    await db.runAsync(
+      "INSERT INTO user_location (id, latitude, longitude, display_name, time_zone, source, updated_at) VALUES (1, 1, 2, 'Old', 'UTC', 'manual', 'now')",
+    );
+    await migrate(db);
+    expect(await loadLocation(db)).toEqual({
+      latitude: 1,
+      longitude: 2,
+      cityId: null,
+      countryCode: null,
+      displayName: 'Old',
+      displayNameAr: null,
+      timeZone: 'UTC',
+      source: 'manual',
+    });
+  });
+
   it('are numbered 1, 2, 3 without gaps', () => {
     expect(MIGRATIONS.map((m) => m.version)).toEqual(MIGRATIONS.map((_, i) => i + 1));
   });
@@ -95,13 +114,24 @@ describe('settings repository', () => {
     const first = {
       latitude: 21.4225,
       longitude: 39.8262,
+      cityId: 104515,
+      countryCode: 'SA',
       displayName: 'A',
+      displayNameAr: 'أ',
       timeZone: 'Asia/Riyadh',
       source: 'device' as const,
     };
     await saveLocation(db, first);
-    await saveLocation(db, { ...first, displayName: 'B', source: 'manual' });
-    expect(await loadLocation(db)).toEqual({ ...first, displayName: 'B', source: 'manual' });
+    const second = {
+      ...first,
+      cityId: null,
+      countryCode: null,
+      displayName: 'B',
+      displayNameAr: null,
+      source: 'manual' as const,
+    };
+    await saveLocation(db, second);
+    expect(await loadLocation(db)).toEqual(second);
   });
 
   it('saves calculation settings with adjustments', async () => {

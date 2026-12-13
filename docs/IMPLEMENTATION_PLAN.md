@@ -57,12 +57,14 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 - [x] Settings persistence
 
 ### Step 5 - Prayer times (M2)
-- [ ] `PrayerCalculationProvider` over `adhan`, dates built in the location's time zone
-- [ ] Bundled city list for manual location and offline place names (no reverse geocoding)
-- [ ] Device location flow with denial handling and no repeated prompts
-- [ ] Daily schedule, next prayer, countdown recomputed on foreground and date change
-- [ ] Hijri date with a -2 to +2 day adjustment
-- [ ] Fixtures from published timetables, high latitude, midnight and daylight-saving cases
+- [x] `PrayerCalculationProvider` over `adhan`, dates built in the location's time zone
+- [x] Bundled city list for manual location and offline place names (no reverse geocoding)
+- [x] Device location flow with denial handling and no repeated prompts
+- [x] Daily schedule, next prayer, countdown recomputed on foreground and date change
+- [x] Hijri date with a -2 to +2 day adjustment
+- [x] Fixtures from published timetables, high latitude, midnight and daylight-saving cases
+- [x] Spike S1 on Hermes: `Intl` time zones, daylight saving and the Umm al-Qura calendar work; `Intl.DisplayNames` and `RelativeTimeFormat` are missing, so country names are built in at build time and durations are formatted by hand
+- [ ] When `adhan` next releases, update it with its fixtures together (upstream commit c780553 moves some Asr times by one minute)
 
 ### Step 6 - Notifications (M3)
 - [ ] Permission education, exact-timing request with idle-tolerant fallback

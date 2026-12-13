@@ -8,3 +8,6 @@
 # Tanzil files are kept byte for byte, see content-public/quran/README.md
 content-public/quran/*.txt -text
 content-public/quran/*.xml -text
+
+# Published timetables are kept byte for byte, see __tests__/fixtures/adhan-times/README.md
+__tests__/fixtures/adhan-times/*.json -text

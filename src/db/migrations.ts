@@ -34,6 +34,15 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    version: 2,
+    description: 'Name a location after a bundled city',
+    sql: `
+      ALTER TABLE user_location ADD COLUMN city_id INTEGER;
+      ALTER TABLE user_location ADD COLUMN country_code TEXT;
+      ALTER TABLE user_location ADD COLUMN display_name_ar TEXT;
+    `,
+  },
 ];
 
 export const LATEST_VERSION = MIGRATIONS.at(-1)?.version ?? 0;

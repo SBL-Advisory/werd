@@ -9,6 +9,8 @@ export type AppSettings = {
   /** The language step of onboarding is done; after a direction reload it resumes at location. */
   languageConfirmed: boolean;
   onboarded: boolean;
+  /** Days added to the Hijri date, -2 to 2, for places where the month started earlier or later. */
+  hijriAdjustment: number;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -16,6 +18,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'system',
   languageConfirmed: false,
   onboarded: false,
+  hijriAdjustment: 0,
 };
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
@@ -23,7 +26,14 @@ export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'ish
 export type UserLocation = {
   latitude: number;
   longitude: number;
+  /** The bundled city the location is named after, or null when none is near. */
+  cityId: number | null;
+  /** ISO 3166 country of that city, used to suggest a calculation method. */
+  countryCode: string | null;
+  /** "City, Country" in English, or a fallback such as coordinates. */
   displayName: string;
+  /** "City، Country" in Arabic, when the city has an Arabic name. */
+  displayNameAr: string | null;
   /** IANA zone, such as Asia/Riyadh. Prayer times are shown in this zone. */
   timeZone: string;
   source: 'device' | 'manual';

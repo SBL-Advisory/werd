@@ -108,6 +108,14 @@ function Navigator() {
           name="settings"
           options={{ headerShown: true, title: i18n.t('settings.title') }}
         />
+        <Stack.Screen
+          name="prayer-settings"
+          options={{ headerShown: true, title: i18n.t('prayerSettings.title') }}
+        />
+        <Stack.Screen
+          name="location-search"
+          options={{ headerShown: true, title: i18n.t('location.chooseCity') }}
+        />
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </LocaleProvider>
