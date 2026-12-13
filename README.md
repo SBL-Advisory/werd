@@ -36,6 +36,11 @@ Add packages with `npx expo install <package>` so versions match the SDK. The `a
 
 Production builds remove the internet permission. The app config reads `EAS_BUILD_PROFILE`: when it is `production`, `android.permission.INTERNET` is blocked from the merged manifest.
 
+Cloud builds use EAS (project `werd`, account `sbl-advisory`; profiles in `eas.json`):
+
+- `npx eas-cli@latest build -p android --profile preview` makes an installable APK for testing. It keeps the internet permission and skips the release gate.
+- `npx eas-cli@latest build -p android --profile production` makes the Play app bundle. It needs signed-off content, and EAS sets the version code and holds the upload key.
+
 ### Content
 
 The Azkar come from private sources in the `SBL-Advisory/werd-content` repository (see [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md)). With it cloned next to this repo, or `WERD_CONTENT_DIR` pointing to it:
