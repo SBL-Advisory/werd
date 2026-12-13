@@ -2,7 +2,7 @@ import type { PropsWithChildren } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
-import { space } from '@/theme/theme';
+import { contentColumn, space } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 
 /** Tab screens leave the bottom edge to the tab bar. */
@@ -34,5 +34,10 @@ export function Screen({ children, scroll = true, edges = ALL_EDGES }: Props) {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: { paddingHorizontal: space.xl, paddingVertical: space.lg, gap: space.lg },
+  content: {
+    ...contentColumn,
+    paddingHorizontal: space.xl,
+    paddingVertical: space.lg,
+    gap: space.lg,
+  },
 });

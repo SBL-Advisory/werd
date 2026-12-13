@@ -15,7 +15,7 @@ import type { Zikr } from '@/features/azkar/domain/schema';
 import { targetCount } from '@/features/azkar/domain/text';
 import { useAzkarList, useZikrActions } from '@/features/azkar/use-azkar';
 import { useSettings } from '@/state/settings-store';
-import { radius, space, touchTarget } from '@/theme/theme';
+import { contentColumn, radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 
 /** The title of a list: a daily list, My Werd, favorites or a library section. */
@@ -192,7 +192,7 @@ function ToolButton({
 }
 
 const styles = StyleSheet.create({
-  content: { padding: space.lg, gap: space.md },
+  content: { ...contentColumn, padding: space.lg, gap: space.md },
   header: { gap: space.md },
   toolbar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   progress: { flex: 1 },

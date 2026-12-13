@@ -115,7 +115,7 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 
 ### Step 10 - Quality and release (M7)
 - [ ] Accessibility, offline, performance and migration passes
-- [ ] Tablet layout: limit the content width (seen on a 1200 px wide Samsung tablet, where rows span the full screen)
+- [x] Tablet layout: content is a centred column at most 680 dp wide (`contentColumn` in `src/theme/theme.ts`), so phones are unchanged. Checked on the Samsung tablet (800 dp wide)
 - [ ] Privacy policy on GitHub Pages, in-app privacy and sources pages, attributions
 - [ ] Signing, store listing, screenshots, Data safety form, internal testing track
 - [ ] Closed test with at least 12 testers for 14 days in a row before production can be requested. Line up the testers early
