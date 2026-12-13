@@ -27,3 +27,15 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Expo and native tooling
+expo-env.d.ts
+.kotlin/
+*.orig.*
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.metro-health-check*
+*.tsbuildinfo
