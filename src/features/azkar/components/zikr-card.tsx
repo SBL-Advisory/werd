@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.md },
   verses: { borderRadius: radius.sm, padding: space.md, gap: space.xs },
   counter: {
-    minHeight: touchTarget + 8,
+    minHeight: touchTarget + 4,
     borderRadius: radius.pill,
     flexDirection: 'row',
     alignItems: 'center',

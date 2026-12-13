@@ -91,7 +91,7 @@ export function PrayerList({ times, next, timeZone, compact = false, alerts }: P
 const styles = StyleSheet.create({
   list: { borderWidth: 1, borderRadius: radius.md, padding: space.xs, gap: 2 },
   row: {
-    minHeight: touchTarget + 8,
+    minHeight: touchTarget + 4,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
