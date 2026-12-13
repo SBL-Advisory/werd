@@ -134,6 +134,10 @@ export default function SettingsScreen() {
           ))}
         </Section>
       ) : null}
+
+      <Section title={t('about.title')}>
+        <Button label={t('about.open')} kind="secondary" onPress={() => router.push('/about')} />
+      </Section>
     </Screen>
   );
 }

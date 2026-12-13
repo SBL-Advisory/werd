@@ -11,16 +11,20 @@ type Props = {
   icon?: IconName;
   /** Items finished out of all items, shown as a bar under the title. */
   progress?: { done: number; total: number };
+  /** A row that leaves the app is a link, with a hint saying where it goes. */
+  role?: 'button' | 'link';
+  hint?: string;
   onPress(): void;
 };
 
 /** A row that opens a list or a library section. */
-export function ListRow({ title, detail, icon, progress, onPress }: Props) {
+export function ListRow({ title, detail, icon, progress, role = 'button', hint, onPress }: Props) {
   const { colors } = useTheme();
   const share = progress && progress.total > 0 ? progress.done / progress.total : 0;
   return (
     <Pressable
-      accessibilityRole="button"
+      accessibilityRole={role}
+      accessibilityHint={hint}
       accessibilityLabel={detail ? `${title}, ${detail}` : title}
       onPress={onPress}
       style={({ pressed }) => [
