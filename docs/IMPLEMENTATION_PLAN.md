@@ -115,6 +115,7 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 
 ### Step 10 - Quality and release (M7)
 - [ ] Accessibility, offline, performance and migration passes
+- [x] Accessibility: a scan of each screen on the emulator found no control without a label; touch targets raised from 44 to 48 dp
 - [x] Tablet layout: content is a centred column at most 680 dp wide (`contentColumn` in `src/theme/theme.ts`), so phones are unchanged. Checked on the Samsung tablet (800 dp wide)
 - [x] Privacy policy in `docs/PRIVACY.md` (Arabic and English); its GitHub link is the policy URL for the store, so no Pages site is needed. An About screen (from Settings) with the privacy summary, the sources and their credits, the version and the code
 - [x] App data is left out of Android backups (`allowBackup: false`), as the privacy policy says

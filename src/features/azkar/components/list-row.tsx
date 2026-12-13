@@ -57,7 +57,7 @@ export function ListRow({ title, detail, icon, progress, role = 'button', hint, 
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: touchTarget + 12,
+    minHeight: touchTarget + 8,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,

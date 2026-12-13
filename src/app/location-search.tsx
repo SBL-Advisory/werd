@@ -99,7 +99,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   top: { ...contentColumn, paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.sm },
   input: {
-    minHeight: touchTarget + 4,
+    minHeight: touchTarget,
     borderWidth: 1,
     borderRadius: radius.md,
     paddingHorizontal: space.lg,
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   },
   list: { ...contentColumn, padding: space.xl, gap: space.sm },
   row: {
-    minHeight: touchTarget + 12,
+    minHeight: touchTarget + 8,
     justifyContent: 'center',
     borderWidth: 1,
     borderRadius: radius.md,

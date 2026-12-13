@@ -50,7 +50,7 @@ export function OptionRow({ label, detail, selected, onPress, bare }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: touchTarget + 8,
+    minHeight: touchTarget + 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,

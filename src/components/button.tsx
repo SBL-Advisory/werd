@@ -51,7 +51,7 @@ export function Button({
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: touchTarget + 4,
+    minHeight: touchTarget,
     borderRadius: radius.pill,
     paddingHorizontal: space.xl,
     alignItems: 'center',

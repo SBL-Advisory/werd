@@ -57,7 +57,7 @@ export function ToggleRow({ label, detail, value, disabled = false, onChange, ch
 const styles = StyleSheet.create({
   card: { borderRadius: radius.md, borderWidth: 1, paddingHorizontal: space.lg },
   row: {
-    minHeight: touchTarget + 8,
+    minHeight: touchTarget + 4,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,

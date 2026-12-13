@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   block: { gap: space.sm },
   center: { textAlign: 'center' },
   button: {
-    minHeight: touchTarget + 4,
+    minHeight: touchTarget,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
