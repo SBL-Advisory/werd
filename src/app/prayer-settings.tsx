@@ -12,7 +12,6 @@ import { HIGH_LATITUDE_RULES } from '@/features/prayer/domain/methods';
 import { MAX_ADJUSTMENT_MINUTES, PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
 import { useCalculationSettings, useSuggestedCalculation } from '@/features/prayer/use-prayer-day';
 import { useAsyncAction } from '@/hooks/use-async-action';
-import { localDigits } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
 import type { CalculationSettings, PrayerName } from '@/state/settings-types';
 
@@ -22,7 +21,6 @@ function signed(value: number): string {
 
 export default function PrayerSettings() {
   const { t } = useTranslation();
-  const language = useSettings((s) => s.language);
   const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
   const setSetting = useSettings((s) => s.setSetting);
   const setCalculation = useSettings((s) => s.setCalculation);
@@ -82,7 +80,7 @@ export default function PrayerSettings() {
               value={value}
               min={-MAX_ADJUSTMENT_MINUTES}
               max={MAX_ADJUSTMENT_MINUTES}
-              display={localDigits(t('prayerSettings.minutes', { value: signed(value) }), language)}
+              display={t('prayerSettings.minutes', { value: signed(value) })}
               onChange={(minutes) => adjust(prayer, minutes)}
             />
           );
@@ -95,10 +93,7 @@ export default function PrayerSettings() {
           value={hijriAdjustment}
           min={-HIJRI_ADJUSTMENT_LIMIT}
           max={HIJRI_ADJUSTMENT_LIMIT}
-          display={localDigits(
-            t('prayerSettings.days', { value: signed(hijriAdjustment) }),
-            language,
-          )}
+          display={t('prayerSettings.days', { value: signed(hijriAdjustment) })}
           onChange={(days) => void run(() => setSetting('hijriAdjustment', days))}
         />
       </Section>

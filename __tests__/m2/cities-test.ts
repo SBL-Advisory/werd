@@ -120,7 +120,7 @@ describe('places', () => {
       cityId: null,
       countryCode: null,
       displayName: '47.250° N, 68.590° W',
-      displayNameAr: '٤٧٫٢٥٠° ش، ٦٨٫٥٩٠° غ',
+      displayNameAr: '47.250° ش، 68.590° غ',
       timeZone: 'America/New_York',
       source: 'device',
     });

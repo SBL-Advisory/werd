@@ -50,7 +50,7 @@ Each entry: the decision, why, and what would change it. Newest first within eac
 | The calculation method is suggested from the location's country, falling back to the phone's region; a saved choice is never changed by moving | The authority that matters is the one where the user prays. Silently changing a saved method would move prayer times without warning |
 | Polar regions use `adhan`'s "closest day" resolution when the sun does not rise or set | Gives real times from the nearest day that has them instead of no times at all |
 | Hijri date from the Umm al-Qura calendar in `Intl`, for the civil day, with a -2 to +2 day adjustment | Available offline on Hermes (spike S1). Local moon sighting differs, hence the adjustment |
-| The Arabic interface shows Arabic-Indic digits for times, dates and counts | As in the approved design. English uses Western digits |
+| Numbers use Arabic numerals (0-9) in both languages, never Hindi numerals (٠-٩), for times, dates, counts and coordinates. Religious text keeps its source digits | Owner's choice, replacing the approved design's Hindi numerals |
 | No reverse geocoding; a bundled city list names places offline | Platform geocoders send coordinates to a network service |
 | SQLite with plain versioned SQL migrations | Spec; migrations testable in Node |
 | Notifications: exact timing is the recommended path, with an idle-tolerant fallback and a daily background top-up | Android defers ordinary alarms while idle, and Fajr comes after a night of idling. `USE_EXACT_ALARM` is not declared |
