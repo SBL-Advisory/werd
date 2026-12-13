@@ -5,8 +5,8 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
 
-/** All three sizes draw from the same snapshot; the updater redraws them together. */
-abstract class PrayerWidgetBase : AppWidgetProvider() {
+/** Every Werd widget draws from the stored snapshots; the updater redraws them all together. */
+abstract class WerdWidgetBase : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
     WidgetUpdater.updateAll(context)
   }
@@ -20,8 +20,12 @@ abstract class PrayerWidgetBase : AppWidgetProvider() {
   }
 }
 
-class PrayerWidgetSmall : PrayerWidgetBase()
+class PrayerWidgetSmall : WerdWidgetBase()
 
-class PrayerWidgetWide : PrayerWidgetBase()
+class PrayerWidgetWide : WerdWidgetBase()
 
-class PrayerWidgetLarge : PrayerWidgetBase()
+class PrayerWidgetLarge : WerdWidgetBase()
+
+class AzkarWidgetSmall : WerdWidgetBase()
+
+class AzkarWidgetWide : WerdWidgetBase()

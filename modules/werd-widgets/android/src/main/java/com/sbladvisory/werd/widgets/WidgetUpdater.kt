@@ -12,30 +12,56 @@ import android.os.Build
 object WidgetUpdater {
   const val ACTION_TICK = "com.sbladvisory.werd.widgets.TICK"
 
-  private val providers =
+  private val prayerProviders =
     listOf(
       PrayerWidgetSmall::class.java to WidgetSize.SMALL,
       PrayerWidgetWide::class.java to WidgetSize.WIDE,
       PrayerWidgetLarge::class.java to WidgetSize.LARGE,
     )
 
+  private val azkarProviders =
+    listOf(
+      AzkarWidgetSmall::class.java to AzkarSize.SMALL,
+      AzkarWidgetWide::class.java to AzkarSize.WIDE,
+    )
+
   fun updateAll(context: Context) {
     val manager = AppWidgetManager.getInstance(context)
-    val snapshot = SnapshotStore.read(context)
     val now = System.currentTimeMillis()
-    val minuteTicks = canTickEachMinute(context)
-    // Minute redraws only while there is a countdown to show: a widget asking
-    // to open the app has nothing that changes each minute.
-    val live = snapshot?.let { WidgetLogic.stateAt(it, now) } != null
-    var placed = false
-    for ((provider, size) in providers) {
+    val exact = canTickEachMinute(context)
+
+    val snapshot = SnapshotStore.read(context)
+    var prayerPlaced = false
+    for ((provider, size) in prayerProviders) {
       val ids = manager.getAppWidgetIds(ComponentName(context, provider))
       if (ids.isEmpty()) continue
-      placed = true
-      val views = WidgetRenderer.render(context, size, snapshot, now, minuteTicks)
-      manager.updateAppWidget(ids, views)
+      prayerPlaced = true
+      manager.updateAppWidget(ids, WidgetRenderer.render(context, size, snapshot, now, exact))
     }
-    if (placed) scheduleNext(context, snapshot, now, minuteTicks && live) else cancel(context)
+
+    val azkar = SnapshotStore.readAzkar(context)
+    var azkarPlaced = false
+    for ((provider, size) in azkarProviders) {
+      val ids = manager.getAppWidgetIds(ComponentName(context, provider))
+      if (ids.isEmpty()) continue
+      azkarPlaced = true
+      manager.updateAppWidget(ids, AzkarRenderer.render(context, size, azkar, now))
+    }
+
+    if (!prayerPlaced && !azkarPlaced) {
+      cancel(context)
+      return
+    }
+    // Minute redraws only while a prayer widget has a countdown to show: a
+    // widget asking to open the app has nothing that changes each minute.
+    val countdown = prayerPlaced && snapshot?.let { WidgetLogic.stateAt(it, now) } != null
+    val nextChange =
+      listOfNotNull(
+          if (prayerPlaced) snapshot?.let { WidgetLogic.nextChange(it, now) } else null,
+          if (azkarPlaced) azkar?.let { AzkarLogic.nextChange(it, now) } else null,
+        )
+        .minOrNull()
+    scheduleNext(context, nextChange, now, exact, minuteTicks = exact && countdown)
   }
 
   /**
@@ -49,28 +75,29 @@ object WidgetUpdater {
 
   /**
    * The next redraw. A non-waking alarm: while the screen is off nothing is
-   * shown, so the alarm waits and fires as soon as the phone wakes. With the
-   * chronometer, a redraw is only needed when the focus changes; a window
-   * alarm keeps that within [FALLBACK_WINDOW_MS] (a plain inexact alarm may
-   * come an hour late).
+   * shown, so the alarm waits and fires as soon as the phone wakes. With a
+   * countdown in minute text, that is each minute. Otherwise only when what
+   * a widget shows changes: exactly where allowed, else within
+   * [FALLBACK_WINDOW_MS] (a plain inexact alarm may come an hour late; the
+   * prayer countdown then runs on Android's chronometer).
    */
-  private fun scheduleNext(context: Context, snapshot: Snapshot?, now: Long, minuteTicks: Boolean) {
+  private fun scheduleNext(context: Context, nextChange: Long?, now: Long, exact: Boolean, minuteTicks: Boolean) {
     val alarms = context.getSystemService(AlarmManager::class.java) ?: return
     val pending = tickIntent(context)
-    if (minuteTicks) {
+    val at = if (minuteTicks) WidgetLogic.nextMinute(now) else nextChange
+    if (at == null) {
+      alarms.cancel(pending)
+      return
+    }
+    if (exact) {
       try {
-        alarms.setExact(AlarmManager.RTC, WidgetLogic.nextMinute(now), pending)
+        alarms.setExact(AlarmManager.RTC, at, pending)
         return
       } catch (error: SecurityException) {
         // Exact alarms were turned off since the check: fall through.
       }
     }
-    val at = snapshot?.let { WidgetLogic.nextChange(it, now) }
-    if (at == null) {
-      alarms.cancel(pending)
-      return
-    }
-    alarms.setWindow(AlarmManager.RTC, at, FALLBACK_WINDOW_MS, pending)
+    alarms.setWindow(AlarmManager.RTC, nextChange ?: at, FALLBACK_WINDOW_MS, pending)
   }
 
   private const val FALLBACK_WINDOW_MS = 10 * 60 * 1000L

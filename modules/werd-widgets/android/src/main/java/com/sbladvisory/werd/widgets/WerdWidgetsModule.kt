@@ -10,20 +10,33 @@ class WerdWidgetsModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("WerdWidgets")
 
-    /** Stores what the widgets show (JSON, or null to clear) and redraws them. */
+    /** Stores what the prayer widgets show (JSON, or null to clear) and redraws them. */
     Function("setSnapshot") { json: String? ->
       val context = appContext.reactContext ?: return@Function
       SnapshotStore.write(context, json)
       WidgetUpdater.updateAll(context)
     }
 
-    /** Asks the launcher to place the wide prayer widget; false if it cannot. */
-    Function("requestPinPrayerWidget") {
+    /** Stores what the azkar widgets show (JSON, or null to clear) and redraws them. */
+    Function("setAzkarSnapshot") { json: String? ->
+      val context = appContext.reactContext ?: return@Function
+      SnapshotStore.writeAzkar(context, json)
+      WidgetUpdater.updateAll(context)
+    }
+
+    /** Asks the launcher to place a widget ("prayer" or "azkar", wide size); false if it cannot. */
+    Function("requestPinWidget") { kind: String ->
       val context = appContext.reactContext ?: return@Function false
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@Function false
+      val provider =
+        when (kind) {
+          "prayer" -> PrayerWidgetWide::class.java
+          "azkar" -> AzkarWidgetWide::class.java
+          else -> return@Function false
+        }
       val manager = AppWidgetManager.getInstance(context)
       if (!manager.isRequestPinAppWidgetSupported) return@Function false
-      manager.requestPinAppWidget(ComponentName(context, PrayerWidgetWide::class.java), null, null)
+      manager.requestPinAppWidget(ComponentName(context, provider), null, null)
     }
   }
 }

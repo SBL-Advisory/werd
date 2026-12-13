@@ -1,3 +1,6 @@
+import { DAILY_LISTS } from '@/features/azkar/domain/lists';
+import type { CollectionId } from '@/features/azkar/domain/schema';
+import { deviceTimeZone } from '@/features/location/device-location';
 import { placeLabel } from '@/features/location/place';
 import { adhanProvider, PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
 import { readyI18n } from '@/i18n';
@@ -12,6 +15,11 @@ import type { ThemePreference } from '@/theme/theme';
 
 import { WerdWidgets } from '../../../modules/werd-widgets';
 
+import {
+  buildAzkarSnapshot,
+  type AzkarWidgetLabels,
+  type AzkarWidgetList,
+} from './domain/azkar-snapshot';
 import { buildWidgetSnapshot, type WidgetLabels } from './domain/snapshot';
 
 export type WidgetSyncInput = {
@@ -64,4 +72,56 @@ export async function syncWidgets(input: WidgetSyncInput): Promise<void> {
     now: input.now ?? new Date(),
   });
   WerdWidgets.setSnapshot(JSON.stringify(snapshot));
+}
+
+export type AzkarWidgetSyncInput = {
+  location: UserLocation | null;
+  calculation: CalculationSettings;
+  language: Language;
+  theme: ThemePreference;
+  /** Today's progress through each daily list. */
+  progress: Record<CollectionId, { done: number; total: number }>;
+  now?: Date;
+};
+
+/**
+ * Hands the azkar widgets today's progress and the coming days' suggestions,
+ * and redraws them. Without a location the widgets still show the lists and
+ * their progress, with nothing suggested.
+ */
+export async function syncAzkarWidgets(input: AzkarWidgetSyncInput): Promise<void> {
+  if (!WerdWidgets) return;
+  const { location, language } = input;
+  const t = (await readyI18n(language)).getFixedT(language);
+  const numbers = { done: '{done}', total: '{total}' };
+  const labels: AzkarWidgetLabels = {
+    choose: t('homeAzkar.choose'),
+    allDone: t('azkar.allDone'),
+    progress: t('azkar.progress', numbers),
+    listsDone: t('widgets.listsDone', numbers),
+  };
+  const lists: AzkarWidgetList[] = DAILY_LISTS.map((id) => ({
+    id,
+    name: t(`azkar.lists.${id}`),
+    ...(input.progress[id] ?? { done: 0, total: 0 }),
+  }));
+  const snapshot = buildAzkarSnapshot({
+    provider: adhanProvider,
+    location,
+    timeZone: location?.timeZone ?? deviceTimeZone(),
+    calculation: input.calculation,
+    language,
+    theme: input.theme,
+    labels,
+    titles: {
+      waking: t('homeAzkar.now.waking'),
+      morning: t('homeAzkar.now.morning'),
+      evening: t('homeAzkar.now.evening'),
+      afterPrayer: t('homeAzkar.now.afterPrayer'),
+      sleep: t('homeAzkar.now.sleep'),
+    },
+    lists,
+    now: input.now ?? new Date(),
+  });
+  WerdWidgets.setAzkarSnapshot(JSON.stringify(snapshot));
 }

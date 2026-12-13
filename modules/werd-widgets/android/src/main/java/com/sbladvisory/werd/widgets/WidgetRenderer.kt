@@ -6,6 +6,7 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.SystemClock
 import android.view.View
 import android.widget.RemoteViews
@@ -17,40 +18,71 @@ enum class WidgetSize(val layout: Int) {
 }
 
 /** The app's colours: src/theme/colors.ts. */
-private class Palette(
+internal class Palette(
   val ink: Int,
   val muted: Int,
   val accent: Int,
   val onAccent: Int,
   val gold: Int,
-  val background: Int,
-  val accentBackground: Int,
-  val pill: Int,
 )
 
-private val LIGHT =
+internal val LIGHT =
   Palette(
     ink = Color.parseColor("#0E2A22"),
     muted = Color.parseColor("#4F6159"),
     accent = Color.parseColor("#0F5B45"),
     onAccent = Color.WHITE,
     gold = Color.parseColor("#A9823A"),
-    background = R.drawable.werd_widget_bg_light,
-    accentBackground = R.drawable.werd_widget_accent_light,
-    pill = R.drawable.werd_widget_pill_light,
   )
 
-private val DARK =
+internal val DARK =
   Palette(
     ink = Color.parseColor("#E8F1EC"),
     muted = Color.parseColor("#9DB3A8"),
     accent = Color.parseColor("#4DB38A"),
     onAccent = Color.parseColor("#06140F"),
     gold = Color.parseColor("#D2B06A"),
-    background = R.drawable.werd_widget_bg_dark,
-    accentBackground = R.drawable.werd_widget_accent_dark,
-    pill = R.drawable.werd_widget_pill_dark,
   )
+
+/** The shapes behind a widget or a cell, in light, dark and following the phone. */
+internal enum class Surface(val light: Int, val dark: Int, val system: Int) {
+  CARD(R.drawable.werd_widget_bg_light, R.drawable.werd_widget_bg_dark, R.drawable.werd_widget_bg),
+  ACCENT(R.drawable.werd_widget_accent_light, R.drawable.werd_widget_accent_dark, R.drawable.werd_widget_accent),
+  PILL(R.drawable.werd_widget_pill_light, R.drawable.werd_widget_pill_dark, R.drawable.werd_widget_pill),
+  NONE(R.drawable.werd_widget_none, R.drawable.werd_widget_none, R.drawable.werd_widget_none),
+}
+
+/**
+ * Sets the colours of a widget. With the app on a fixed theme they are fixed.
+ * Following the phone, they are given as light and dark pairs (Android 12 and
+ * later) and night-qualified shapes, so the launcher switches them the moment
+ * dark mode does, without waiting for the next redraw.
+ */
+internal class WidgetPaint(context: Context, theme: String?) {
+  // Before Android 12 text colours cannot follow dark mode by themselves, so
+  // the shapes must not either: both stay as drawn until the next redraw.
+  private val follows = theme != "light" && theme != "dark" && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+  private val current = widgetPalette(context, theme)
+  private val dark = current === DARK
+
+  fun text(views: RemoteViews, id: Int, pick: (Palette) -> Int) {
+    if (follows) {
+      views.setColorInt(id, "setTextColor", pick(LIGHT), pick(DARK))
+    } else {
+      views.setTextColor(id, pick(current))
+    }
+  }
+
+  fun surface(views: RemoteViews, id: Int, surface: Surface) {
+    val resource =
+      when {
+        follows -> surface.system
+        dark -> surface.dark
+        else -> surface.light
+      }
+    views.setInt(id, "setBackgroundResource", resource)
+  }
+}
 
 private val CELLS =
   listOf(
@@ -76,9 +108,9 @@ object WidgetRenderer {
   fun render(context: Context, size: WidgetSize, snapshot: Snapshot?, now: Long, minuteTicks: Boolean): RemoteViews {
     val views = RemoteViews(context.packageName, size.layout)
     views.setOnClickPendingIntent(R.id.werd_w_root, openApp(context))
-    val palette = palette(context, snapshot?.theme)
+    val paint = WidgetPaint(context, snapshot?.theme)
     val onCard = size == WidgetSize.SMALL
-    views.setInt(R.id.werd_w_root, "setBackgroundResource", if (onCard) palette.accentBackground else palette.background)
+    paint.surface(views, R.id.werd_w_root, if (onCard) Surface.ACCENT else Surface.CARD)
     views.setInt(
       R.id.werd_w_root,
       "setLayoutDirection",
@@ -90,37 +122,37 @@ object WidgetRenderer {
       views.setViewVisibility(R.id.werd_w_content, View.GONE)
       views.setViewVisibility(R.id.werd_w_message, View.VISIBLE)
       views.setTextViewText(R.id.werd_w_message, snapshot?.labels?.stale ?: context.getString(R.string.werd_widget_open))
-      views.setTextColor(R.id.werd_w_message, if (onCard) palette.onAccent else palette.ink)
+      paint.text(views, R.id.werd_w_message) { if (onCard) it.onAccent else it.ink }
       return views
     }
     views.setViewVisibility(R.id.werd_w_content, View.VISIBLE)
     views.setViewVisibility(R.id.werd_w_message, View.GONE)
 
-    val strong = if (onCard) palette.onAccent else palette.ink
-    val soft = if (onCard) palette.onAccent else palette.muted
+    val strong: (Palette) -> Int = { if (onCard) it.onAccent else it.ink }
+    val soft: (Palette) -> Int = { if (onCard) it.onAccent else it.muted }
     views.setTextViewText(R.id.werd_w_name, state.focus.name)
-    views.setTextColor(R.id.werd_w_name, if (onCard) palette.onAccent else palette.accent)
+    paint.text(views, R.id.werd_w_name) { if (onCard) it.onAccent else it.accent }
     views.setTextViewText(R.id.werd_w_place, snapshot.place)
-    views.setTextColor(R.id.werd_w_place, soft)
-    countdown(views, snapshot, state, now, minuteTicks, if (onCard) palette.onAccent else palette.gold)
+    paint.text(views, R.id.werd_w_place, soft)
+    countdown(views, snapshot, state, now, minuteTicks, paint) { if (onCard) it.onAccent else it.gold }
 
     when (size) {
       WidgetSize.SMALL -> {
         views.setTextViewText(R.id.werd_w_label, if (state.began) snapshot.labels.now else snapshot.labels.next)
-        views.setTextColor(R.id.werd_w_label, soft)
+        paint.text(views, R.id.werd_w_label, soft)
         views.setTextViewText(R.id.werd_w_time, state.focus.time)
-        views.setTextColor(R.id.werd_w_time, strong)
+        paint.text(views, R.id.werd_w_time, strong)
       }
       WidgetSize.WIDE -> {
         views.setProgressBar(R.id.werd_w_progress, 1000, state.progress, false)
-        rows(views, state, snapshot.labels, palette, withStatus = false, minuteTicks = minuteTicks)
+        rows(views, state, snapshot.labels, paint, withStatus = false, minuteTicks = minuteTicks)
       }
       WidgetSize.LARGE -> {
         val date = listOfNotNull(state.focusDay.gregorian, state.focusDay.hijri).joinToString("  |  ")
         views.setTextViewText(R.id.werd_w_date, date)
-        views.setTextColor(R.id.werd_w_date, palette.ink)
+        paint.text(views, R.id.werd_w_date) { it.ink }
         views.setProgressBar(R.id.werd_w_progress, 1000, state.progress, false)
-        rows(views, state, snapshot.labels, palette, withStatus = true, minuteTicks = minuteTicks)
+        rows(views, state, snapshot.labels, paint, withStatus = true, minuteTicks = minuteTicks)
       }
     }
     return views
@@ -130,12 +162,20 @@ object WidgetRenderer {
    * Minute text when the widget is redrawn each minute. Otherwise Android's
    * chronometer, which ticks by itself (in the phone's own digits).
    */
-  private fun countdown(views: RemoteViews, snapshot: Snapshot, state: WidgetState, now: Long, minuteTicks: Boolean, color: Int) {
+  private fun countdown(
+    views: RemoteViews,
+    snapshot: Snapshot,
+    state: WidgetState,
+    now: Long,
+    minuteTicks: Boolean,
+    paint: WidgetPaint,
+    color: (Palette) -> Int,
+  ) {
     if (minuteTicks) {
       views.setViewVisibility(R.id.werd_w_countdown, View.VISIBLE)
       views.setViewVisibility(R.id.werd_w_chrono, View.GONE)
       views.setTextViewText(R.id.werd_w_countdown, state.countdown)
-      views.setTextColor(R.id.werd_w_countdown, color)
+      paint.text(views, R.id.werd_w_countdown, color)
       return
     }
     views.setViewVisibility(R.id.werd_w_countdown, View.GONE)
@@ -144,14 +184,14 @@ object WidgetRenderer {
     val template = if (state.began) snapshot.labels.since else snapshot.labels.until
     views.setChronometer(R.id.werd_w_chrono, base, template.replace("{d}", "%s"), true)
     views.setChronometerCountDown(R.id.werd_w_chrono, !state.began)
-    views.setTextColor(R.id.werd_w_chrono, color)
+    paint.text(views, R.id.werd_w_chrono, color)
   }
 
   private fun rows(
     views: RemoteViews,
     state: WidgetState,
     labels: Labels,
-    palette: Palette,
+    paint: WidgetPaint,
     withStatus: Boolean,
     minuteTicks: Boolean,
   ) {
@@ -163,13 +203,13 @@ object WidgetRenderer {
       }
       views.setViewVisibility(cell, View.VISIBLE)
       val highlighted = row.status == Status.NEXT || row.status == Status.NOW
-      views.setInt(cell, "setBackgroundResource", if (highlighted) palette.pill else R.drawable.werd_widget_none)
+      paint.surface(views, cell, if (highlighted) Surface.PILL else Surface.NONE)
       val passed = row.status == Status.PASSED
-      val text = if (highlighted) palette.onAccent else if (passed) palette.muted else palette.ink
+      val text: (Palette) -> Int = { if (highlighted) it.onAccent else if (passed) it.muted else it.ink }
       views.setTextViewText(name, row.time.name)
-      views.setTextColor(name, text)
+      paint.text(views, name, text)
       views.setTextViewText(time, row.time.time)
-      views.setTextColor(time, text)
+      paint.text(views, time, text)
       if (withStatus) {
         val status = STATUSES[i]
         // Without minute redraws a time left would go stale: the chronometer
@@ -182,29 +222,38 @@ object WidgetRenderer {
             else -> row.text
           }
         views.setTextViewText(status, statusText)
-        views.setTextColor(status, if (highlighted) palette.onAccent else palette.muted)
+        paint.text(views, status) { if (highlighted) it.onAccent else it.muted }
       }
     }
   }
 
-  private fun palette(context: Context, theme: String?): Palette {
-    val night =
-      (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-    return when (theme) {
-      "dark" -> DARK
-      "light" -> LIGHT
-      else -> if (night) DARK else LIGHT
-    }
-  }
-
-  private fun isRtl(context: Context): Boolean =
-    context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-
   /** Opens the prayer times. */
-  private fun openApp(context: Context): PendingIntent {
-    val intent =
-      Intent(Intent.ACTION_VIEW, Uri.parse("werd:///prayer")).setPackage(context.packageName)
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-    return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+  private fun openApp(context: Context): PendingIntent = openLink(context, "werd:///prayer", 0)
+}
+
+/** The theme the app chose, or the phone's when it follows the system. */
+internal fun widgetPalette(context: Context, theme: String?): Palette {
+  val night =
+    (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+  return when (theme) {
+    "dark" -> DARK
+    "light" -> LIGHT
+    else -> if (night) DARK else LIGHT
   }
+}
+
+internal fun isRtl(context: Context): Boolean =
+  context.resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
+
+/** Opens a screen of the app. Each link needs its own [requestCode]. */
+internal fun openLink(context: Context, link: String, requestCode: Int): PendingIntent {
+  val intent =
+    Intent(Intent.ACTION_VIEW, Uri.parse(link)).setPackage(context.packageName)
+      .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+  return PendingIntent.getActivity(
+    context,
+    requestCode,
+    intent,
+    PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+  )
 }

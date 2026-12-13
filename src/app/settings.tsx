@@ -122,13 +122,16 @@ export default function SettingsScreen() {
       {WerdWidgets ? (
         <Section title={t('widgets.title')}>
           <AppText color="muted">{t('widgets.body')}</AppText>
-          <Button
-            label={t('widgets.add')}
-            kind="secondary"
-            onPress={() => {
-              if (!WerdWidgets?.requestPinPrayerWidget()) Alert.alert(t('widgets.manual'));
-            }}
-          />
+          {(['prayer', 'azkar'] as const).map((kind) => (
+            <Button
+              key={kind}
+              label={t(kind === 'prayer' ? 'widgets.addPrayer' : 'widgets.addAzkar')}
+              kind="secondary"
+              onPress={() => {
+                if (!WerdWidgets?.requestPinWidget(kind)) Alert.alert(t('widgets.manual'));
+              }}
+            />
+          ))}
         </Section>
       ) : null}
     </Screen>

@@ -6,4 +6,9 @@
   <string name="werd_widget_wide_description">صلوات اليوم في صف واحد مع عدّ تنازلي</string>
   <string name="werd_widget_large_description">التاريخ وكل صلاة مع الوقت المتبقي</string>
   <string name="werd_widget_open">افتح ورد واختر موقعك</string>
+  <string name="werd_azkar_small_name">أذكار الوقت</string>
+  <string name="werd_azkar_wide_name">الأذكار اليومية</string>
+  <string name="werd_azkar_small_description">أذكار الوقت الحالي وما أنجزته منها</string>
+  <string name="werd_azkar_wide_description">أذكار الوقت الحالي وما أنجزته في كل قائمة يومية</string>
+  <string name="werd_azkar_open">افتح ورد لعرض أذكارك</string>
 </resources>
