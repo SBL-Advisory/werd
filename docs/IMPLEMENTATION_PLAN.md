@@ -123,7 +123,9 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 - [x] Privacy policy in `docs/PRIVACY.md` (Arabic and English); its GitHub link is the policy URL for the store, so no Pages site is needed. An About screen (from Settings) with the privacy summary, the sources and their credits, the version and the code
 - [x] App data is left out of Android backups (`allowBackup: false`), as the privacy policy says
 - [x] Block the storage permissions too: the generated manifest and expo-file-system declare read and write storage up to Android 12, which Werd never uses. Removed in every build, not only production
-- [ ] Signing, store listing, screenshots, Data safety form, internal testing track
+- [x] Signing and the build: EAS project `werd` (account sbl-advisory) with `eas.json` profiles. EAS holds the upload key and the version code. The first production AAB (0.1.0, version code 2) has no internet permission
+- [x] Store listing, Data safety answers and screenshots (production build, both languages, phone and tablets) drafted in the private content repo, `store/PLAY_CONSOLE_GUIDE.md`
+- [ ] In the Play Console (owner): create the app, fill in the listing and App content from the guide, upload the AAB to internal testing
 - [ ] Closed test with at least 12 testers for 14 days in a row before production can be requested. Line up the testers early
 - [x] Release gate green with content signed off (2026-12-12): `npm run content:release-check` passes
 

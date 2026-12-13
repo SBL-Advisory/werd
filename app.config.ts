@@ -183,6 +183,9 @@ export function buildAppConfig(
   return withStripUnusedAndroid({
     name: 'Werd',
     slug: 'werd',
+    // The EAS project that builds the app (https://expo.dev, account sbl-advisory).
+    owner: 'sbl-advisory',
+    extra: { eas: { projectId: 'c5d82b49-9410-4b66-9ce5-7c08643d844e' } },
     scheme: 'werd',
     version: '0.1.0',
     orientation: 'portrait',
