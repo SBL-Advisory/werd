@@ -6,6 +6,8 @@ import { currentVersion, LATEST_VERSION } from '@/db/migrations';
 import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-repository';
 import { defaultCalculation, deviceRegion } from '@/features/prayer/domain/default-calculation';
 
+import { syncWidgets } from '@/features/widgets/sync';
+
 import { syncNotifications } from './sync';
 
 export const TOP_UP_TASK = 'werd-notification-top-up';
@@ -34,12 +36,27 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
         loadCalculation(db),
       ]);
       if (!settings.onboarded) return BackgroundTask.BackgroundTaskResult.Success;
-      await syncNotifications({
-        location,
-        calculation: saved ?? defaultCalculation(location?.countryCode ?? deviceRegion()),
-        preferences: settings.notifications,
-        language: settings.language,
-      });
+      const calculation = saved ?? defaultCalculation(location?.countryCode ?? deviceRegion());
+      // Each runs even if the other fails: for people who rarely open the app
+      // this task is what keeps both the alarms and the widgets current.
+      const results = await Promise.allSettled([
+        syncNotifications({
+          location,
+          calculation,
+          preferences: settings.notifications,
+          language: settings.language,
+        }),
+        // The widgets hold a week of times; topping them up here keeps them right.
+        syncWidgets({
+          location,
+          calculation,
+          hijriAdjustment: settings.hijriAdjustment,
+          language: settings.language,
+          theme: settings.theme,
+        }),
+      ]);
+      const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+      if (failed) throw failed.reason;
     } finally {
       await db.closeAsync();
     }

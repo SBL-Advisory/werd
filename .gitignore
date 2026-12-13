@@ -9,8 +9,10 @@ node_modules/
 .expo/
 dist/
 web-build/
-android/
-ios/
+/android/
+# A local module's own Android code is source; only its build output is not.
+modules/*/android/build/
+/ios/
 *.apk
 *.aab
 

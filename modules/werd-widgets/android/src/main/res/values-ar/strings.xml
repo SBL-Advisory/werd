@@ -1,0 +1,9 @@
+<resources>
+  <string name="werd_widget_small_name">الصلاة القادمة</string>
+  <string name="werd_widget_wide_name">مواقيت الصلاة</string>
+  <string name="werd_widget_large_name">مواقيت الصلاة، اليوم كاملًا</string>
+  <string name="werd_widget_small_description">الصلاة القادمة مع عدّ تنازلي</string>
+  <string name="werd_widget_wide_description">صلوات اليوم في صف واحد مع عدّ تنازلي</string>
+  <string name="werd_widget_large_description">التاريخ وكل صلاة مع الوقت المتبقي</string>
+  <string name="werd_widget_open">افتح ورد واختر موقعك</string>
+</resources>

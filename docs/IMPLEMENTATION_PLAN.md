@@ -97,18 +97,18 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 ### Step 9 - Home screen widgets (M6)
 Native Android widgets that work without opening the app, offline, in Arabic and English, light and dark.
 
-- [ ] Prayer widget in three sizes:
+- [x] Prayer widget in three sizes:
   - small: the next prayer, its time and a live countdown
   - wide: the five prayers and sunrise in a row with their times, the next one highlighted, the countdown, and a bar showing how far the time between the previous and the next prayer has gone
   - large: the date (Gregorian and Hijri) and place, then each prayer on its own line with its time and "passed", "now" or the time left
-- [ ] Live countdown: the next prayer counts down, and for a while after a prayer begins the widget shows the time since it began (for example "Maghrib began 12 min ago"). Uses Android's built-in chronometer in the widget, which ticks every second without waking the app or draining the battery
-- [ ] The widget redraws itself at each prayer time and at midnight with an alarm, so the highlighted prayer and the date are always right, also after a reboot or a change of time zone
-- [ ] Data: the app writes the coming days' prayer times, the place, the language and the theme to the widget's storage whenever it syncs notifications. The widget never calculates or reads the network
-- [ ] Tapping the widget opens the prayer times; tapping the countdown area opens the suggested Azkar list
+- [x] Live countdown: the next prayer counts down, and for 30 minutes after a prayer begins the widget shows the time since it began (for example "Maghrib began 12 min ago"). Minute text with 0-9 digits, redrawn each minute by a non-waking exact alarm; Android's chronometer when exact alarms are not allowed (it uses the phone's own digits). See DECISIONS
+- [x] The widget redraws itself with an alarm (each minute, or at each prayer time and midnight with the chronometer), and after a reboot, an app update, a change of time or time zone
+- [x] Data: the app writes a week of prayer times, the place, the language and the theme to the widget's storage on launch, on return to the foreground, on any change and from the daily background task, even with notifications off. The widget never calculates or reads the network
+- [x] Tapping the widget opens the prayer times. Settings has "Add to home screen"
 - [ ] Azkar widget: the list suggested for the time of day and today's progress, opening the reader
-- [ ] Built as a local Expo module in Kotlin (`AppWidgetProvider` and `RemoteViews`) with a config plugin, so `android/` stays generated
-- [ ] Spike first (S5): read the Expo SDK docs for local modules and widgets, and confirm the chronometer countdown on Android 13 to 16, including Samsung's launcher
-- [ ] Unit tests for choosing the previous, current and next prayer from the stored times (JS side, and Kotlin tests for the widget side)
+- [x] Built as a local Expo module in Kotlin (`AppWidgetProvider` and `RemoteViews`), so `android/` stays generated. Its manifest merges by itself: no config plugin needed
+- [x] Spike first (S5): local module setup and the chronometer confirmed on the Android 16 emulator. Still to check on Android 13 to 15 and Samsung's launcher, on the tablet
+- [x] Unit tests: the snapshot (Jest) and choosing the previous, current and next prayer (Kotlin, `./gradlew :werd-widgets:testDebugUnitTest`)
 - [ ] Later, with the iOS app: WidgetKit widgets with the same layouts and a live timer, and lock screen widgets
 
 ### Step 10 - Quality and release (M7)

@@ -1,0 +1,118 @@
+import { formatGregorian, formatHijri, formatTime } from '@/features/prayer/domain/format';
+import type { PrayerCalculationProvider } from '@/features/prayer/domain/prayer-calculation';
+import { addDays, calendarDateIn, dateKey, instantAt } from '@/features/prayer/domain/zoned-date';
+import type {
+  CalculationSettings,
+  Language,
+  PrayerName,
+  UserLocation,
+} from '@/state/settings-types';
+import type { ThemePreference } from '@/theme/theme';
+
+/** Days of prayer times handed to the widgets, so they stay right if the app is not opened for a while. */
+export const WIDGET_DAYS = 7;
+
+/** Bumped when the shape changes; the widget ignores a snapshot it does not know. */
+export const WIDGET_SNAPSHOT_VERSION = 1;
+
+/** Interface words for the widget, already in the app's language. `{d}` marks the duration. */
+export type WidgetLabels = {
+  next: string;
+  /** Such as "in {d}". */
+  until: string;
+  /** Such as "began {d} ago". */
+  since: string;
+  lessThanMinute: string;
+  hourUnit: string;
+  minuteUnit: string;
+  passed: string;
+  now: string;
+  /** Shown when the stored days have run out. */
+  stale: string;
+};
+
+export type WidgetTime = {
+  prayer: PrayerName;
+  /** The prayer's name in the app's language. */
+  name: string;
+  /** Milliseconds since the epoch. */
+  at: number;
+  /** The time as the app shows it, with 0-9 digits. */
+  time: string;
+};
+
+export type WidgetDay = {
+  date: string;
+  /** Midnight at the location, in milliseconds since the epoch. */
+  startsAt: number;
+  gregorian: string;
+  hijri: string | null;
+  times: WidgetTime[];
+};
+
+export type WidgetSnapshot = {
+  version: typeof WIDGET_SNAPSHOT_VERSION;
+  language: Language;
+  rtl: boolean;
+  theme: ThemePreference;
+  place: string;
+  labels: WidgetLabels;
+  days: WidgetDay[];
+};
+
+type SnapshotInput = {
+  provider: PrayerCalculationProvider;
+  location: UserLocation;
+  calculation: CalculationSettings;
+  hijriAdjustment: number;
+  language: Language;
+  theme: ThemePreference;
+  place: string;
+  /** Prayer names in the app's language. */
+  names: Record<PrayerName, string>;
+  labels: WidgetLabels;
+  now: Date;
+  days?: number;
+};
+
+/**
+ * Everything the home screen widgets show, worked out by the app: the widget
+ * side only picks the current and next entries by the clock. Starts from
+ * yesterday, so just after midnight the widget still knows Isha.
+ */
+export function buildWidgetSnapshot(input: SnapshotInput): WidgetSnapshot {
+  const { location, language } = input;
+  const today = calendarDateIn(input.now, location.timeZone);
+  const days: WidgetDay[] = [];
+  for (let offset = -1; offset < (input.days ?? WIDGET_DAYS); offset++) {
+    const date = addDays(today, offset);
+    const schedule = input.provider.daily(location, date, input.calculation);
+    days.push({
+      date: dateKey(date),
+      startsAt: instantAt(date, 0, location.timeZone).getTime(),
+      gregorian: formatGregorian(date, language),
+      hijri: formatHijri(date, input.hijriAdjustment, language),
+      times: schedule.times.flatMap(({ prayer, time }) =>
+        time
+          ? [
+              {
+                prayer,
+                name: input.names[prayer],
+                at: time.getTime(),
+                time: formatTime(time, location.timeZone, language),
+              },
+            ]
+          : [],
+      ),
+    });
+  }
+  return {
+    version: WIDGET_SNAPSHOT_VERSION,
+    language,
+    rtl: language === 'ar',
+    theme: input.theme,
+    place: input.place,
+    labels: input.labels,
+    days,
+  };
+}

@@ -1,0 +1,148 @@
+package com.sbladvisory.werd.widgets
+
+import kotlin.math.ceil
+
+/** What the app hands the widgets: see src/features/widgets/domain/snapshot.ts. */
+data class Snapshot(
+  val rtl: Boolean,
+  val theme: String,
+  val place: String,
+  val labels: Labels,
+  val days: List<Day>,
+)
+
+data class Labels(
+  val next: String,
+  val until: String,
+  val since: String,
+  val lessThanMinute: String,
+  val hourUnit: String,
+  val minuteUnit: String,
+  val passed: String,
+  val now: String,
+  val stale: String,
+)
+
+data class Day(
+  val startsAt: Long,
+  val gregorian: String,
+  val hijri: String?,
+  val times: List<Time>,
+)
+
+data class Time(val prayer: String, val name: String, val at: Long, val time: String)
+
+enum class Status { PASSED, NOW, NEXT, LATER }
+
+/** One prayer time as a widget row shows it. */
+data class Row(val time: Time, val status: Status, val text: String)
+
+/**
+ * The widget at one moment: either counting down to the next prayer, or, for
+ * a while after a prayer begins, counting up from it.
+ */
+data class WidgetState(
+  val today: Day,
+  /** The day the rows belong to: the focused prayer's day. The date shown is this day's. */
+  val focusDay: Day,
+  /** The prayer to show large: the one that just began, or the next one. */
+  val focus: Time,
+  /** True while a prayer began less than [SINCE_MS] ago. */
+  val began: Boolean,
+  /** "in 1 h 24 min" or "began 12 min ago". */
+  val countdown: String,
+  /** The time the countdown runs to or from; the chronometer fallback uses it. */
+  val countdownTarget: Long,
+  /** How far the time from the previous prayer to the next has gone, 0 to 1000. */
+  val progress: Int,
+  /** The focused prayer's day, all six times. */
+  val rows: List<Row>,
+)
+
+/** How long after a prayer begins the widget says so, before counting to the next. */
+const val SINCE_MS = 30 * 60 * 1000L
+
+private const val SUNRISE = "sunrise"
+
+object WidgetLogic {
+  /**
+   * The state at [now], or null when the stored days have run out (the app
+   * has not run for a week) and the widget should ask to open it.
+   */
+  fun stateAt(snapshot: Snapshot, now: Long): WidgetState? {
+    val today = snapshot.days.lastOrNull { it.startsAt <= now } ?: return null
+    val prayers = snapshot.days.flatMap { it.times }.filter { it.prayer != SUNRISE }.sortedBy { it.at }
+    val next = prayers.firstOrNull { it.at > now } ?: return null
+    val previous = prayers.lastOrNull { it.at <= now }
+    val began = previous != null && now - previous.at < SINCE_MS
+    val focus = if (began) previous!! else next
+    val labels = snapshot.labels
+    val countdown =
+      if (began) {
+        labels.since.replace("{d}", duration(minutesSince(previous!!.at, now), labels))
+      } else {
+        labels.until.replace("{d}", duration(minutesUntil(next.at, now), labels))
+      }
+    val progress =
+      if (previous == null) 0
+      else (((now - previous.at).toDouble() / (next.at - previous.at)) * 1000).toInt().coerceIn(0, 1000)
+    val focusDay = snapshot.days.firstOrNull { day -> day.times.any { it.at == focus.at } } ?: today
+    val rows =
+      focusDay.times.map { time ->
+        val status =
+          when {
+            began && time.at == focus.at -> Status.NOW
+            time.at <= now -> Status.PASSED
+            !began && time.at == next.at -> Status.NEXT
+            else -> Status.LATER
+          }
+        val text =
+          when (status) {
+            Status.PASSED -> labels.passed
+            Status.NOW -> labels.now
+            else -> labels.until.replace("{d}", duration(minutesUntil(time.at, now), labels))
+          }
+        Row(time, status, text)
+      }
+    return WidgetState(
+      today = today,
+      focusDay = focusDay,
+      focus = focus,
+      began = began,
+      countdown = countdown,
+      countdownTarget = if (began) previous!!.at else next.at,
+      progress = progress,
+      rows = rows,
+    )
+  }
+
+  /** Rounded up, as the app does: 30 seconds left is "1 min". */
+  fun minutesUntil(at: Long, now: Long): Long = ceil((at - now) / 60_000.0).toLong().coerceAtLeast(0)
+
+  fun minutesSince(at: Long, now: Long): Long = ((now - at) / 60_000).coerceAtLeast(0)
+
+  /** The app's short duration: "1 h 24 min", "24 min", or "less than a minute" at 0. */
+  fun duration(minutes: Long, labels: Labels): String {
+    if (minutes <= 0) return labels.lessThanMinute
+    val hours = minutes / 60
+    val rest = minutes % 60
+    return if (hours > 0) "$hours ${labels.hourUnit} $rest ${labels.minuteUnit}" else "$rest ${labels.minuteUnit}"
+  }
+
+  /**
+   * The next moment the widget must change without minute ticks: the next
+   * prayer, the end of the "began" window, or midnight. Null when nothing is left.
+   */
+  fun nextChange(snapshot: Snapshot, now: Long): Long? {
+    val prayerTimes = snapshot.days.flatMap { it.times }.filter { it.prayer != SUNRISE }.map { it.at }
+    val candidates =
+      prayerTimes.filter { it > now } +
+        prayerTimes.map { it + SINCE_MS }.filter { it > now } +
+        snapshot.days.map { it.startsAt }.filter { it > now } +
+        snapshot.days.flatMap { it.times }.map { it.at }.filter { it > now }
+    return candidates.minOrNull()
+  }
+
+  /** The start of the next whole minute, when the countdown text changes. */
+  fun nextMinute(now: Long): Long = (now / 60_000 + 1) * 60_000
+}
