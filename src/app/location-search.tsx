@@ -10,7 +10,7 @@ import { deviceTimeZone } from '@/features/location/device-location';
 import { locationOfCity } from '@/features/location/place';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useSettings } from '@/state/settings-store';
-import { radius, space, touchTarget } from '@/theme/theme';
+import { contentColumn, radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 import { fonts } from '@/theme/typography';
 
@@ -97,7 +97,7 @@ export default function LocationSearch() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  top: { paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.sm },
+  top: { ...contentColumn, paddingHorizontal: space.xl, paddingTop: space.lg, gap: space.sm },
   input: {
     minHeight: touchTarget + 4,
     borderWidth: 1,
@@ -106,7 +106,7 @@ const styles = StyleSheet.create({
     fontFamily: fonts.ui,
     fontSize: 16,
   },
-  list: { padding: space.xl, gap: space.sm },
+  list: { ...contentColumn, padding: space.xl, gap: space.sm },
   row: {
     minHeight: touchTarget + 12,
     justifyContent: 'center',
