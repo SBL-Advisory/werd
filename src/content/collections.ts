@@ -4,7 +4,7 @@ import type { CollectionId } from '@/features/azkar/domain/schema';
  * The default daily lists, defined by where their azkar sit in the sources.
  * Dorar pages are its page_id values, Hisn chapters its chapter numbers.
  * Items keep source order: Dorar first, then Hisn items Dorar does not have.
- * Disputed items are never placed here (see disputed.ts).
+ * Azkar removed as weak narrations never appear here (see disputed.ts).
  */
 export const COLLECTION_SOURCES: Record<
   CollectionId,

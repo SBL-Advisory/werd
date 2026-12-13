@@ -2,11 +2,10 @@
  * Review decisions on proposed disputed items.
  *
  * The pipeline proposes a dispute when a Dorar row that names a narration as weak
- * or not authentic quotes a zikr's wording. A zikr is flagged disputed only once
- * its proposal is confirmed here: it then stays in the library with both sources'
- * references and leaves the default daily lists. This is a product default, not a
- * ruling. Proposals not yet decided keep the zikr where it is, and block the
- * release (npm run content:release-check) until each one is decided.
+ * or not authentic quotes a zikr's wording. A confirmed proposal removes the zikr
+ * from the app: from the library and from every list (the owner's decision of
+ * 2026-12-12), together with the source rows merged into it as the same wording. Proposals not yet decided keep the zikr where it is, and block the
+ * release (npm run content:release-check) unless the owner's sign-off accepts them.
  */
 export type DisputeDecision = {
   /** The zikr's source ID, dorar-<row_id> or hisn-<chapter>-<position>. */
@@ -16,4 +15,51 @@ export type DisputeDecision = {
   decision: 'confirmed' | 'rejected';
 };
 
-export const DISPUTE_DECISIONS: DisputeDecision[] = [];
+// All proposals confirmed by the owner on 2026-12-12.
+export const DISPUTE_DECISIONS: DisputeDecision[] = [
+  { itemId: 'hisn-130-4', dorarRow: 'dorar-227', decision: 'confirmed' },
+  { itemId: 'hisn-130-11', dorarRow: 'dorar-227', decision: 'confirmed' },
+  { itemId: 'hisn-34-2', dorarRow: 'dorar-316', decision: 'confirmed' },
+  { itemId: 'hisn-41-2', dorarRow: 'dorar-316', decision: 'confirmed' },
+  { itemId: 'dorar-222', dorarRow: 'dorar-344', decision: 'confirmed' },
+  { itemId: 'dorar-224', dorarRow: 'dorar-344', decision: 'confirmed' },
+  { itemId: 'hisn-9-1', dorarRow: 'dorar-344', decision: 'confirmed' },
+  { itemId: 'hisn-10-1', dorarRow: 'dorar-352', decision: 'confirmed' },
+  { itemId: 'dorar-222', dorarRow: 'dorar-472', decision: 'confirmed' },
+  { itemId: 'dorar-223', dorarRow: 'dorar-472', decision: 'confirmed' },
+  { itemId: 'dorar-625', dorarRow: 'dorar-472', decision: 'confirmed' },
+  { itemId: 'hisn-25-7', dorarRow: 'dorar-472', decision: 'confirmed' },
+  { itemId: 'hisn-27-19', dorarRow: 'dorar-472', decision: 'confirmed' },
+  { itemId: 'hisn-27-20', dorarRow: 'dorar-472', decision: 'confirmed' },
+  { itemId: 'hisn-130-2', dorarRow: 'dorar-472', decision: 'confirmed' },
+  { itemId: 'dorar-222', dorarRow: 'dorar-473', decision: 'confirmed' },
+  { itemId: 'dorar-223', dorarRow: 'dorar-473', decision: 'confirmed' },
+  { itemId: 'dorar-625', dorarRow: 'dorar-473', decision: 'confirmed' },
+  { itemId: 'hisn-25-7', dorarRow: 'dorar-473', decision: 'confirmed' },
+  { itemId: 'hisn-27-19', dorarRow: 'dorar-473', decision: 'confirmed' },
+  { itemId: 'hisn-27-20', dorarRow: 'dorar-473', decision: 'confirmed' },
+  { itemId: 'dorar-543', dorarRow: 'dorar-538', decision: 'confirmed' },
+  { itemId: 'hisn-68-1', dorarRow: 'dorar-584', decision: 'confirmed' },
+  { itemId: 'dorar-222', dorarRow: 'dorar-638', decision: 'confirmed' },
+  { itemId: 'dorar-286', dorarRow: 'dorar-638', decision: 'confirmed' },
+  { itemId: 'hisn-27-7', dorarRow: 'dorar-638', decision: 'confirmed' },
+  { itemId: 'hisn-27-8', dorarRow: 'dorar-638', decision: 'confirmed' },
+  { itemId: 'hisn-27-10', dorarRow: 'dorar-638', decision: 'confirmed' },
+  { itemId: 'hisn-6-1', dorarRow: 'dorar-644', decision: 'confirmed' },
+  { itemId: 'hisn-30-1', dorarRow: 'dorar-675', decision: 'confirmed' },
+  { itemId: 'hisn-1-3', dorarRow: 'dorar-676', decision: 'confirmed' },
+  { itemId: 'dorar-222', dorarRow: 'dorar-732', decision: 'confirmed' },
+  { itemId: 'dorar-666', dorarRow: 'dorar-732', decision: 'confirmed' },
+  { itemId: 'hisn-1-2', dorarRow: 'dorar-732', decision: 'confirmed' },
+  { itemId: 'hisn-25-7', dorarRow: 'dorar-732', decision: 'confirmed' },
+  { itemId: 'hisn-98-1', dorarRow: 'dorar-732', decision: 'confirmed' },
+  { itemId: 'hisn-83-1', dorarRow: 'dorar-767', decision: 'confirmed' },
+  { itemId: 'hisn-67-1', dorarRow: 'dorar-858', decision: 'confirmed' },
+  { itemId: 'hisn-2-1', dorarRow: 'dorar-895', decision: 'confirmed' },
+  { itemId: 'hisn-70-1', dorarRow: 'dorar-895', decision: 'confirmed' },
+  { itemId: 'hisn-3-1', dorarRow: 'dorar-896', decision: 'confirmed' },
+  { itemId: 'hisn-91-1', dorarRow: 'dorar-903', decision: 'confirmed' },
+  { itemId: 'hisn-41-1', dorarRow: 'dorar-915', decision: 'confirmed' },
+  { itemId: 'hisn-43-1', dorarRow: 'dorar-916', decision: 'confirmed' },
+  { itemId: 'hisn-34-1', dorarRow: 'dorar-919', decision: 'confirmed' },
+];

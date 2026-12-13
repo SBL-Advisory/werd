@@ -20,7 +20,7 @@ import {
 } from '../../scripts/content/lib/quran';
 import { parseSums } from '../../scripts/content/lib/sources';
 import type { DorarRow, HisnRow } from '../../scripts/content/lib/sources';
-import { validateBundle } from '../../scripts/content/lib/validate';
+import { pendingReview, validateBundle } from '../../scripts/content/lib/validate';
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -276,11 +276,11 @@ describe('buildBundle', () => {
     expect(confirmed.bundle.items.map((i) => i.id)).toContain('dorar-13');
   });
 
-  it('proposes a dispute but flags it only once confirmed', () => {
+  it('proposes a dispute but removes the zikr only once confirmed', () => {
     expect(review.disputeProposals).toEqual([
       { itemId: 'hisn-1-2', dorarRow: 'dorar-12', decision: 'pending' },
     ]);
-    expect(byId.get('hisn-1-2')!.disputed).toBe(false);
+    expect(byId.has('hisn-1-2')).toBe(true);
     expect(bundle.collections.find((c) => c.id === 'morning-evening')!.itemIds).toEqual([
       'dorar-10',
       'hisn-1-2',
@@ -294,7 +294,9 @@ describe('buildBundle', () => {
         },
       }),
     ).bundle;
-    expect(decided.items.find((i) => i.id === 'hisn-1-2')!.disputed).toBe(true);
+    expect(decided.items.map((i) => i.id)).not.toContain('hisn-1-2');
+    expect(JSON.stringify(decided.library)).not.toContain('"hisn-1-2"');
+    expect(validateBundle(decided, quran)).toEqual([]);
     expect(decided.collections.find((c) => c.id === 'morning-evening')!.itemIds).toEqual([
       'dorar-10',
     ]);
@@ -318,6 +320,22 @@ describe('buildBundle', () => {
     expect(validateBundle(result.bundle, quran)).toEqual([]);
   });
 
+  it('removes the whole stored zikr when a member merged into it is confirmed weak', () => {
+    const removed = buildBundle(
+      input({
+        decisions: {
+          ...noDecisions,
+          confirmedMerges: [['dorar-10', 'hisn-1-2']],
+          disputeDecisions: [{ itemId: 'hisn-1-2', dorarRow: 'dorar-12', decision: 'confirmed' }],
+        },
+      }),
+    ).bundle;
+    const ids = removed.items.flatMap((i) => i.sourceIds);
+    expect(ids).not.toContain('dorar-10');
+    expect(ids).not.toContain('hisn-1-2');
+    expect(validateBundle(removed, quran)).toEqual([]);
+  });
+
   it('keeps a rejected exact pair apart without failing', () => {
     const result = buildBundle(
       input({ decisions: { ...noDecisions, rejectedMerges: [['dorar-10', 'dorar-11']] } }),
@@ -327,12 +345,28 @@ describe('buildBundle', () => {
     expect(ids).toContain('dorar-11');
   });
 
-  it('is signed off only when the sign-off matches both source hashes', () => {
+  it('is signed off only when the sign-off matches both sources and the open items', () => {
     expect(bundle.signedOff).toBe(false);
-    const ok = buildBundle(input({ signOff: { hisnSha256: 'h', dorarSha256: 'd' } }));
+    const acceptedOpenItems = pendingReview(review);
+    const ok = buildBundle(
+      input({ signOff: { hisnSha256: 'h', dorarSha256: 'd', acceptedOpenItems } }),
+    );
     expect(ok.bundle.signedOff).toBe(true);
-    const stale = buildBundle(input({ signOff: { hisnSha256: 'h', dorarSha256: 'old' } }));
+    const stale = buildBundle(
+      input({ signOff: { hisnSha256: 'h', dorarSha256: 'old', acceptedOpenItems } }),
+    );
     expect(stale.bundle.signedOff).toBe(false);
+  });
+
+  it('voids the sign-off when more review items are open than it accepted', () => {
+    const open = Object.entries(pendingReview(review)).find(([, n]) => n > 0);
+    expect(open).toBeDefined();
+    const [kind, n] = open!;
+    const fewer = { ...pendingReview(review), [kind]: n - 1 };
+    const result = buildBundle(
+      input({ signOff: { hisnSha256: 'h', dorarSha256: 'd', acceptedOpenItems: fewer } }),
+    );
+    expect(result.bundle.signedOff).toBe(false);
   });
 
   it('lists automatically detected verses until they are reviewed', () => {
@@ -370,11 +404,11 @@ describe('buildBundle', () => {
 describe('validateBundle', () => {
   const { bundle } = buildBundle(input());
 
-  it('rejects a disputed item in a daily list', () => {
+  it('rejects a daily list that names a zikr the bundle does not have', () => {
     const broken = structuredClone(bundle);
-    broken.items.find((i) => i.id === 'hisn-1-2')!.disputed = true;
+    broken.items = broken.items.filter((i) => i.id !== 'hisn-1-2');
     expect(validateBundle(broken, quran)).toContain(
-      'Collection morning-evening lists disputed item hisn-1-2',
+      'Collection morning-evening lists unknown item hisn-1-2',
     );
   });
 

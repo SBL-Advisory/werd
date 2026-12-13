@@ -24,7 +24,6 @@ export function placeholderBundle(): AzkarBundle {
       references: [{ source: 'hisn', sourceId: `hisn-0-${n}`, text: `Placeholder reference ${n}` }],
       sourceIds: [`hisn-0-${n}`],
       verses: [],
-      disputed: n === 4,
       sourceUrl: null,
     };
   };

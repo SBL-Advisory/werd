@@ -31,11 +31,9 @@ export function validateBundle(bundle: AzkarBundle, quran?: Pick<Quran, 'uthmani
     }
   }
 
-  const disputed = new Set(bundle.items.filter((i) => i.disputed).map((i) => i.id));
   for (const c of bundle.collections) {
     for (const id of c.itemIds) {
       if (!ids.has(id)) errors.push(`Collection ${c.id} lists unknown item ${id}`);
-      if (disputed.has(id)) errors.push(`Collection ${c.id} lists disputed item ${id}`);
     }
   }
 

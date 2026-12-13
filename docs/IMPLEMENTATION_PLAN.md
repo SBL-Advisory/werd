@@ -45,7 +45,7 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 - [x] Match and merge: one stored copy per zikr, placed in every list it belongs to
 - [x] Annotations: character ranges over the untouched source text, each with a hash of the text it was made against
 - [x] Quran verses taken verbatim from the Tanzil text by surah and ayah
-- [x] Disputed flag only where Dorar names a zikr as weak or not authentic, each match confirmed by the owner
+- [x] Dispute proposals only where Dorar names a zikr as weak or not authentic, each confirmed by the owner. At sign-off the owner confirmed all 45 and those azkar were removed from the app
 - [x] `content:import`, `content:build` (match, merge, validate, report), `content:release-check`, `content:placeholder`
 - [x] Review report written to the private content repo
 
@@ -125,13 +125,13 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 - [x] Block the storage permissions too: the generated manifest and expo-file-system declare read and write storage up to Android 12, which Werd never uses. Removed in every build, not only production
 - [ ] Signing, store listing, screenshots, Data safety form, internal testing track
 - [ ] Closed test with at least 12 testers for 14 days in a row before production can be requested. Line up the testers early
-- [ ] Release gate green with content signed off
+- [x] Release gate green with content signed off (2026-12-12): `npm run content:release-check` passes
 
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.
 - `git ls-files` shows no source CSV and no generated religious text in this repository.
-- Content tests: no duplicate wording, no disputed item in a default daily list, annotations re-join to the source exactly, every verse byte-identical to the Tanzil file.
+- Content tests: no duplicate wording, no removed weak narration anywhere in the bundle, annotations re-join to the source exactly, every verse byte-identical to the Tanzil file.
 - A production build has no `INTERNET` permission and runs in airplane mode.
 - Each pull request states which device checks ran and which are pending.
 
