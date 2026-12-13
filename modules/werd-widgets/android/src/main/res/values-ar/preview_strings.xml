@@ -1,0 +1,29 @@
+<resources>
+  <!-- Sample content for the widget previews in the launcher's list. -->
+  <string name="werd_p_next">الصلاة القادمة</string>
+  <string name="werd_p_place">القاهرة، مصر</string>
+  <string name="werd_p_date">الأحد، 13 ديسمبر</string>
+  <string name="werd_p_passed">انقضت</string>
+  <string name="werd_p_fajr">الفجر</string>
+  <string name="werd_p_sunrise">الشروق</string>
+  <string name="werd_p_dhuhr">الظهر</string>
+  <string name="werd_p_asr">العصر</string>
+  <string name="werd_p_maghrib">المغرب</string>
+  <string name="werd_p_isha">العشاء</string>
+  <string name="werd_p_t_fajr">5:14 ص</string>
+  <string name="werd_p_t_sunrise">6:42 ص</string>
+  <string name="werd_p_t_dhuhr">11:49 ص</string>
+  <string name="werd_p_t_asr">2:38 م</string>
+  <string name="werd_p_t_maghrib">4:56 م</string>
+  <string name="werd_p_t_isha">6:26 م</string>
+  <string name="werd_p_until_asr">بعد 1 س 20 د</string>
+  <string name="werd_p_until_maghrib">بعد 3 س 38 د</string>
+  <string name="werd_p_until_isha">بعد 5 س 8 د</string>
+  <string name="werd_p_azkar_title">حان وقت أذكار الصباح</string>
+  <string name="werd_p_azkar_detail">أُنجز 12 من 32</string>
+  <string name="werd_p_all_done">اكتملت</string>
+  <string name="werd_p_list_waking">أذكار الاستيقاظ</string>
+  <string name="werd_p_list_morning">أذكار الصباح والمساء</string>
+  <string name="werd_p_list_after">الأذكار بعد الصلاة</string>
+  <string name="werd_p_list_sleep">أذكار النوم</string>
+</resources>

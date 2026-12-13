@@ -1,0 +1,8 @@
+<resources>
+  <!-- The app's colours (src/theme/colors.ts), for the widget previews. The widgets themselves set theirs in code. -->
+  <color name="werd_ink">#0E2A22</color>
+  <color name="werd_muted">#4F6159</color>
+  <color name="werd_accent">#0F5B45</color>
+  <color name="werd_on_accent">#FFFFFF</color>
+  <color name="werd_gold">#A9823A</color>
+</resources>
