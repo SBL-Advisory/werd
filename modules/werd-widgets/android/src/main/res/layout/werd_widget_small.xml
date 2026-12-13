@@ -2,7 +2,7 @@
   android:id="@+id/werd_w_root"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
-  android:background="@drawable/werd_widget_accent_light">
+  android:background="@drawable/werd_widget_accent">
   <LinearLayout
     android:id="@+id/werd_w_content"
     android:layout_width="match_parent"

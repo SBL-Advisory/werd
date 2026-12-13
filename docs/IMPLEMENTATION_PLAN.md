@@ -105,7 +105,8 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 - [x] The widget redraws itself with an alarm (each minute, or at each prayer time and midnight with the chronometer), and after a reboot, an app update, a change of time or time zone
 - [x] Data: the app writes a week of prayer times, the place, the language and the theme to the widget's storage on launch, on return to the foreground, on any change and from the daily background task, even with notifications off. The widget never calculates or reads the network
 - [x] Tapping the widget opens the prayer times. Settings has "Add to home screen"
-- [ ] Azkar widget: the list suggested for the time of day and today's progress, opening the reader
+- [x] Azkar widget in two sizes: the list suggested for the time of day (the home card's rule) and today's progress. The wide size shows the four daily lists, each opening its list in the reader. Counts start again at midnight at the location without the app being opened. Only list names and counts are shown, never azkar text
+- [x] Widgets that follow the phone's theme switch to dark and back the moment the phone does (Android 12 and later), not at their next redraw
 - [x] Built as a local Expo module in Kotlin (`AppWidgetProvider` and `RemoteViews`), so `android/` stays generated. Its manifest merges by itself: no config plugin needed
 - [x] Spike first (S5): local module setup and the chronometer confirmed on the Android 16 emulator. Still to check on Android 13 to 15 and Samsung's launcher, on the tablet
 - [x] Unit tests: the snapshot (Jest) and choosing the previous, current and next prayer (Kotlin, `./gradlew :werd-widgets:testDebugUnitTest`)

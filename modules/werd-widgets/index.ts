@@ -1,10 +1,15 @@
 import { requireOptionalNativeModule } from 'expo';
 
+/** The widgets the app can ask the launcher to place. */
+export type WidgetKind = 'prayer' | 'azkar';
+
 type WerdWidgetsModule = {
-  /** Stores what the widgets show (a JSON WidgetSnapshot, or null to clear) and redraws them. */
+  /** Stores what the prayer widgets show (a JSON WidgetSnapshot, or null to clear) and redraws them. */
   setSnapshot(json: string | null): void;
-  /** Asks the launcher to place the prayer widget. False where it cannot. */
-  requestPinPrayerWidget(): boolean;
+  /** Stores what the azkar widgets show (a JSON AzkarWidgetSnapshot, or null to clear) and redraws them. */
+  setAzkarSnapshot(json: string | null): void;
+  /** Asks the launcher to place a widget. False where it cannot. */
+  requestPinWidget(kind: WidgetKind): boolean;
 };
 
 /** Null where the native module is missing: iOS for now, Expo Go and tests. */

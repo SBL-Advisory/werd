@@ -22,6 +22,12 @@ import { attachDatabase, useSettings } from '@/state/settings-store';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
 import { fonts } from '@/theme/typography';
 
+/**
+ * Screens opened from outside (a widget, a notification) sit on top of the
+ * tabs, so going back lands in the app instead of leaving it.
+ */
+export const unstable_settings = { anchor: '(tabs)' };
+
 void SplashScreen.preventAutoHideAsync();
 setForegroundHandler();
 

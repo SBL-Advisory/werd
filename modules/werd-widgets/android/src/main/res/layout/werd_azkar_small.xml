@@ -1,0 +1,54 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/werd_a_root"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/werd_widget_accent">
+  <LinearLayout
+    android:id="@+id/werd_a_content"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical|start"
+    android:orientation="vertical"
+    android:padding="14dp">
+    <TextView
+      android:id="@+id/werd_a_title"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:ellipsize="end"
+      android:maxLines="2"
+      android:textSize="15sp"
+      android:textStyle="bold" />
+    <TextView
+      android:id="@+id/werd_a_count"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:maxLines="1"
+      android:textSize="26sp"
+      android:textStyle="bold" />
+    <TextView
+      android:id="@+id/werd_a_detail"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="4dp"
+      android:maxLines="2"
+      android:textSize="13sp"
+      android:visibility="gone" />
+    <ProgressBar
+      android:id="@+id/werd_a_progress"
+      style="@android:style/Widget.ProgressBar.Horizontal"
+      android:layout_width="match_parent"
+      android:layout_height="5dp"
+      android:layout_marginTop="10dp"
+      android:max="1000"
+      android:progressDrawable="@drawable/werd_widget_progress" />
+  </LinearLayout>
+  <TextView
+    android:id="@+id/werd_a_message"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center"
+    android:padding="12dp"
+    android:textSize="14sp"
+    android:visibility="gone" />
+</FrameLayout>

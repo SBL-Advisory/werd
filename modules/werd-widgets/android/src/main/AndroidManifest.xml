@@ -34,6 +34,28 @@
         android:resource="@xml/werd_widget_large_info" />
     </receiver>
     <receiver
+      android:name=".AzkarWidgetSmall"
+      android:exported="false"
+      android:label="@string/werd_azkar_small_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/werd_azkar_small_info" />
+    </receiver>
+    <receiver
+      android:name=".AzkarWidgetWide"
+      android:exported="false"
+      android:label="@string/werd_azkar_wide_name">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+      </intent-filter>
+      <meta-data
+        android:name="android.appwidget.provider"
+        android:resource="@xml/werd_azkar_wide_info" />
+    </receiver>
+    <receiver
       android:name=".WidgetTickReceiver"
       android:exported="false">
       <intent-filter>
