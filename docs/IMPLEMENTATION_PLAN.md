@@ -88,9 +88,11 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 - [ ] Open, for the content review: English section names for the library (titles are Dorar's Arabic in both languages for now)
 
 ### Step 8 - Qibla (M5)
-- [ ] Bearing calculation with independent fixtures
-- [ ] Heading adapter, smoothing, accuracy and calibration states, offline declination
-- [ ] Degrees fallback and interference note
+- [x] Bearing calculation with independent fixtures (a vector method in the tests)
+- [x] Heading adapter, smoothing, accuracy and calibration states, offline declination (World Magnetic Model 2025, checked against NOAA's test values)
+- [x] Degrees fallback and interference note
+- [x] Spike S3: expo-location's true heading uses the phone's last GPS fix and needs location access, so Werd corrects the magnetic heading itself with the saved place's declination
+- [ ] Before 2030: replace the World Magnetic Model 2025 with its successor
 
 ### Step 9 - Home screen widgets (M6)
 Native Android widgets that work without opening the app, offline, in Arabic and English, light and dark.

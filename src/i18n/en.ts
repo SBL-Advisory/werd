@@ -179,7 +179,30 @@ export const en: DeepStrings<Strings> = {
     choose: 'Your azkar',
     allLists: 'All lists',
   },
-  qibla: { title: 'Qibla', comingSoon: 'The Qibla direction will appear here.' },
+  qibla: {
+    title: 'Qibla',
+    bearing: '{{degrees}}° from north',
+    distance: '{{km}} km to Makkah',
+    facing: 'You are facing the Qibla',
+    turnRight: 'Turn right {{degrees}}°',
+    turnLeft: 'Turn left {{degrees}}°',
+    north: 'N',
+    east: 'E',
+    south: 'S',
+    west: 'W',
+    askBody: 'The compass needs location access. Your location is not sent anywhere.',
+    allow: 'Allow location',
+    blockedBody:
+      'Location access is off for Werd. Turn it on in system settings to use the compass.',
+    openSettings: 'Open settings',
+    noCompass:
+      'The compass is not moving. Turn the phone a little. If nothing changes, face {{degrees}}° from north using a compass or a known direction.',
+    noLocationBody:
+      'The Qibla direction is worked out from where you are. Use the device location or choose your city.',
+    calibrate: 'The compass needs calibrating: move the phone in a figure 8 a few times.',
+    tips: 'Hold the phone flat, away from metal, magnets and other devices.',
+    dial: 'Qibla compass. {{direction}}',
+  },
   onboarding: {
     welcomeTitle: 'Welcome to Werd',
     welcomeBody: 'Prayer times, daily azkar and the Qibla. No internet, no ads, no accounts.',
