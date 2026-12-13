@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { ExpoConfig } from 'expo/config';
+import { AndroidConfig, withAndroidManifest, type ConfigPlugin } from 'expo/config-plugins';
 
 export const APP_ID = 'com.sbladvisory.werd';
 
@@ -11,6 +12,94 @@ export const APP_ID = 'com.sbladvisory.werd';
  * Development builds keep it because Metro and the dev client need it.
  */
 export const PRODUCTION_BLOCKED_PERMISSIONS = ['android.permission.INTERNET'];
+
+type Manifest = AndroidConfig.Manifest.AndroidManifest;
+
+/**
+ * Permissions that libraries add and Werd never uses:
+ * - push messaging, the install referrer, foreground services and drawing
+ *   over other apps;
+ * - launcher badge permissions (Werd never sets a badge).
+ */
+export const UNUSED_PERMISSIONS = [
+  'android.permission.FOREGROUND_SERVICE',
+  'android.permission.FOREGROUND_SERVICE_LOCATION',
+  'android.permission.READ_APP_BADGE',
+  // In the template's main manifest for the dev menu overlay; debug builds
+  // declare it in their own manifest, which this removal does not touch.
+  'android.permission.SYSTEM_ALERT_WINDOW',
+  'com.google.android.c2dm.permission.RECEIVE',
+  'com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE',
+  'com.anddoes.launcher.permission.UPDATE_COUNT',
+  'com.android.launcher.permission.INSTALL_SHORTCUT',
+  'com.android.launcher.permission.READ_SETTINGS',
+  'com.android.launcher.permission.UNINSTALL_SHORTCUT',
+  'com.android.launcher.permission.WRITE_SETTINGS',
+  'com.htc.launcher.permission.READ_SETTINGS',
+  'com.htc.launcher.permission.UPDATE_SHORTCUT',
+  'com.huawei.android.launcher.permission.CHANGE_BADGE',
+  'com.huawei.android.launcher.permission.READ_SETTINGS',
+  'com.huawei.android.launcher.permission.WRITE_SETTINGS',
+  'com.majeur.launcher.permission.UPDATE_BADGE',
+  'com.oppo.launcher.permission.READ_SETTINGS',
+  'com.oppo.launcher.permission.WRITE_SETTINGS',
+  'com.sec.android.provider.badge.permission.READ',
+  'com.sec.android.provider.badge.permission.WRITE',
+  'com.sonyericsson.home.permission.BROADCAST_BADGE',
+  'com.sonymobile.home.permission.PROVIDER_INSERT_BADGE',
+  'me.everything.badger.permission.BADGE_COUNT_READ',
+  'me.everything.badger.permission.BADGE_COUNT_WRITE',
+];
+
+/**
+ * Components that libraries add and Werd never runs:
+ * - expo-location's background location services (Werd reads the location
+ *   only while open, so Play's foreground service declaration never applies);
+ * - Firebase Cloud Messaging and Google data transport, which expo-notifications
+ *   brings for push notifications (Werd schedules local notifications only).
+ */
+export const UNUSED_COMPONENTS = {
+  service: [
+    'expo.modules.location.services.LocationTaskService',
+    'expo.modules.location.next.locationForegroundService.LocationForegroundService',
+    'expo.modules.notifications.service.ExpoFirebaseMessagingService',
+    'com.google.firebase.messaging.FirebaseMessagingService',
+    'com.google.firebase.components.ComponentDiscoveryService',
+    'com.google.android.datatransport.runtime.backends.TransportBackendDiscovery',
+    'com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService',
+  ],
+  receiver: [
+    'com.google.firebase.iid.FirebaseInstanceIdReceiver',
+    'com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver',
+  ],
+  provider: ['com.google.firebase.provider.FirebaseInitProvider'],
+} as const;
+
+const remove = (name: string) => ({ $: { 'android:name': name, 'tools:node': 'remove' } });
+
+/** Marks the unused permissions and components for removal when the manifests merge. */
+export function stripUnused(manifest: Manifest): Manifest {
+  AndroidConfig.Manifest.ensureToolsAvailable(manifest);
+  const root = manifest.manifest;
+  const kept = (root['uses-permission'] ?? []).filter(
+    (p) => !UNUSED_PERMISSIONS.includes(p.$['android:name']),
+  );
+  root['uses-permission'] = [...kept, ...UNUSED_PERMISSIONS.map(remove)];
+
+  const app = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest);
+  const record = app as unknown as Record<string, { $: Record<string, string> }[] | undefined>;
+  for (const [tag, names] of Object.entries(UNUSED_COMPONENTS)) {
+    const others = (record[tag] ?? []).filter((c) => !names.some((n) => n === c.$['android:name']));
+    record[tag] = [...others, ...names.map(remove)];
+  }
+  return manifest;
+}
+
+export const withStripUnusedAndroid: ConfigPlugin = (config) =>
+  withAndroidManifest(config, (mod) => {
+    mod.modResults = stripUnused(mod.modResults);
+    return mod;
+  });
 
 const FONTS = 'node_modules/@expo-google-fonts';
 
@@ -85,7 +174,9 @@ export function buildAppConfig(
   const isProduction = buildProfile === 'production';
   if (isProduction) assertReleasableContent(contentStatus());
 
-  return {
+  // Applied around the whole config, so its manifest change runs after the
+  // plugins above have added their parts.
+  return withStripUnusedAndroid({
     name: 'Werd',
     slug: 'werd',
     scheme: 'werd',
@@ -139,11 +230,23 @@ export function buildAppConfig(
       ],
       ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F5B45' }],
       'expo-background-task',
+      [
+        'expo-build-properties',
+        {
+          android: {
+            // Release builds shrink code with R8 in full mode, which drops the
+            // no-argument constructor Room creates WorkManager's database with
+            // by reflection: the app then crashes at start. Room 2.6 keeps the
+            // class but not its constructor.
+            extraProguardRules: '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+          },
+        },
+      ],
     ],
     experiments: {
       typedRoutes: true,
     },
-  };
+  });
 }
 
 // EAS sets EAS_BUILD_PROFILE during cloud builds. Set it yourself for a local
