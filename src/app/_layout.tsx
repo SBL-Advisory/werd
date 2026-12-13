@@ -1,13 +1,115 @@
-import { Stack } from 'expo-router';
+import { LocaleProvider, Stack, type ErrorBoundaryProps } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { SQLiteProvider, useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
+import { useEffect, useState, type PropsWithChildren } from 'react';
+import { I18nextProvider } from 'react-i18next';
+import { I18nManager } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { StartupError } from '@/components/startup-error';
+import { migrate } from '@/db/migrations';
+import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-repository';
+import { applyDirection, directionMismatch } from '@/i18n/direction';
+import { i18n, initI18n } from '@/i18n';
+import { attachDatabase, useSettings } from '@/state/settings-store';
+import { ThemeProvider, useTheme } from '@/theme/theme-provider';
+import { fonts } from '@/theme/typography';
+
+void SplashScreen.preventAutoHideAsync();
+
+// Defined once: SQLiteProvider reopens the database whenever onInit changes identity.
+async function initDatabase(db: SQLiteDatabase) {
+  await migrate(db);
+}
+
+/**
+ * Catches a failed migration (rethrown by SQLiteProvider) and a failed settings
+ * load (rethrown by Bootstrap). Without it the app would crash on every launch.
+ */
+export function ErrorBoundary({ error }: ErrorBoundaryProps) {
+  return (
+    <SafeAreaProvider>
+      <StartupError error={error} />
+    </SafeAreaProvider>
+  );
+}
 
 export default function RootLayout() {
   return (
-    <>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+    <SafeAreaProvider>
+      <SQLiteProvider databaseName="werd.db" onInit={initDatabase}>
+        <Bootstrap>
+          <ThemeProvider>
+            <Navigator />
+          </ThemeProvider>
+        </Bootstrap>
+      </SQLiteProvider>
+    </SafeAreaProvider>
+  );
+}
+
+/** Loads saved settings, sets the language and direction, then reveals the app. */
+function Bootstrap({ children }: PropsWithChildren) {
+  const db = useSQLiteContext();
+  const hydrate = useSettings((s) => s.hydrate);
+  const [ready, setReady] = useState(false);
+  const [failure, setFailure] = useState<Error | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      attachDatabase(db);
+      const [settings, location, calculation] = await Promise.all([
+        loadAppSettings(db),
+        loadLocation(db),
+        loadCalculation(db),
+      ]);
+      if (cancelled) return;
+      hydrate({ settings, location, calculation });
+      initI18n(settings.language);
+      if (directionMismatch(settings.language)) {
+        await applyDirection(settings.language); // reloads the app
+        return;
+      }
+      setReady(true);
+      await SplashScreen.hideAsync();
+    })().catch((error: unknown) => {
+      if (!cancelled) setFailure(error instanceof Error ? error : new Error(String(error)));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db, hydrate]);
+
+  // Thrown during render so the route ErrorBoundary above shows the start-up error screen.
+  if (failure) throw failure;
+  if (!ready) return null;
+  return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
+}
+
+function Navigator() {
+  const { colors, scheme } = useTheme();
+  return (
+    <LocaleProvider direction={I18nManager.isRTL ? 'rtl' : 'ltr'}>
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          contentStyle: { backgroundColor: colors.bg },
+          headerStyle: { backgroundColor: colors.bg },
+          headerTintColor: colors.ink,
+          headerTitleStyle: { fontFamily: fonts.ui },
+          headerShadowVisible: false,
+        }}
+      >
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen
+          name="settings"
+          options={{ headerShown: true, title: i18n.t('settings.title') }}
+        />
       </Stack>
-      <StatusBar style="auto" />
-    </>
+      <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
+    </LocaleProvider>
   );
 }

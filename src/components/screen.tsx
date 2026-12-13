@@ -1,0 +1,38 @@
+import type { PropsWithChildren } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
+
+import { space } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-provider';
+
+/** Tab screens leave the bottom edge to the tab bar. */
+export const TAB_EDGES: Edge[] = ['top', 'left', 'right'];
+/** Screens under a stack header leave the top edge to the header. */
+export const HEADER_EDGES: Edge[] = ['left', 'right', 'bottom'];
+const ALL_EDGES: Edge[] = ['top', 'left', 'right', 'bottom'];
+
+type Props = PropsWithChildren<{
+  scroll?: boolean;
+  edges?: Edge[];
+}>;
+
+export function Screen({ children, scroll = true, edges = ALL_EDGES }: Props) {
+  const { colors } = useTheme();
+  const body = scroll ? (
+    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      {children}
+    </ScrollView>
+  ) : (
+    <View style={[styles.content, styles.fill]}>{children}</View>
+  );
+  return (
+    <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.bg }]}>
+      {body}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1 },
+  content: { paddingHorizontal: space.xl, paddingVertical: space.lg, gap: space.lg },
+});
