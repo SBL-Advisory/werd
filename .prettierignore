@@ -8,3 +8,5 @@ coverage/
 docs/design/mock-canvas/
 # Prose is written by hand, tables aligned for reading
 *.md
+src/content/annotations.json
+content-public/

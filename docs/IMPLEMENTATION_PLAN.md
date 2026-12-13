@@ -30,23 +30,23 @@ Werd is a free, offline, Arabic-first Android app for prayer times, daily Azkar 
 Notifications come before Azkar: they carry the most technical risk, and the content needs time for permission and sign-off.
 
 ### Step 2 - Foundation (M0)
-- [ ] Expo (current stable SDK), TypeScript strict, Expo Router, pinned exact versions
-- [ ] `app.config.ts`: name Werd / ورد, Android package `com.sbladvisory.werd`, internet permission blocked in production builds
-- [ ] ESLint (including a rule against left/right layout properties), Prettier, Jest with `jest-expo`
-- [ ] Tab shell: Home, Prayer, Azkar, Qibla
-- [ ] GitHub Actions: typecheck, lint, test
-- [ ] README with exact setup and build commands
-- [ ] Spikes, each producing real adapter code: S1 time zones and Hijri dates on Hermes, S2 notifications on a device, S3 compass heading, S4 Arabic fonts
+- [x] Expo (current stable SDK), TypeScript strict, Expo Router, pinned exact versions
+- [x] `app.config.ts`: name Werd / ورد, Android package `com.sbladvisory.werd`, internet permission blocked in production builds
+- [x] ESLint (including a rule against left/right layout properties), Prettier, Jest with `jest-expo`
+- [x] Tab shell: Home, Prayer, Azkar, Qibla
+- [x] GitHub Actions: typecheck, lint, test
+- [x] README with exact setup and build commands
+- [ ] Spikes, each producing real adapter code, moved into the milestone that uses them: S4 Arabic fonts in M1, S1 time zones and Hijri dates on Hermes in M2, S2 notifications on a device in M3, S3 compass heading in M5
 
 ### Step 3 - Content pipeline
-- [ ] Import Hisn (268 items) and Dorar (921 rows) from `WERD_CONTENT_DIR` (default `../werd-content`)
-- [ ] Classify Dorar rows: wording, heading, evidence-only, explanatory
-- [ ] Match and merge: one stored copy per zikr, placed in every list it belongs to
-- [ ] Annotations: character ranges over the untouched source text, each with a hash of the text it was made against
-- [ ] Quran verses taken verbatim from the Tanzil text by surah and ayah
-- [ ] Disputed flag only where Dorar names a zikr as weak or not authentic, each match confirmed by the owner
-- [ ] `content:import`, `content:match`, `content:validate`, `content:report`
-- [ ] Review report written to the private content repo
+- [x] Import Hisn (268 items) and Dorar (921 rows) from `WERD_CONTENT_DIR` (default `../werd-content`)
+- [x] Classify Dorar rows: wording, heading, evidence-only, explanatory
+- [x] Match and merge: one stored copy per zikr, placed in every list it belongs to
+- [x] Annotations: character ranges over the untouched source text, each with a hash of the text it was made against
+- [x] Quran verses taken verbatim from the Tanzil text by surah and ayah
+- [x] Disputed flag only where Dorar names a zikr as weak or not authentic, each match confirmed by the owner
+- [x] `content:import`, `content:build` (match, merge, validate, report), `content:release-check`, `content:placeholder`
+- [x] Review report written to the private content repo
 
 ### Step 4 - Design system and onboarding (M1)
 - [ ] Theme tokens from direction A, light and dark; fonts Amiri (Azkar text) and Noto Kufi Arabic (interface)

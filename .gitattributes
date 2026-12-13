@@ -4,3 +4,7 @@
 *.ttf binary
 *.otf binary
 *.woff2 binary
+
+# Tanzil files are kept byte for byte, see content-public/quran/README.md
+content-public/quran/*.txt -text
+content-public/quran/*.xml -text
