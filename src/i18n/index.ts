@@ -10,9 +10,11 @@ const i18n = createInstance();
 
 export const resources = { ar: { translation: ar }, en: { translation: en } } as const;
 
+let initialized: Promise<unknown> | null = null;
+
 export function initI18n(language: Language): typeof i18n {
-  if (!i18n.isInitialized) {
-    void i18n.use(initReactI18next).init({
+  if (!initialized) {
+    initialized = i18n.use(initReactI18next).init({
       resources,
       lng: language,
       fallbackLng: 'ar',
@@ -22,6 +24,13 @@ export function initI18n(language: Language): typeof i18n {
   } else if (i18n.language !== language) {
     void i18n.changeLanguage(language);
   }
+  return i18n;
+}
+
+/** The instance once its strings are loaded, for use outside React, such as in a background task. */
+export async function readyI18n(language: Language): Promise<typeof i18n> {
+  initI18n(language);
+  await initialized;
   return i18n;
 }
 

@@ -17,16 +17,14 @@ export default function MethodStep() {
   const router = useRouter();
   const saved = useSettings((s) => s.calculation);
   const setCalculation = useSettings((s) => s.setCalculation);
-  const setSetting = useSettings((s) => s.setSetting);
   const suggestion = useSuggestedCalculation();
   const [draft, setDraft] = useState<CalculationSettings>(saved ?? suggestion);
   const { busy, failed, run } = useAsyncAction();
 
-  const finish = () =>
+  const next = () =>
     run(async () => {
       await setCalculation(draft);
-      await setSetting('onboarded', true);
-      router.replace('/');
+      router.push('/onboarding/notifications');
     });
 
   return (
@@ -52,7 +50,7 @@ export default function MethodStep() {
         />
       ))}
       {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
-      <Button label={t('onboarding.finish')} busy={busy} onPress={() => void finish()} />
+      <Button label={t('onboarding.continue')} busy={busy} onPress={() => void next()} />
     </Screen>
   );
 }

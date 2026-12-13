@@ -10,10 +10,12 @@ type Props = {
   detail?: string;
   selected: boolean;
   onPress: () => void;
+  /** Without its own border, for use inside another card. */
+  bare?: boolean;
 };
 
 /** One choice in a single-choice list. */
-export function OptionRow({ label, detail, selected, onPress }: Props) {
+export function OptionRow({ label, detail, selected, onPress, bare }: Props) {
   const { colors } = useTheme();
   return (
     <Pressable
@@ -22,11 +24,13 @@ export function OptionRow({ label, detail, selected, onPress }: Props) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
-        {
-          backgroundColor: colors.surface,
-          borderColor: selected ? colors.accent : colors.line,
-          opacity: pressed ? 0.85 : 1,
-        },
+        bare
+          ? styles.bare
+          : {
+              backgroundColor: colors.surface,
+              borderColor: selected ? colors.accent : colors.line,
+            },
+        { opacity: pressed ? 0.85 : 1 },
       ]}
     >
       <View style={[styles.dot, { borderColor: selected ? colors.accent : colors.muted }]}>
@@ -55,6 +59,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1.5,
   },
+  bare: { borderWidth: 0, paddingHorizontal: 0, minHeight: touchTarget },
   dot: {
     width: 20,
     height: 20,

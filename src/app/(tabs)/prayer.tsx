@@ -1,4 +1,5 @@
 import { useRouter } from 'expo-router';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -8,12 +9,14 @@ import { Card } from '@/components/card';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { placeLabel } from '@/features/location/place';
+import { useNotificationPermission } from '@/features/notifications/use-notification-actions';
 import { NextPrayerCard } from '@/features/prayer/components/next-prayer-card';
 import { PrayerList } from '@/features/prayer/components/prayer-list';
 import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { useCalculationSettings, usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
 import { useSettings } from '@/state/settings-store';
+import type { PrayerName } from '@/state/settings-types';
 import { space, touchTarget } from '@/theme/theme';
 
 export default function PrayerScreen() {
@@ -25,6 +28,18 @@ export default function PrayerScreen() {
   const language = useSettings((s) => s.language);
   const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
   const calculation = useCalculationSettings();
+  const notifications = useSettings((s) => s.notifications);
+  const permission = useNotificationPermission();
+  // Bells show only when alerts will really come: switched on and allowed.
+  const alerts = useMemo(
+    () =>
+      notifications.enabled && permission === 'granted'
+        ? (Object.fromEntries(
+            Object.entries(notifications.prayers).map(([p, a]) => [p, a.enabled]),
+          ) as Record<PrayerName, boolean>)
+        : undefined,
+    [notifications, permission],
+  );
 
   if (!location || !day) {
     return (
@@ -74,7 +89,12 @@ export default function PrayerScreen() {
 
       {day.next ? <NextPrayerCard next={day.next} now={now} timeZone={location.timeZone} /> : null}
 
-      <PrayerList times={day.schedule.times} next={day.next} timeZone={location.timeZone} />
+      <PrayerList
+        times={day.schedule.times}
+        next={day.next}
+        timeZone={location.timeZone}
+        alerts={alerts}
+      />
 
       <Card>
         <AppText variant="small" color="muted">

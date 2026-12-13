@@ -67,12 +67,15 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 - [ ] When `adhan` next releases, update it with its fixtures together (upstream commit c780553 moves some Asr times by one minute)
 
 ### Step 6 - Notifications (M3)
-- [ ] Permission education, exact-timing request with idle-tolerant fallback
-- [ ] Notifications step in onboarding
-- [ ] Per-prayer preferences and offsets; Azkar reminders anchored to Fajr and Asr or to a clock time
-- [ ] Deterministic IDs, reconciliation on launch, foreground and settings change; daily background top-up
-- [ ] Reliability screen and test notification
-- [ ] Device tests in idle mode, recorded
+- [x] Permission education, exact-timing request with idle-tolerant fallback
+- [x] Notifications step in onboarding
+- [x] Per-prayer preferences and offsets; Azkar reminders anchored to Fajr and Asr or to a clock time
+- [x] Deterministic IDs, reconciliation on launch, foreground and settings change; daily background top-up
+- [x] Reliability screen and test notification
+- [x] Device tests in idle mode, recorded in the M3 pull request (emulator on Android 16; a Samsung tablet on Android 16)
+- [x] Spike S2: without exact-alarm access Android gives each alert a delivery window of up to an hour; with it, alerts fire on the minute in forced deep idle
+- [ ] A notification that fires while the app is open but its JavaScript has not loaded is dropped by `expo-notifications` (seen with a stalled development bundle). Check how long that window is in a release build
+- [ ] Run the background top-up in a fresh process on a device; WorkManager re-registers its job on each start, which defeats a forced run from adb
 
 ### Step 7 - Azkar, My Werd, home (M4)
 - [ ] Collections: Waking, Morning, Evening, After prayer, Sleep, plus the full library
@@ -88,6 +91,7 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 
 ### Step 9 - Quality and release (M6)
 - [ ] Accessibility, offline, performance and migration passes
+- [ ] Tablet layout: limit the content width (seen on a 1200 px wide Samsung tablet, where rows span the full screen)
 - [ ] Privacy policy on GitHub Pages, in-app privacy and sources pages, attributions
 - [ ] Signing, store listing, screenshots, Data safety form, internal testing track
 - [ ] Release gate green with content signed off
@@ -103,5 +107,4 @@ Notifications come before Azkar: they carry the most technical risk, and the con
 ## Not verified yet
 
 - Reuse terms of dorar.net, sunnah.com and Tanzil come from search summaries. Each is confirmed at the point of use.
-- How `expo-notifications` schedules alarms without exact-alarm access is unknown until its source is read (spike S2).
 - That a production build runs without the internet permission must be proven on a device.

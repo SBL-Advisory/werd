@@ -10,6 +10,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StartupError } from '@/components/startup-error';
 import { migrate } from '@/db/migrations';
 import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-repository';
+import { setForegroundHandler } from '@/features/notifications/platform';
+import { useNotificationSync } from '@/features/notifications/use-notification-sync';
 import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { i18n, initI18n } from '@/i18n';
 import { attachDatabase, useSettings } from '@/state/settings-store';
@@ -17,6 +19,7 @@ import { ThemeProvider, useTheme } from '@/theme/theme-provider';
 import { fonts } from '@/theme/typography';
 
 void SplashScreen.preventAutoHideAsync();
+setForegroundHandler();
 
 // Defined once: SQLiteProvider reopens the database whenever onInit changes identity.
 async function initDatabase(db: SQLiteDatabase) {
@@ -90,6 +93,7 @@ function Bootstrap({ children }: PropsWithChildren) {
 
 function Navigator() {
   const { colors, scheme } = useTheme();
+  useNotificationSync();
   return (
     <LocaleProvider direction={I18nManager.isRTL ? 'rtl' : 'ltr'}>
       <Stack
@@ -111,6 +115,10 @@ function Navigator() {
         <Stack.Screen
           name="prayer-settings"
           options={{ headerShown: true, title: i18n.t('prayerSettings.title') }}
+        />
+        <Stack.Screen
+          name="notification-settings"
+          options={{ headerShown: true, title: i18n.t('notifications.title') }}
         />
         <Stack.Screen
           name="location-search"

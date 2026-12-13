@@ -32,6 +32,7 @@ export default function SettingsScreen() {
   const location = useSettings((s) => s.location);
   const setSetting = useSettings((s) => s.setSetting);
   const calculation = useCalculationSettings();
+  const notificationsOn = useSettings((s) => s.notifications.enabled);
   const { failed, run } = useAsyncAction();
 
   // A failed change can come from anywhere on this long page, so it is announced in an alert.
@@ -91,6 +92,17 @@ export default function SettingsScreen() {
         <AppText variant="label" color="muted">
           {t('location.credit')}
         </AppText>
+      </Section>
+
+      <Section title={t('notifications.title')}>
+        <AppText color="muted">
+          {notificationsOn ? t('notifications.turnedOn') : t('notifications.turnedOff')}
+        </AppText>
+        <Button
+          label={t('notifications.title')}
+          kind="secondary"
+          onPress={() => router.push('/notification-settings')}
+        />
       </Section>
 
       <Section title={t('prayerSettings.title')}>

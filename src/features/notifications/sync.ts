@@ -1,0 +1,79 @@
+import { adhanProvider } from '@/features/prayer/domain/prayer-calculation';
+import { readyI18n } from '@/i18n';
+import type { CalculationSettings, Language, UserLocation } from '@/state/settings-types';
+
+import { requestFor, type Translate } from './domain/content';
+import { planNotifications } from './domain/plan';
+import type { NotificationPreferences } from './domain/preferences';
+import { reconcile, type NotificationScheduler, type ReconcileResult } from './domain/reconcile';
+import {
+  ensureChannels,
+  exactTimingAllowed,
+  expoScheduler,
+  notificationPermission,
+} from './platform';
+
+export type SyncInput = {
+  location: UserLocation | null;
+  calculation: CalculationSettings;
+  preferences: NotificationPreferences;
+  language: Language;
+  now?: Date;
+};
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/**
+ * Whether this process has set every alarm again. The first sync in each
+ * process does, since a force-stop (which some phones do when the app is
+ * swiped away) drops the alarms while the scheduler's record keeps them.
+ */
+let rearmed = false;
+
+const listeners = new Set<() => void>();
+
+/** Calls back after every sync, finished or failed. Returns the unsubscribe. */
+export function onSynced(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/**
+ * Brings the scheduled notifications in line with the settings. Runs one at a
+ * time: a launch, a return to the foreground and a settings change can all ask
+ * at once, and each must see the result of the one before.
+ */
+export function syncNotifications(
+  input: SyncInput,
+  scheduler: NotificationScheduler = expoScheduler,
+): Promise<ReconcileResult> {
+  const run = queue.then(() => runSync(input, scheduler));
+  queue = run.catch(() => undefined).then(() => listeners.forEach((listener) => listener()));
+  return run;
+}
+
+async function runSync(
+  { location, calculation, preferences, language, now = new Date() }: SyncInput,
+  scheduler: NotificationScheduler,
+): Promise<ReconcileResult> {
+  const allowed = (await notificationPermission()) === 'granted';
+  const options = { exact: await exactTimingAllowed(), force: !rearmed };
+  if (!allowed || !location || !preferences.enabled) return reconcile(scheduler, [], options);
+  // Keys are built at run time, so the typed i18next function is widened here.
+  const t = (await readyI18n(language)).getFixedT(language) as unknown as Translate;
+  await ensureChannels(t);
+  const planned = planNotifications({
+    provider: adhanProvider,
+    location,
+    calculation,
+    preferences,
+    now,
+  });
+  const result = await reconcile(
+    scheduler,
+    planned.map((n) => requestFor(n, t, language, location.timeZone)),
+    options,
+  );
+  rearmed = true;
+  return result;
+}
