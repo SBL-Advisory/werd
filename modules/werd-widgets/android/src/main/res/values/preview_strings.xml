@@ -1,0 +1,32 @@
+<resources>
+  <!-- Sample content for the widget previews in the launcher's list. -->
+  <string name="werd_p_next">Next prayer</string>
+  <string name="werd_p_place">Cairo, Egypt</string>
+  <string name="werd_p_date">Sunday, 13 December</string>
+  <string name="werd_p_passed">Passed</string>
+  <string name="werd_p_fajr">Fajr</string>
+  <string name="werd_p_sunrise">Sunrise</string>
+  <string name="werd_p_dhuhr">Dhuhr</string>
+  <string name="werd_p_asr">Asr</string>
+  <string name="werd_p_maghrib">Maghrib</string>
+  <string name="werd_p_isha">Isha</string>
+  <string name="werd_p_t_fajr">5:14 AM</string>
+  <string name="werd_p_t_sunrise">6:42 AM</string>
+  <string name="werd_p_t_dhuhr">11:49 AM</string>
+  <string name="werd_p_t_asr">2:38 PM</string>
+  <string name="werd_p_t_maghrib">4:56 PM</string>
+  <string name="werd_p_t_isha">6:26 PM</string>
+  <string name="werd_p_until_asr">in 1 h 20 min</string>
+  <string name="werd_p_until_maghrib">in 3 h 38 min</string>
+  <string name="werd_p_until_isha">in 5 h 8 min</string>
+  <string name="werd_p_azkar_title">Time for the morning azkar</string>
+  <string name="werd_p_azkar_detail">12 of 32 done</string>
+  <string name="werd_p_all_done">All done</string>
+  <string name="werd_p_list_waking">On waking</string>
+  <string name="werd_p_list_morning">Morning and evening</string>
+  <string name="werd_p_list_after">After prayer</string>
+  <string name="werd_p_list_sleep">Before sleep</string>
+  <string name="werd_p_count_morning" translatable="false">12/32</string>
+  <string name="werd_p_count_after" translatable="false">3/12</string>
+  <string name="werd_p_count_sleep" translatable="false">0/14</string>
+</resources>
