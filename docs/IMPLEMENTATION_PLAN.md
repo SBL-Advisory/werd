@@ -114,7 +114,10 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 - [ ] Later, with the iOS app: WidgetKit widgets with the same layouts and a live timer, and lock screen widgets
 
 ### Step 10 - Quality and release (M7)
-- [ ] Accessibility, offline, performance and migration passes
+- [x] Accessibility, offline, performance and migration passes
+- [x] Offline: in airplane mode a release build opens every tab, the reader, city search and the Qibla compass with no errors
+- [x] Performance: on the emulator the first frame shows in about 0.4 s and Home's content in about 1.3 s from a cold start. A phone downloads one architecture from the app bundle: about 24 MB of native code plus a 6 MB JavaScript bundle. Code shrinking is on
+- [x] Migration: database migrations are tested on a new database, on an upgrade that keeps a saved location, on a repeat run, on a failing step (rolled back) and on a database from a newer app (refused). After a content update, favourites, My Werd and progress for azkar the bundle no longer has are skipped, not failed on
 - [x] Accessibility: a scan of each screen on the emulator found no control without a label; touch targets raised from 44 to 48 dp. At large system text (checked at 130% and 200%) the tab bar grows and Home's prayer row shrinks to fit instead of wrapping
 - [x] Tablet layout: content is a centred column at most 680 dp wide (`contentColumn` in `src/theme/theme.ts`), so phones are unchanged. Checked on the Samsung tablet (800 dp wide)
 - [x] Privacy policy in `docs/PRIVACY.md` (Arabic and English); its GitHub link is the policy URL for the store, so no Pages site is needed. An About screen (from Settings) with the privacy summary, the sources and their credits, the version and the code
