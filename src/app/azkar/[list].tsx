@@ -1,0 +1,208 @@
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { memo, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { AppText } from '@/components/app-text';
+import { Icon, type IconName } from '@/components/icons';
+import { useAzkar } from '@/features/azkar/azkar-store';
+import { ContentBanner } from '@/features/azkar/components/content-banner';
+import { AZKAR_TEXT_SIZES, azkarFontSize, ZikrCard } from '@/features/azkar/components/zikr-card';
+import { azkarBundle } from '@/features/azkar/content';
+import { FAVORITES, findNode, MY_WERD, nodeTitle } from '@/features/azkar/domain/lists';
+import type { Zikr } from '@/features/azkar/domain/schema';
+import { targetCount } from '@/features/azkar/domain/text';
+import { useAzkarList, useZikrActions } from '@/features/azkar/use-azkar';
+import { useSettings } from '@/state/settings-store';
+import { radius, space, touchTarget } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-provider';
+
+/** The title of a list: a daily list, My Werd, favorites or a library section. */
+function useListTitle(listId: string): string {
+  const { t } = useTranslation();
+  const language = useSettings((s) => s.language);
+  if (listId.startsWith('library:')) {
+    const node = findNode(azkarBundle().library, listId.slice(8));
+    return node ? nodeTitle(node, language) : t('azkar.library');
+  }
+  return t(`azkar.lists.${listId}`, { defaultValue: t('azkar.title') });
+}
+
+export default function AzkarReader() {
+  const { list } = useLocalSearchParams<{ list: string }>();
+  const listId = list ?? '';
+  const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const title = useListTitle(listId);
+  const { items, done, total } = useAzkarList(listId);
+  const actions = useZikrActions(listId);
+  const reset = useAzkar((s) => s.reset);
+  const textStep = useSettings((s) => s.azkarTextSize);
+  const setSetting = useSettings((s) => s.setSetting);
+  const fontSize = azkarFontSize(textStep);
+
+  const changeSize = (delta: number) => {
+    const next = Math.max(0, Math.min(AZKAR_TEXT_SIZES.length - 1, textStep + delta));
+    if (next !== textStep) {
+      setSetting('azkarTextSize', next).catch((e: unknown) => console.warn(e));
+    }
+  };
+
+  const confirmReset = () =>
+    Alert.alert(t('azkar.reset'), t('azkar.resetConfirm'), [
+      { text: t('azkar.cancel'), style: 'cancel' },
+      {
+        text: t('azkar.reset'),
+        style: 'destructive',
+        onPress: () => {
+          reset(listId).catch(() => Alert.alert(t('azkar.actionFailed')));
+        },
+      },
+    ]);
+
+  // Each card reads its own state, so counting re-renders only the card tapped.
+  const renderItem = useCallback(
+    ({ item }: { item: Zikr }) => (
+      <ReaderItem zikr={item} listId={listId} fontSize={fontSize} actions={actions} />
+    ),
+    [listId, fontSize, actions],
+  );
+
+  const empty =
+    listId === MY_WERD
+      ? t('azkar.myWerdEmpty')
+      : listId === FAVORITES
+        ? t('azkar.favoritesEmpty')
+        : t('azkar.empty');
+
+  return (
+    <>
+      <Stack.Screen options={{ title }} />
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        renderItem={renderItem}
+        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + space.xl }]}
+        initialNumToRender={4}
+        windowSize={7}
+        ListHeaderComponent={
+          <View style={styles.header}>
+            <ContentBanner />
+            <View style={styles.toolbar}>
+              <AppText variant="small" color="muted" style={styles.progress}>
+                {total > 0 && done === total
+                  ? t('azkar.allDone')
+                  : t('azkar.progress', { done, total })}
+              </AppText>
+              <ToolButton icon="refresh" label={t('azkar.reset')} onPress={confirmReset} />
+              <ToolButton
+                text={t('azkar.smallerShort')}
+                label={t('azkar.smaller')}
+                disabled={textStep <= 0}
+                onPress={() => changeSize(-1)}
+              />
+              <ToolButton
+                text={t('azkar.largerShort')}
+                label={t('azkar.larger')}
+                disabled={textStep >= AZKAR_TEXT_SIZES.length - 1}
+                onPress={() => changeSize(1)}
+              />
+              {listId === MY_WERD ? (
+                <ToolButton
+                  text={t('azkar.edit')}
+                  label={t('azkar.edit')}
+                  onPress={() => router.push('/my-werd')}
+                />
+              ) : null}
+            </View>
+          </View>
+        }
+        ListEmptyComponent={
+          <AppText color="muted" style={styles.empty}>
+            {empty}
+          </AppText>
+        }
+      />
+    </>
+  );
+}
+
+const ReaderItem = memo(function ReaderItem({
+  zikr,
+  listId,
+  fontSize,
+  actions,
+}: {
+  zikr: Zikr;
+  listId: string;
+  fontSize: number;
+  actions: ReturnType<typeof useZikrActions>;
+}) {
+  const count = useAzkar((s) => s.progress[listId]?.[zikr.id] ?? 0);
+  const favorite = useAzkar((s) => s.favorites.includes(zikr.id));
+  const inWerd = useAzkar((s) => s.myWerd.includes(zikr.id));
+  return (
+    <ZikrCard
+      zikr={zikr}
+      count={count}
+      target={targetCount(zikr)}
+      fontSize={fontSize}
+      favorite={favorite}
+      inWerd={inWerd}
+      onCount={() => actions.count(zikr)}
+      onFavorite={() => actions.favorite(zikr)}
+      onWerd={() => actions.werd(zikr)}
+      onCopy={() => actions.copy(zikr)}
+      onShare={() => actions.share(zikr)}
+    />
+  );
+});
+
+function ToolButton({
+  icon,
+  text,
+  label,
+  disabled = false,
+  onPress,
+}: {
+  icon?: IconName;
+  text?: string;
+  label: string;
+  disabled?: boolean;
+  onPress(): void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.tool,
+        { backgroundColor: colors.surface2, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+      ]}
+    >
+      {icon ? <Icon name={icon} color={colors.ink} size={20} /> : null}
+      {text ? <AppText variant="small">{text}</AppText> : null}
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { padding: space.lg, gap: space.md },
+  header: { gap: space.md },
+  toolbar: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  progress: { flex: 1 },
+  tool: {
+    minWidth: touchTarget,
+    minHeight: touchTarget,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  empty: { textAlign: 'center', paddingVertical: space.xxl },
+});

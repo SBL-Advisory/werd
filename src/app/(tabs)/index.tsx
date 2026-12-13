@@ -5,9 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Icon } from '@/components/icons';
-import { PlaceholderCard } from '@/components/placeholder-card';
 import { Rosette } from '@/components/rosette';
 import { Screen, TAB_EDGES } from '@/components/screen';
+import { HomeAzkarCard } from '@/features/azkar/components/home-azkar-card';
 import { deviceTimeZone } from '@/features/location/device-location';
 import { placeLabel } from '@/features/location/place';
 import { NextPrayerCard } from '@/features/prayer/components/next-prayer-card';
@@ -84,7 +84,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      <PlaceholderCard text={t('home.comingSoon')} />
+      <HomeAzkarCard now={now} day={day} />
     </Screen>
   );
 }

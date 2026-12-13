@@ -45,3 +45,17 @@ export function requestFor(
   }
   return { id: n.id, fireAt: n.fireAt, title: prayer, body, channelId: CHANNELS.prayers };
 }
+
+/**
+ * Where a tap on a notification leads, read from its identifier so that
+ * alarms already scheduled need no new data. Reminders open their azkar list;
+ * prayer alerts open the prayer times.
+ */
+export function routeForNotification(id: string): string | null {
+  const [kind, key] = id.split(':');
+  if (kind === 'prayer') return '/prayer';
+  if (kind !== 'reminder') return null;
+  if (key === 'morning' || key === 'evening') return '/azkar/morning-evening';
+  if (key === 'sleep') return '/azkar/sleep';
+  return null;
+}

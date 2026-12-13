@@ -16,6 +16,8 @@ export type AppSettings = {
   /** Days added to the Hijri date, -2 to 2, for places where the month started earlier or later. */
   hijriAdjustment: number;
   notifications: NotificationPreferences;
+  /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
+  azkarTextSize: number;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -25,6 +27,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   onboarded: false,
   hijriAdjustment: 0,
   notifications: DEFAULT_NOTIFICATIONS,
+  azkarTextSize: 1,
 };
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';

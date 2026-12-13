@@ -23,6 +23,9 @@ describe('migrations', () => {
     );
     expect(tables.map((t) => t.name)).toEqual([
       'app_settings',
+      'azkar_progress',
+      'favorites',
+      'my_werd',
       'prayer_calculation_settings',
       'user_location',
     ]);

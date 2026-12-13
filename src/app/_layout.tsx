@@ -9,8 +9,11 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StartupError } from '@/components/startup-error';
 import { migrate } from '@/db/migrations';
+import { attachAzkarDatabase } from '@/features/azkar/azkar-store';
+import { useAzkarDay } from '@/features/azkar/use-azkar';
 import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-repository';
 import { setForegroundHandler } from '@/features/notifications/platform';
+import { useNotificationRoute } from '@/features/notifications/use-notification-route';
 import { useNotificationSync } from '@/features/notifications/use-notification-sync';
 import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { i18n, initI18n } from '@/i18n';
@@ -63,6 +66,7 @@ function Bootstrap({ children }: PropsWithChildren) {
     let cancelled = false;
     (async () => {
       attachDatabase(db);
+      attachAzkarDatabase(db);
       const [settings, location, calculation] = await Promise.all([
         loadAppSettings(db),
         loadLocation(db),
@@ -91,9 +95,16 @@ function Bootstrap({ children }: PropsWithChildren) {
   return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
 }
 
+/** Keeps the Azkar day current. A leaf, so its clock re-renders nothing else. */
+function AzkarDay() {
+  useAzkarDay();
+  return null;
+}
+
 function Navigator() {
   const { colors, scheme } = useTheme();
   useNotificationSync();
+  useNotificationRoute();
   return (
     <LocaleProvider direction={I18nManager.isRTL ? 'rtl' : 'ltr'}>
       <Stack
@@ -120,11 +131,22 @@ function Navigator() {
           name="notification-settings"
           options={{ headerShown: true, title: i18n.t('notifications.title') }}
         />
+        <Stack.Screen name="azkar/[list]" options={{ headerShown: true }} />
+        <Stack.Screen
+          name="library"
+          options={{ headerShown: true, title: i18n.t('azkar.library') }}
+        />
+        <Stack.Screen name="library/[node]" options={{ headerShown: true }} />
+        <Stack.Screen
+          name="my-werd"
+          options={{ headerShown: true, title: i18n.t('azkar.lists.my-werd') }}
+        />
         <Stack.Screen
           name="location-search"
           options={{ headerShown: true, title: i18n.t('location.chooseCity') }}
         />
       </Stack>
+      <AzkarDay />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </LocaleProvider>
   );

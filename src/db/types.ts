@@ -10,4 +10,11 @@ export type Database = {
   getFirstAsync<T>(source: string, ...params: SqlValue[]): Promise<T | null>;
   getAllAsync<T>(source: string, ...params: SqlValue[]): Promise<T[]>;
   withTransactionAsync(task: () => Promise<void>): Promise<void>;
+  /**
+   * A transaction on its own connection, so queries running at the same time
+   * cannot fall inside it or roll it back.
+   */
+  withExclusiveTransactionAsync(
+    task: (txn: Pick<Database, 'runAsync'>) => Promise<void>,
+  ): Promise<void>;
 };
