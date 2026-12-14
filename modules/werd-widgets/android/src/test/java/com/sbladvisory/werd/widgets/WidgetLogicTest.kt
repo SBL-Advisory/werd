@@ -113,4 +113,37 @@ class WidgetLogicTest {
     assertEquals(2 * MIN, WidgetLogic.nextMinute(MIN + 1))
     assertEquals(2 * MIN, WidgetLogic.nextMinute(MIN))
   }
+
+  private val dated = Day(0, "Sunday, March 8, 2026", "Mar 8, 2026", "Ramadan 19, 1447 AH", emptyList())
+
+  @Test
+  fun dateFollowsTheSettingForEachSize() {
+    val hijri = "Ramadan 19, 1447 AH"
+    for (size in WidgetSize.values()) {
+      assertNull(WidgetLogic.dateText(dated, DATE_NONE, size))
+      assertEquals(hijri, WidgetLogic.dateText(dated, DATE_HIJRI, size))
+    }
+    assertEquals("Mar 8, 2026", WidgetLogic.dateText(dated, DATE_GREGORIAN, WidgetSize.SMALL))
+    assertEquals("Mar 8, 2026", WidgetLogic.dateText(dated, DATE_GREGORIAN, WidgetSize.WIDE))
+    assertEquals("Sunday, March 8, 2026", WidgetLogic.dateText(dated, DATE_GREGORIAN, WidgetSize.LARGE))
+    assertEquals(hijri, WidgetLogic.dateText(dated, DATE_BOTH, WidgetSize.SMALL))
+    assertEquals("Mar 8, 2026  |  $hijri", WidgetLogic.dateText(dated, DATE_BOTH, WidgetSize.WIDE))
+    assertEquals("Sunday, March 8, 2026  |  $hijri", WidgetLogic.dateText(dated, DATE_BOTH, WidgetSize.LARGE))
+  }
+
+  @Test
+  fun dateFallsBackToGregorianWithoutHijri() {
+    val plain = dated.copy(hijri = null)
+    assertEquals("Mar 8, 2026", WidgetLogic.dateText(plain, DATE_HIJRI, WidgetSize.SMALL))
+    assertEquals("Mar 8, 2026", WidgetLogic.dateText(plain, DATE_BOTH, WidgetSize.WIDE))
+  }
+
+  @Test
+  fun anOlderSnapshotShowsBothDates() {
+    // An older app wrote neither field: the defaults keep the large widget as it was.
+    val old = Day(startsAt = 0, gregorian = "Sunday, March 8, 2026", hijri = "Ramadan 19, 1447 AH", times = emptyList())
+    assertEquals("Sunday, March 8, 2026", old.gregorianShort)
+    assertEquals(DATE_BOTH, snapshot().dateDisplay)
+    assertEquals("unknown reads as both", "Sunday, March 8, 2026  |  Ramadan 19, 1447 AH", WidgetLogic.dateText(old, "x", WidgetSize.LARGE))
+  }
 }

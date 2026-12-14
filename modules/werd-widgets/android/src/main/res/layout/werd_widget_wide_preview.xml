@@ -36,16 +36,32 @@
           android:text="@string/werd_p_until_asr"
           android:textColor="@color/werd_gold" />
       </LinearLayout>
-      <TextView
+      <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:ellipsize="end"
         android:gravity="end"
-        android:maxLines="2"
-        android:maxWidth="140dp"
-        android:textSize="11sp"
-        android:text="@string/werd_p_place"
-        android:textColor="@color/werd_muted" />
+        android:orientation="vertical">
+        <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:gravity="end"
+          android:maxLines="1"
+          android:maxWidth="200dp"
+          android:textSize="11sp"
+          android:text="@string/werd_p_date_wide"
+          android:textColor="@color/werd_muted" />
+        <TextView
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:ellipsize="end"
+          android:gravity="end"
+          android:maxLines="1"
+          android:maxWidth="200dp"
+          android:textSize="11sp"
+          android:text="@string/werd_p_place"
+          android:textColor="@color/werd_muted" />
+      </LinearLayout>
     </LinearLayout>
     <ProgressBar
       style="@android:style/Widget.ProgressBar.Horizontal"

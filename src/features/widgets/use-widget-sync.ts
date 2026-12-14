@@ -27,12 +27,13 @@ export function useWidgetSync(): void {
   const language = useSettings((s) => s.language);
   const theme = useSettings((s) => s.theme);
   const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
+  const widgetDate = useSettings((s) => s.widgetDate);
   const calculation = useCalculationSettings();
 
   useEffect(() => {
     if (!onboarded) return;
     const sync = () => {
-      syncWidgets({ location, calculation, hijriAdjustment, language, theme }).catch(
+      syncWidgets({ location, calculation, hijriAdjustment, language, theme, widgetDate }).catch(
         (error: unknown) => console.warn('Widget sync failed', error),
       );
     };
@@ -41,7 +42,7 @@ export function useWidgetSync(): void {
       if (state === 'active') sync();
     });
     return () => subscription.remove();
-  }, [onboarded, location, calculation, hijriAdjustment, language, theme]);
+  }, [onboarded, location, calculation, hijriAdjustment, language, theme, widgetDate]);
 
   useAzkarWidgetSync({ onboarded, location, calculation, language, theme });
 }

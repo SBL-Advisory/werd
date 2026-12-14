@@ -9,6 +9,8 @@ data class Snapshot(
   val place: String,
   val labels: Labels,
   val days: List<Day>,
+  /** "hijri", "gregorian", "both" or "none": which date the widgets show. */
+  val dateDisplay: String = DATE_BOTH,
 )
 
 data class Labels(
@@ -25,7 +27,10 @@ data class Labels(
 
 data class Day(
   val startsAt: Long,
+  /** With the weekday. */
   val gregorian: String,
+  /** Without the weekday, with a short month. */
+  val gregorianShort: String = gregorian,
   val hijri: String?,
   val times: List<Time>,
 )
@@ -63,6 +68,11 @@ data class WidgetState(
 const val SINCE_MS = 30 * 60 * 1000L
 
 private const val SUNRISE = "sunrise"
+
+const val DATE_HIJRI = "hijri"
+const val DATE_GREGORIAN = "gregorian"
+const val DATE_BOTH = "both"
+const val DATE_NONE = "none"
 
 object WidgetLogic {
   /**
@@ -141,6 +151,28 @@ object WidgetLogic {
         snapshot.days.map { it.startsAt }.filter { it > now } +
         snapshot.days.flatMap { it.times }.map { it.at }.filter { it > now }
     return candidates.minOrNull()
+  }
+
+  /**
+   * The date line for a widget size, or null for none. The small widget has
+   * room for one date: with both chosen it shows the Hijri one. Without a
+   * Hijri date (an engine without the calendar) the Gregorian one stands in.
+   * An unknown setting is read as both, the default.
+   */
+  fun dateText(day: Day, display: String, size: WidgetSize): String? {
+    val gregorian = if (size == WidgetSize.LARGE) day.gregorian else day.gregorianShort
+    val hijri = day.hijri
+    return when (display) {
+      DATE_NONE -> null
+      DATE_HIJRI -> hijri ?: gregorian
+      DATE_GREGORIAN -> gregorian
+      else ->
+        when {
+          hijri == null -> gregorian
+          size == WidgetSize.SMALL -> hijri
+          else -> "$gregorian  |  $hijri"
+        }
+    }
   }
 
   /** The start of the next whole minute, when the countdown text changes. */

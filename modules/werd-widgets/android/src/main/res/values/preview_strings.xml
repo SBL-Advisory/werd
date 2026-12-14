@@ -2,7 +2,9 @@
   <!-- Sample content for the widget previews in the launcher's list. -->
   <string name="werd_p_next">Next prayer</string>
   <string name="werd_p_place">Cairo, Egypt</string>
-  <string name="werd_p_date">Sunday, 13 December</string>
+  <string name="werd_p_date">Sunday, December 13, 2026  |  Rajab 4, 1448 AH</string>
+  <string name="werd_p_date_small">Rajab 4, 1448 AH</string>
+  <string name="werd_p_date_wide">Dec 13, 2026  |  Rajab 4, 1448 AH</string>
   <string name="werd_p_passed">Passed</string>
   <string name="werd_p_fajr">Fajr</string>
   <string name="werd_p_sunrise">Sunrise</string>

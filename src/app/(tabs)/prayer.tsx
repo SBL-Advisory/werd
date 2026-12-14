@@ -65,10 +65,17 @@ export default function PrayerScreen() {
         <AppText variant="title" accessibilityRole="header">
           {t('prayer.title')}
         </AppText>
-        <AppText color="muted">
-          {formatGregorian(day.date, language)}
-          {hijri ? `${separator}${hijri}` : ''}
-        </AppText>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityHint={t('calendar.open')}
+          onPress={() => router.push('/calendar')}
+          style={styles.date}
+        >
+          <AppText color="muted">
+            {formatGregorian(day.date, language)}
+            {hijri ? `${separator}${hijri}` : ''}
+          </AppText>
+        </Pressable>
         <View style={styles.place}>
           <AppText variant="small" color="muted" style={styles.placeText}>
             {t('prayer.location', { place: placeLabel(location, language) })}
@@ -120,4 +127,5 @@ const styles = StyleSheet.create({
   place: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   placeText: { flexShrink: 1 },
   change: { minHeight: touchTarget, justifyContent: 'center' },
+  date: { minHeight: touchTarget, justifyContent: 'center' },
 });

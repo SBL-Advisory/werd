@@ -51,6 +51,7 @@ function build(language: 'ar' | 'en', now = new Date('2026-12-12T10:00:00Z')) {
     language,
     theme: 'system',
     place: 'Cairo',
+    dateDisplay: 'hijri',
     names: NAMES,
     labels: LABELS,
     now,
@@ -87,10 +88,24 @@ describe('widget snapshot', () => {
     const snapshot = build('ar');
     expect(snapshot.rtl).toBe(true);
     const day = snapshot.days[1]!;
-    const text = [day.gregorian, day.hijri ?? '', ...day.times.map((t) => t.time)].join(' ');
+    const text = [
+      day.gregorian,
+      day.gregorianShort,
+      day.hijri ?? '',
+      ...day.times.map((t) => t.time),
+    ].join(' ');
     expect(text).not.toMatch(/[٠-٩۰-۹]/);
     expect(text).toMatch(/[0-9]/);
     expect(build('en').rtl).toBe(false);
+  });
+
+  it('carries the date setting and both forms of the Gregorian date', () => {
+    const snapshot = build('en');
+    expect(snapshot.dateDisplay).toBe('hijri');
+    const day = snapshot.days[1]!;
+    expect(day.gregorian).toBe('Saturday, December 12, 2026');
+    expect(day.gregorianShort).toBe('Dec 12, 2026');
+    expect(day.hijri).toMatch(/1448 AH$/);
   });
 
   it('starts from the local date, not the UTC one', () => {

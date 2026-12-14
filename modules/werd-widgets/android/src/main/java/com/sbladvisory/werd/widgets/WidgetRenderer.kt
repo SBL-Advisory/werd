@@ -135,6 +135,23 @@ object WidgetRenderer {
     views.setTextViewText(R.id.werd_w_place, snapshot.place)
     paint.text(views, R.id.werd_w_place, soft)
     countdown(views, snapshot, state, now, minuteTicks, paint) { if (onCard) it.onAccent else it.gold }
+    // The large widget lists the focused prayer's day (tomorrow's after Isha),
+    // so its date is that day's. The others show today's.
+    val dateDay = if (size == WidgetSize.LARGE) state.focusDay else state.today
+    val date = WidgetLogic.dateText(dateDay, snapshot.dateDisplay, size)
+    if (date == null) {
+      views.setViewVisibility(R.id.werd_w_date, View.GONE)
+    } else {
+      views.setViewVisibility(R.id.werd_w_date, View.VISIBLE)
+      views.setTextViewText(R.id.werd_w_date, date)
+      paint.text(views, R.id.werd_w_date) {
+        when (size) {
+          WidgetSize.SMALL -> it.onAccent
+          WidgetSize.WIDE -> it.muted
+          WidgetSize.LARGE -> it.ink
+        }
+      }
+    }
 
     when (size) {
       WidgetSize.SMALL -> {
@@ -148,9 +165,6 @@ object WidgetRenderer {
         rows(views, state, snapshot.labels, paint, withStatus = false, minuteTicks = minuteTicks)
       }
       WidgetSize.LARGE -> {
-        val date = listOfNotNull(state.focusDay.gregorian, state.focusDay.hijri).joinToString("  |  ")
-        views.setTextViewText(R.id.werd_w_date, date)
-        paint.text(views, R.id.werd_w_date) { it.ink }
         views.setProgressBar(R.id.werd_w_progress, 1000, state.progress, false)
         rows(views, state, snapshot.labels, paint, withStatus = true, minuteTicks = minuteTicks)
       }
