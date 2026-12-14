@@ -23,7 +23,7 @@ def prayer_values(size):
     v = {
         'werd_w_name': ('@string/werd_p_asr', 'accent' if size != 'small' else 'on_accent'),
         'werd_w_place': ('@string/werd_p_place', 'muted' if size != 'small' else 'on_accent'),
-        'werd_w_countdown': ('@string/werd_p_until_asr', 'gold' if size != 'small' else 'on_accent'),
+        'werd_w_countdown': ('@string/werd_p_until_asr', 'ink' if size != 'small' else 'on_accent'),
         'werd_w_label': ('@string/werd_p_next', 'on_accent'),
         'werd_w_time': ('@string/werd_p_t_asr', 'on_accent'),
         'werd_w_date': {
@@ -40,7 +40,7 @@ def prayer_values(size):
         v[f'werd_w_cell_status_{i}'] = (f'@string/werd_p_{STATUS[i]}', 'on_accent' if hl else 'muted')
     return v, {f'werd_w_cell_{NEXT}'}, 'werd_w_progress', 560
 
-LISTS = [('waking', 'werd_p_all_done', 'gold'), ('morning', 'werd_p_count_morning', None),
+LISTS = [('waking', 'werd_p_all_done', 'accent'), ('morning', 'werd_p_count_morning', None),
          ('after', 'werd_p_count_after', 'muted'), ('sleep', 'werd_p_count_sleep', 'muted')]
 
 def azkar_values(size):

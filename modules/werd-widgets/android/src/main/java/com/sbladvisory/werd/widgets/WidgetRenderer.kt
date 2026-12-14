@@ -23,25 +23,22 @@ internal class Palette(
   val muted: Int,
   val accent: Int,
   val onAccent: Int,
-  val gold: Int,
 )
 
 internal val LIGHT =
   Palette(
-    ink = Color.parseColor("#0E2A22"),
-    muted = Color.parseColor("#4F6159"),
+    ink = Color.parseColor("#10261E"),
+    muted = Color.parseColor("#55655C"),
     accent = Color.parseColor("#0F5B45"),
-    onAccent = Color.WHITE,
-    gold = Color.parseColor("#A9823A"),
+    onAccent = Color.parseColor("#F8F4E8"),
   )
 
 internal val DARK =
   Palette(
-    ink = Color.parseColor("#E8F1EC"),
-    muted = Color.parseColor("#9DB3A8"),
-    accent = Color.parseColor("#4DB38A"),
-    onAccent = Color.parseColor("#06140F"),
-    gold = Color.parseColor("#D2B06A"),
+    ink = Color.parseColor("#F1EBDA"),
+    muted = Color.parseColor("#A8B8A8"),
+    accent = Color.parseColor("#F1EAD6"),
+    onAccent = Color.parseColor("#0C2A20"),
   )
 
 /** The shapes behind a widget or a cell, in light, dark and following the phone. */
@@ -134,7 +131,7 @@ object WidgetRenderer {
     paint.text(views, R.id.werd_w_name) { if (onCard) it.onAccent else it.accent }
     views.setTextViewText(R.id.werd_w_place, snapshot.place)
     paint.text(views, R.id.werd_w_place, soft)
-    countdown(views, snapshot, state, now, minuteTicks, paint) { if (onCard) it.onAccent else it.gold }
+    countdown(views, snapshot, state, now, minuteTicks, paint) { if (onCard) it.onAccent else it.ink }
     // The large widget lists the focused prayer's day (tomorrow's after Isha),
     // so its date is that day's. The others show today's.
     val dateDay = if (size == WidgetSize.LARGE) state.focusDay else state.today

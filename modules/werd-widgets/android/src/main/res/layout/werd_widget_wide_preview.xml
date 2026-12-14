@@ -34,7 +34,7 @@
           android:maxLines="1"
           android:textSize="13sp"
           android:text="@string/werd_p_until_asr"
-          android:textColor="@color/werd_gold" />
+          android:textColor="@color/werd_ink" />
       </LinearLayout>
       <LinearLayout
         android:layout_width="wrap_content"

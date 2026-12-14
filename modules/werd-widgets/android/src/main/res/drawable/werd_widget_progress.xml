@@ -1,3 +1,4 @@
+<!-- One fill for four grounds (light and dark cards, light and dark accent): a mid green that shows on each. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item android:id="@android:id/background">
     <shape android:shape="rectangle">
@@ -8,7 +9,7 @@
   <item android:id="@android:id/progress">
     <clip>
       <shape android:shape="rectangle">
-        <solid android:color="#C29A4E" />
+        <solid android:color="#689C85" />
         <corners android:radius="3dp" />
       </shape>
     </clip>

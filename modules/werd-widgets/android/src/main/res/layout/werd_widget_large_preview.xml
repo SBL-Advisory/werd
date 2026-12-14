@@ -45,7 +45,7 @@
         android:maxLines="1"
         android:textSize="14sp"
         android:text="@string/werd_p_until_asr"
-        android:textColor="@color/werd_gold" />
+        android:textColor="@color/werd_ink" />
     </LinearLayout>
     <ProgressBar
       style="@android:style/Widget.ProgressBar.Horizontal"
