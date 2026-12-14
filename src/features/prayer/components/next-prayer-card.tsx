@@ -18,7 +18,7 @@ type Props = {
   footnote?: string;
 };
 
-/** The emerald card with the next prayer, its time and how long until it. */
+/** The accent card with the next prayer, its time and how long until it. */
 export function NextPrayerCard({ next, now, timeZone, footnote }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -41,6 +41,7 @@ export function NextPrayerCard({ next, now, timeZone, footnote }: Props) {
       accessibilityLabel={t('prayer.nextAt', { prayer: name, time, duration: wordsLeft })}
       style={[styles.card, { backgroundColor: colors.accent }]}
     >
+      <View style={[styles.frame, { borderColor: colors.onAccent }]} />
       <AppText variant="label" color="onAccent" style={styles.soft}>
         {t('prayer.next')}
       </AppText>
@@ -64,8 +65,22 @@ export function NextPrayerCard({ next, now, timeZone, footnote }: Props) {
   );
 }
 
+const FRAME_INSET = 5;
+
 const styles = StyleSheet.create({
   card: { borderRadius: radius.md, padding: space.lg, gap: space.xs },
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  // A fine line set just inside the edge, like the stringing around an inlay.
+  frame: {
+    position: 'absolute',
+    top: FRAME_INSET,
+    bottom: FRAME_INSET,
+    start: FRAME_INSET,
+    end: FRAME_INSET,
+    borderWidth: StyleSheet.hairlineWidth * 2,
+    borderRadius: radius.md - FRAME_INSET,
+    opacity: 0.4,
+    pointerEvents: 'none',
+  },
   soft: { opacity: 0.85 },
 });

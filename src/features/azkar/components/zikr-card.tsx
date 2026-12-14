@@ -71,7 +71,7 @@ export const ZikrCard = memo(function ZikrCard({
           <AppText
             key={i}
             variant="small"
-            color={part.kind === 'count' ? 'gold' : 'muted'}
+            color={part.kind === 'count' ? 'accent' : 'muted'}
             selectable
           >
             {part.text}
@@ -198,7 +198,7 @@ function Action({
         { backgroundColor: colors.surface2, opacity: pressed ? 0.7 : 1 },
       ]}
     >
-      <Icon name={icon} color={filled ? colors.gold : colors.ink} filled={filled} size={20} />
+      <Icon name={icon} color={filled ? colors.accent : colors.ink} filled={filled} size={20} />
       {text ? <AppText variant="label">{text}</AppText> : null}
     </Pressable>
   );

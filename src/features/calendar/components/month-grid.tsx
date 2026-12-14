@@ -22,7 +22,7 @@ type Props = {
  * A month as weeks from Sunday. Rows run in the layout direction, so the grid
  * reads right to left in Arabic by itself. Each day shows its number in the
  * grid's calendar and, small under it, in the other; a first of the other
- * calendar's month is marked in gold.
+ * calendar's month is marked in bold, in the accent colour.
  */
 export function MonthGrid({ month, todayKey, adjustment, language }: Props) {
   const { t } = useTranslation();
@@ -80,7 +80,7 @@ export function MonthGrid({ month, todayKey, adjustment, language }: Props) {
                 {cell.other !== null ? (
                   <AppText
                     variant="label"
-                    color={today ? 'onAccent' : otherFirst ? 'gold' : 'muted'}
+                    color={today ? 'onAccent' : otherFirst ? 'accent' : 'muted'}
                     style={otherFirst ? styles.first : undefined}
                   >
                     {cell.other}

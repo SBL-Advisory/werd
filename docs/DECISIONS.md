@@ -19,7 +19,9 @@ Each entry: the decision, why, and what would change it. Newest first within eac
 
 | Decision | Why |
 |---|---|
-| Direction **A, Rosette**: emerald and gold, Amiri for Azkar text, Noto Kufi Arabic for the interface | Owner's choice of three mocked directions (see `design/`). The mark carries both meanings of ورد, a rose and a daily portion, and holds up at 16 px |
+| Direction **A, Rosette**, in two colours only: green and ivory. Light mode is ivory with green set into it, dark mode is the inverse. Amiri for Azkar text, Noto Kufi Arabic for the interface | Owner's choice of three mocked directions, then the owner's choice on 2026-12-13 to replace emerald and gold with green and ivory (see `design/`). The mark carries both meanings of ورد, a rose and a daily portion, and holds up at 16 px |
+| No gold, and no third colour except red for errors | Gold as text on the light grounds reached only 3.2 to 3.5:1. Every text pair of both palettes is now held at 4.5:1 or more by `__tests__/m9/theme-contrast-test.ts` |
+| Tab icons are Werd's own set: the rosette, a dome under a crescent, a ring of prayer beads, the Kaaba. The selected tab is a solid icon in a pill | Owner's choice from the green and ivory mock, in place of the generic house, clock, book and compass |
 | Layout uses start/end properties only | Arabic RTL and English LTR are both first-class |
 
 ## Content

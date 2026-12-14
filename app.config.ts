@@ -227,8 +227,8 @@ export function buildAppConfig(
         {
           image: './assets/splash-icon.png',
           imageWidth: 120,
-          backgroundColor: '#F2F5F1',
-          dark: { image: './assets/splash-icon-dark.png', backgroundColor: '#0A1C16' },
+          backgroundColor: '#F5F0E2',
+          dark: { image: './assets/splash-icon-dark.png', backgroundColor: '#0C2A20' },
         },
       ],
       [

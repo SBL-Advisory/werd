@@ -1,8 +1,8 @@
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/theme/theme-provider';
 
-// Eight vesica petals around a gold centre: the Werd mark (docs/design/logos/a-rosette.svg).
+// Eight vesica petals whose inner spaces form a star: the Werd mark (docs/design/logos/a-rosette.svg).
 const PETALS = [0, 45, 90, 135, 180, 225, 270, 315]
   .map((deg) => {
     const a = (deg * Math.PI) / 180;
@@ -23,7 +23,6 @@ export function Rosette({ size = 30 }: { size?: number }) {
       importantForAccessibility="no"
     >
       <Path d={PETALS} fill={colors.accent} fillRule="evenodd" />
-      <Circle cx={128} cy={128} r={9} fill={colors.gold} />
     </Svg>
   );
 }

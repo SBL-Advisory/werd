@@ -133,11 +133,27 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 ### Step 11 - Calendar and widget date
 One pull request from `main` (issue #43), not stacked.
 
-- [x] Calendar screen, opened from the date line on Home and Prayer: a month grid in weeks from Sunday, read by Hijri months (Umm al-Qura with the user's adjustment) or Gregorian months, each day with its number in the other calendar and the other calendar's first days in gold. Previous and next month, back to today, and a link to the Hijri adjustment
+- [x] Calendar screen, opened from the date line on Home and Prayer: a month grid in weeks from Sunday, read by Hijri months (Umm al-Qura with the user's adjustment) or Gregorian months, each day with its number in the other calendar and the other calendar's first days in bold. Previous and next month, back to today, and a link to the Hijri adjustment
 - [x] Hijri months found by walking days through `Intl` (`src/features/calendar/domain/month.ts`); checked on Hermes on the emulator
 - [x] "Date on the prayer widget" in Settings: Hijri, Gregorian, both (the default) or none, for the small, wide and large prayer widgets. The azkar widgets are unchanged
 - [x] Widget previews rebuilt by `make_previews.py`
 - [x] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`, in English and Arabic, so the small and wide pictures show the date line
+
+### Step 12 - Green and ivory theme
+Issue #45, stacked on Step 11. The owner approved the mock in `docs/design/mock-green-ivory/` on 2026-12-13.
+
+- [x] Two-colour palettes in `src/theme/colors.ts`; the `gold` token is removed and each of its uses has a two-colour answer
+- [x] Tab bar flush with the screen, with Werd's own icons (`src/components/tab-icons.tsx`): outline at rest, solid in a pill when selected
+- [x] Inset hairline frame on the next-prayer card
+- [x] Splash in the new grounds, pictures re-rendered from `assets/brand/splash-*.svg`
+- [x] Contrast test over every text pair of both palettes
+- [ ] On a device: both modes in Arabic and English, text at 130% and 200%, the tablet layout, TalkBack on the tab bar, no colour flash after the splash
+
+### Step 13 - Widgets and launcher icon in green and ivory
+Stacked on Step 12.
+
+- [ ] Home screen widgets in the new palettes, previews rebuilt and the Android 11 pictures retaken
+- [ ] Launcher icon, adaptive icon and favicon with ivory petals and no gold centre (approved by the owner on 2026-12-13); the store graphics in the private repo follow
 
 ## Verification
 

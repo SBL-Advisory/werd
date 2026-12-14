@@ -6,6 +6,7 @@ ios/
 dist/
 coverage/
 docs/design/mock-canvas/
+docs/design/mock-green-ivory/
 # Prose is written by hand, tables aligned for reading
 *.md
 src/content/annotations.json
