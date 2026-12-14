@@ -111,7 +111,7 @@ object AzkarRenderer {
       views.setTextViewText(name, list.list.name)
       paint.text(views, name) { if (highlighted) it.onAccent else it.ink }
       views.setTextViewText(count, if (list.finished) labels.allDone else AzkarLogic.count(list.done, list.list.total))
-      paint.text(views, count) { if (highlighted) it.onAccent else if (list.finished) it.gold else it.muted }
+      paint.text(views, count) { if (highlighted) it.onAccent else if (list.finished) it.accent else it.muted }
     }
   }
 

@@ -68,7 +68,7 @@
           android:textSize="12sp"
           android:textStyle="bold"
           android:text="@string/werd_p_all_done"
-          android:textColor="@color/werd_gold" />
+          android:textColor="@color/werd_accent" />
       </LinearLayout>
       <LinearLayout
         android:layout_width="0dp"

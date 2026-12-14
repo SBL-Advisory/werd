@@ -150,10 +150,13 @@ Issue #45, stacked on Step 11. The owner approved the mock in `docs/design/mock-
 - [ ] On a device: both modes in Arabic and English, text at 130% and 200%, the tablet layout, TalkBack on the tab bar, no colour flash after the splash
 
 ### Step 13 - Widgets and launcher icon in green and ivory
-Stacked on Step 12.
+Issue #47, stacked on Step 12.
 
-- [ ] Home screen widgets in the new palettes, previews rebuilt and the Android 11 pictures retaken
-- [ ] Launcher icon, adaptive icon and favicon with ivory petals and no gold centre (approved by the owner on 2026-12-13); the store graphics in the private repo follow
+- [x] Home screen widgets in the new palettes, with no gold: the countdown is in ink and a finished list in the accent
+- [x] One progress fill, a mid green, that shows on the light and dark cards and on the light and dark accent
+- [x] Widget previews rebuilt by `make_previews.py`, and the pictures for Android 11 and earlier retaken with `capture_previews.py` in English and Arabic
+- [x] Launcher icon, adaptive icon and favicon with ivory petals and no gold centre (approved by the owner on 2026-12-13)
+- [ ] Store graphics in the private content repo redrawn to match (owner)
 
 ## Verification
 
