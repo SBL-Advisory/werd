@@ -39,7 +39,7 @@ export function OptionRow({ label, detail, selected, onPress, bare }: Props) {
       <View style={styles.text}>
         <AppText variant="body">{label}</AppText>
         {detail ? (
-          <AppText variant="label" color="gold">
+          <AppText variant="label" color="accent">
             {detail}
           </AppText>
         ) : null}

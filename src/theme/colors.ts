@@ -1,4 +1,6 @@
-// Design direction A (Rosette). See docs/design/README.md.
+// Green and ivory, two colours only (docs/design/README.md). The modes are
+// inverses: ivory with green set into it, and green with ivory set into it.
+// __tests__/m9/theme-contrast-test.ts keeps every text pair at 4.5:1 or more.
 
 export type Palette = {
   bg: string;
@@ -6,35 +8,34 @@ export type Palette = {
   surface2: string;
   ink: string;
   muted: string;
+  /** The inlaid pieces: the next-prayer card, primary buttons, the selected tab, today. */
   accent: string;
   onAccent: string;
-  gold: string;
   line: string;
+  /** Errors only. */
   danger: string;
 };
 
 export const light: Palette = {
-  bg: '#F2F5F1',
-  surface: '#FFFFFF',
-  surface2: '#E6EEE8',
-  ink: '#0E2A22',
-  muted: '#4F6159',
+  bg: '#F5F0E2',
+  surface: '#FCF9F0',
+  surface2: '#EBE4D1',
+  ink: '#10261E',
+  muted: '#55655C',
   accent: '#0F5B45',
-  onAccent: '#FFFFFF',
-  gold: '#A9823A',
-  line: '#D5DED8',
+  onAccent: '#F8F4E8',
+  line: '#DDD5BF',
   danger: '#A3322B',
 };
 
 export const dark: Palette = {
-  bg: '#0A1C16',
-  surface: '#11281F',
-  surface2: '#1A3A2D',
-  ink: '#E8F1EC',
-  muted: '#9DB3A8',
-  accent: '#4DB38A',
-  onAccent: '#06140F',
-  gold: '#D2B06A',
-  line: '#23412F',
-  danger: '#E58A80',
+  bg: '#0C2A20',
+  surface: '#123628',
+  surface2: '#1B4635',
+  ink: '#F1EBDA',
+  muted: '#A8B8A8',
+  accent: '#F1EAD6',
+  onAccent: '#0C2A20',
+  line: '#24503D',
+  danger: '#F0A39A',
 };

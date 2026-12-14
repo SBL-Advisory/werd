@@ -18,7 +18,7 @@ export function ContentBanner() {
   const bundle = azkarBundle();
   if (bundle.signedOff && !bundle.placeholder) return null;
   return (
-    <View style={[styles.banner, { borderColor: colors.gold }]} accessibilityRole="alert">
+    <View style={[styles.banner, { borderColor: colors.accent }]} accessibilityRole="alert">
       <AppText variant="small">
         {bundle.placeholder ? t('azkar.placeholder') : t('azkar.unreviewed')}
       </AppText>

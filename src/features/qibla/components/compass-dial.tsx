@@ -32,7 +32,7 @@ const TICKS = Array.from({ length: 72 }, (_, i) => i * 5);
  */
 export function CompassDial({ size, heading, bearing, aligned, label }: Props) {
   const { colors } = useTheme();
-  const accent = aligned ? colors.accent : colors.gold;
+  const accent = aligned ? colors.accent : colors.muted;
 
   return (
     <View
@@ -115,7 +115,7 @@ const Card = memo(function Card({
             strokeLinecap="round"
           />
           <Rect x={C - 13} y={C - RING + 22} width={26} height={26} rx={3} fill={colors.ink} />
-          <Rect x={C - 13} y={C - RING + 29} width={26} height={4} fill={colors.gold} />
+          <Rect x={C - 13} y={C - RING + 29} width={26} height={4} fill={colors.surface} />
         </G>
       </Svg>
       {cardinal.map(({ angle, text }) => (

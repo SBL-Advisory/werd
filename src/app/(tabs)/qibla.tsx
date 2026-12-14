@@ -129,7 +129,7 @@ export default function QiblaScreen() {
       ) : null}
       {live && calibrate ? (
         <Card>
-          <AppText color="gold">{t('qibla.calibrate')}</AppText>
+          <AppText>{t('qibla.calibrate')}</AppText>
         </Card>
       ) : null}
       <AppText variant="small" color="muted">
