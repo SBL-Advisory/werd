@@ -2,10 +2,10 @@
   <!-- Sample content for the widget previews in the launcher's list. -->
   <string name="werd_p_next">الصلاة القادمة</string>
   <string name="werd_p_place">القاهرة، مصر</string>
-  <string name="werd_p_date">الأحد، 13 ديسمبر 2026  |  4 رجب 1448 هـ</string>
+  <string name="werd_p_gregorian">الأحد، 13 ديسمبر 2026</string>
   <string name="werd_p_date_small">4 رجب 1448 هـ</string>
+  <string name="werd_p_date_place">4 رجب 1448 هـ · القاهرة، مصر</string>
   <string name="werd_p_date_wide">13 ديسمبر 2026  |  4 رجب 1448 هـ</string>
-  <string name="werd_p_passed">انقضت</string>
   <string name="werd_p_fajr">الفجر</string>
   <string name="werd_p_sunrise">الشروق</string>
   <string name="werd_p_dhuhr">الظهر</string>
@@ -19,8 +19,6 @@
   <string name="werd_p_t_maghrib">4:56 م</string>
   <string name="werd_p_t_isha">6:26 م</string>
   <string name="werd_p_until_asr">بعد 1 س 20 د</string>
-  <string name="werd_p_until_maghrib">بعد 3 س 38 د</string>
-  <string name="werd_p_until_isha">بعد 5 س 8 د</string>
   <string name="werd_p_azkar_title">حان وقت أذكار الصباح</string>
   <string name="werd_p_azkar_detail">أُنجز 12 من 32</string>
   <string name="werd_p_all_done">اكتملت</string>

@@ -10,6 +10,7 @@ data class AzkarSnapshot(
   val dayEnd: Long,
   val segments: List<Segment>,
   val segmentsUntil: Long,
+  val appearance: Appearance = GREEN,
 )
 
 /** `{done}` and `{total}` mark the numbers. */

@@ -11,6 +11,7 @@ import { useSettings } from '@/state/settings-store';
 import type { CalculationSettings, Language, UserLocation } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
 
+import type { WidgetColor } from './domain/appearance';
 import { syncAzkarWidgets, syncWidgets } from './sync';
 
 /** Counting taps come quickly; the azkar widget is redrawn once they pause. */
@@ -28,23 +29,50 @@ export function useWidgetSync(): void {
   const theme = useSettings((s) => s.theme);
   const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
   const widgetDate = useSettings((s) => s.widgetDate);
+  const widgetColor = useSettings((s) => s.widgetColor);
+  const widgetTransparency = useSettings((s) => s.widgetTransparency);
   const calculation = useCalculationSettings();
 
   useEffect(() => {
     if (!onboarded) return;
     const sync = () => {
-      syncWidgets({ location, calculation, hijriAdjustment, language, theme, widgetDate }).catch(
-        (error: unknown) => console.warn('Widget sync failed', error),
-      );
+      syncWidgets({
+        location,
+        calculation,
+        hijriAdjustment,
+        language,
+        theme,
+        widgetDate,
+        widgetColor,
+        widgetTransparency,
+      }).catch((error: unknown) => console.warn('Widget sync failed', error));
     };
     sync();
     const subscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') sync();
     });
     return () => subscription.remove();
-  }, [onboarded, location, calculation, hijriAdjustment, language, theme, widgetDate]);
+  }, [
+    onboarded,
+    location,
+    calculation,
+    hijriAdjustment,
+    language,
+    theme,
+    widgetDate,
+    widgetColor,
+    widgetTransparency,
+  ]);
 
-  useAzkarWidgetSync({ onboarded, location, calculation, language, theme });
+  useAzkarWidgetSync({
+    onboarded,
+    location,
+    calculation,
+    language,
+    theme,
+    widgetColor,
+    widgetTransparency,
+  });
 }
 
 function useAzkarWidgetSync({
@@ -53,12 +81,16 @@ function useAzkarWidgetSync({
   calculation,
   language,
   theme,
+  widgetColor,
+  widgetTransparency,
 }: {
   onboarded: boolean;
   location: UserLocation | null;
   calculation: CalculationSettings;
   language: Language;
   theme: ThemePreference;
+  widgetColor: WidgetColor;
+  widgetTransparency: number;
 }): void {
   const loadedDay = useAzkar((s) => s.day);
   const progress = useListsProgress(DAILY_LISTS);
@@ -86,6 +118,8 @@ function useAzkarWidgetSync({
         calculation,
         language,
         theme,
+        widgetColor,
+        widgetTransparency,
         progress: progressRef.current,
         now,
       }).catch((error: unknown) => console.warn('Azkar widget sync failed', error));
@@ -109,5 +143,15 @@ function useAzkarWidgetSync({
       if (timer) clearTimeout(timer);
       subscription.remove();
     };
-  }, [onboarded, loadedDay, progressKey, location, calculation, language, theme]);
+  }, [
+    onboarded,
+    loadedDay,
+    progressKey,
+    location,
+    calculation,
+    language,
+    theme,
+    widgetColor,
+    widgetTransparency,
+  ]);
 }

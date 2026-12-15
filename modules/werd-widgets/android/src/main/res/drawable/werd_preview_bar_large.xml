@@ -1,0 +1,16 @@
+<!-- A still picture of a progress drawing for the launcher previews. Built by make_previews.py. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="300dp"
+  android:height="4dp"
+  android:viewportWidth="300"
+  android:viewportHeight="4"
+  android:autoMirrored="true">
+  <path
+    android:pathData="M2,0H298A2,2 0,0 1,298,4H2A2,2 0,0 1,2,0Z"
+    android:fillColor="#FFFFFF"
+    android:fillAlpha="0.24" />
+  <path
+    android:pathData="M2,0H166A2,2 0,0 1,166,4H2A2,2 0,0 1,2,0Z"
+    android:fillColor="#FFFFFF"
+    android:fillAlpha="1" />
+</vector>

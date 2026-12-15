@@ -9,9 +9,13 @@ import { addDays, calendarDateIn, instantAt } from '@/features/prayer/domain/zon
 import type { CalculationSettings, Language, UserLocation } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
 
+import type { WidgetAppearance } from './appearance';
 import { WIDGET_DAYS } from './snapshot';
 
-/** Bumped when the shape changes; the widget ignores a snapshot it does not know. */
+/**
+ * Bumped when the shape changes; the widget ignores a snapshot it does not know.
+ * Added fields keep the version and are read with defaults.
+ */
 export const AZKAR_SNAPSHOT_VERSION = 1;
 
 /** Interface words for the azkar widget. `{done}` and `{total}` mark the numbers. */
@@ -46,6 +50,8 @@ export type AzkarWidgetSnapshot = {
   version: typeof AZKAR_SNAPSHOT_VERSION;
   rtl: boolean;
   theme: ThemePreference;
+  /** The colour and background transparency of the widgets. */
+  appearance: WidgetAppearance;
   labels: AzkarWidgetLabels;
   /** The daily lists in the order the app shows them. */
   lists: AzkarWidgetList[];
@@ -69,6 +75,7 @@ type AzkarSnapshotInput = {
   calculation: CalculationSettings;
   language: Language;
   theme: ThemePreference;
+  appearance: WidgetAppearance;
   labels: AzkarWidgetLabels;
   /** The headings for each moment of the day. */
   titles: Record<Moment, string>;
@@ -142,6 +149,7 @@ export function buildAzkarSnapshot(input: AzkarSnapshotInput): AzkarWidgetSnapsh
     version: AZKAR_SNAPSHOT_VERSION,
     rtl: input.language === 'ar',
     theme: input.theme,
+    appearance: input.appearance,
     labels: input.labels,
     lists: input.lists,
     dayStart,

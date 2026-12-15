@@ -28,6 +28,9 @@ Werd is a free, offline, Arabic-first Android app for prayer times, daily Azkar 
 | 9 | M6: home screen widgets | L |
 | 10 | M7: quality and release preparation | L |
 | 11 | Calendar screen and the date on the prayer widgets | M |
+| 12 | Green and ivory theme | M |
+| 13 | Widgets and launcher icon in green and ivory | S |
+| 14 | Widget redesign, widget colours and background transparency | L |
 
 Notifications come before Azkar: they carry the most technical risk, and the content needs time for permission and sign-off.
 
@@ -157,6 +160,23 @@ Issue #47, stacked on Step 12.
 - [x] Widget previews rebuilt by `make_previews.py`, and the pictures for Android 11 and earlier retaken with `capture_previews.py` in English and Arabic
 - [x] Launcher icon, adaptive icon and favicon with ivory petals and no gold centre (approved by the owner on 2026-12-13)
 - [ ] Store graphics in the private content repo redrawn to match (owner)
+
+### Step 14 - Widget redesign, colours and transparency
+One pull request from `main` (issue #49), not stacked. The owner approved the mock in `docs/design/mock-widgets/` on 2026-12-14. This replaces the widget layouts of Step 9; what the widgets know and when they redraw is unchanged.
+
+- [x] Prayer, large: the date and place, one panel for the next prayer (name, time, countdown, progress), then the six times as rows. A tick marks a passed time, a dot the next or current one, a ring a later one. No countdown per row
+- [x] Prayer, wide: the next prayer with its time and the countdown in a pill, a six-part bar over the six times that fills toward the next prayer, and the date and place on one line. The six times are shown without AM or PM
+- [x] Prayer, small: the next prayer, its time, the countdown over a thin progress bar, and one line for the date and place
+- [x] Azkar, wide: a tile per daily list with its own progress bar; the suggested list is the filled tile and a finished list shows a tick
+- [x] Azkar, small: a ring with the count inside, above the suggestion's heading
+- [x] A short widget drops its least needed line (the date line, then the bar) instead of cutting the bottom one off
+- [x] "Widget colour" in Settings: ten colours (Green, the default, Teal, Ocean, Indigo, Plum, Maroon, Terracotta, Bronze, Olive, Slate), each with a light and a dark version, for all widgets at once. The app itself stays green and ivory
+- [x] "Background transparency" in Settings: 0% (solid) to 100% (clear) in steps of 5, for all widgets at once. Only the widget's own background fades
+- [x] A widget drawn from a snapshot the previous version wrote is green and solid
+- [x] Contrast test over every text pair of the ten colours in both modes (`__tests__/m10/widget-appearance-test.ts`)
+- [x] Widget previews rebuilt by `make_previews.py`, which now also writes the still pictures of the progress drawings
+- [x] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`, in English and Arabic
+- [ ] On a device: the five widgets in Arabic and English, light and dark and following the phone, at several transparencies, on Samsung's launcher, and with large system text
 
 ## Verification
 

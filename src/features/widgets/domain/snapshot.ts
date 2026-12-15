@@ -15,6 +15,8 @@ import type {
 } from '@/state/settings-types';
 import type { ThemePreference } from '@/theme/theme';
 
+import type { WidgetAppearance } from './appearance';
+
 /** Days of prayer times handed to the widgets, so they stay right if the app is not opened for a while. */
 export const WIDGET_DAYS = 7;
 
@@ -71,6 +73,8 @@ export type WidgetSnapshot = {
   place: string;
   /** Which date the prayer widgets show. */
   dateDisplay: WidgetDate;
+  /** The colour and background transparency of the widgets. */
+  appearance: WidgetAppearance;
   labels: WidgetLabels;
   days: WidgetDay[];
 };
@@ -84,6 +88,7 @@ type SnapshotInput = {
   theme: ThemePreference;
   place: string;
   dateDisplay: WidgetDate;
+  appearance: WidgetAppearance;
   /** Prayer names in the app's language. */
   names: Record<PrayerName, string>;
   labels: WidgetLabels;
@@ -130,6 +135,7 @@ export function buildWidgetSnapshot(input: SnapshotInput): WidgetSnapshot {
     theme: input.theme,
     place: input.place,
     dateDisplay: input.dateDisplay,
+    appearance: input.appearance,
     labels: input.labels,
     days,
   };

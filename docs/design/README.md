@@ -12,4 +12,6 @@ Three directions were mocked on 2026-12-12. The owner chose **A, Rosette**. On 2
 
 `mock-green-ivory/` is the source of the green and ivory mock: the idea board, the screens in both modes, the tab icons with one alternative each, and the widgets, splash and launcher icon. The same rules apply: bracketed placeholders stand where zikr text would be, and its times and places are illustrative.
 
-The full token set is in code, in `src/theme/colors.ts`.
+`mock-widgets/` is the source of the widget redesign the owner approved on 2026-12-14: the five widgets in light and dark, in English and Arabic, the ten widget colours in both modes, and a board to try the colour and the background transparency over a wallpaper. Its text is sample interface text only, the same as the launcher previews use.
+
+The full token set is in code, in `src/theme/colors.ts`. The ten widget colours are in `src/features/widgets/domain/appearance.ts`.

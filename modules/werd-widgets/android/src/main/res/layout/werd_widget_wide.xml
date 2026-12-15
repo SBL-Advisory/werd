@@ -1,19 +1,36 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-  android:id="@+id/werd_w_root"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
-  android:background="@drawable/werd_widget_bg">
-  <LinearLayout
-    android:id="@+id/werd_w_content"
+  android:id="@+id/werd_w_root">
+  <ImageView
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_vertical"
+    android:id="@+id/werd_w_bg"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/werd_widget_shape"
+    android:tint="@color/werd_card" />
+  <ImageView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/werd_w_outline"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/werd_widget_outline"
+    android:tint="@color/werd_border" />
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/werd_w_content"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="13dp"
+    android:paddingBottom="13dp">
     <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:gravity="center_vertical"
+      android:gravity="bottom"
       android:orientation="horizontal">
       <LinearLayout
         android:layout_width="0dp"
@@ -21,209 +38,387 @@
         android:layout_weight="1"
         android:orientation="vertical">
         <TextView
-          android:id="@+id/werd_w_name"
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
+          android:id="@+id/werd_w_label"
           android:maxLines="1"
-          android:textSize="18sp"
-          android:textStyle="bold" />
-        <TextView
-      android:id="@+id/werd_w_countdown"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:maxLines="1"
-      android:textSize="13sp" />
-    <Chronometer
-      android:id="@+id/werd_w_chrono"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:visibility="gone"
-      android:textSize="13sp" />
+          android:textSize="11sp" />
+        <LinearLayout
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:orientation="horizontal">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_name"
+            android:maxLines="1"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_time"
+            android:maxLines="1"
+            android:textSize="22sp"
+            android:layout_marginStart="8dp"
+            android:fontFamily="sans-serif-light"
+            android:fontFeatureSettings="tnum" />
+        </LinearLayout>
       </LinearLayout>
-      <LinearLayout
+      <RelativeLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:gravity="end"
-        android:orientation="vertical">
-        <TextView
-          android:id="@+id/werd_w_date"
+        android:layout_marginBottom="4dp">
+        <ImageView
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
-          android:ellipsize="end"
-          android:gravity="end"
-          android:maxLines="1"
-          android:maxWidth="200dp"
-          android:textSize="11sp" />
-        <TextView
-          android:id="@+id/werd_w_place"
+          android:id="@+id/werd_w_pill_bg"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_widget_pill"
+          android:tint="@color/werd_soft"
+          android:layout_alignStart="@+id/werd_w_pill"
+          android:layout_alignEnd="@+id/werd_w_pill"
+          android:layout_alignTop="@+id/werd_w_pill"
+          android:layout_alignBottom="@+id/werd_w_pill" />
+        <LinearLayout
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
-          android:ellipsize="end"
-          android:gravity="end"
-          android:maxLines="1"
-          android:maxWidth="200dp"
-          android:textSize="11sp" />
-      </LinearLayout>
+          android:id="@+id/werd_w_pill"
+          android:orientation="horizontal"
+          android:paddingStart="10dp"
+          android:paddingEnd="10dp"
+          android:paddingTop="4dp"
+          android:paddingBottom="4dp">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_countdown"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:fontFamily="sans-serif-medium" />
+          <Chronometer
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_chrono"
+            android:textSize="13sp"
+            android:visibility="gone"
+            android:fontFamily="sans-serif-medium" />
+        </LinearLayout>
+      </RelativeLayout>
     </LinearLayout>
-    <ProgressBar
-      android:id="@+id/werd_w_progress"
-      style="@android:style/Widget.ProgressBar.Horizontal"
+    <FrameLayout
       android:layout_width="match_parent"
-      android:layout_height="5dp"
-      android:layout_marginTop="8dp"
-      android:layout_marginBottom="8dp"
-      android:max="1000"
-      android:progressDrawable="@drawable/werd_widget_progress" />
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+    <ImageView
+      android:layout_width="match_parent"
+      android:layout_height="4dp"
+      android:id="@+id/werd_w_segments"
+      android:importantForAccessibility="no"
+      android:scaleType="fitXY" />
     <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      android:layout_marginTop="6dp"
       android:orientation="horizontal">
-      <LinearLayout
+      <RelativeLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
         android:id="@+id/werd_w_cell_0"
+        android:layout_weight="1"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="1dp">
+        <ImageView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_bg_0"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_widget_pill"
+          android:tint="@color/werd_accent"
+          android:layout_alignTop="@+id/werd_w_cell_box_0"
+          android:layout_alignBottom="@+id/werd_w_cell_box_0"
+          android:visibility="invisible" />
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_box_0"
+          android:gravity="center"
+          android:orientation="vertical"
+          android:paddingTop="5dp"
+          android:paddingBottom="5dp">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_name_0"
+            android:maxLines="1"
+            android:textSize="11sp" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_time_0"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+      </RelativeLayout>
+      <RelativeLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
-        <TextView
-          android:id="@+id/werd_w_cell_name_0"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp" />
-        <TextView
-          android:id="@+id/werd_w_cell_time_0"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp"
-          android:textStyle="bold" />
-      </LinearLayout>
-      <LinearLayout
         android:id="@+id/werd_w_cell_1"
+        android:layout_weight="1"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="1dp">
+        <ImageView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_bg_1"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_widget_pill"
+          android:tint="@color/werd_accent"
+          android:layout_alignTop="@+id/werd_w_cell_box_1"
+          android:layout_alignBottom="@+id/werd_w_cell_box_1"
+          android:visibility="invisible" />
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_box_1"
+          android:gravity="center"
+          android:orientation="vertical"
+          android:paddingTop="5dp"
+          android:paddingBottom="5dp">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_name_1"
+            android:maxLines="1"
+            android:textSize="11sp" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_time_1"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+      </RelativeLayout>
+      <RelativeLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
-        <TextView
-          android:id="@+id/werd_w_cell_name_1"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp" />
-        <TextView
-          android:id="@+id/werd_w_cell_time_1"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp"
-          android:textStyle="bold" />
-      </LinearLayout>
-      <LinearLayout
         android:id="@+id/werd_w_cell_2"
+        android:layout_weight="1"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="1dp">
+        <ImageView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_bg_2"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_widget_pill"
+          android:tint="@color/werd_accent"
+          android:layout_alignTop="@+id/werd_w_cell_box_2"
+          android:layout_alignBottom="@+id/werd_w_cell_box_2"
+          android:visibility="invisible" />
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_box_2"
+          android:gravity="center"
+          android:orientation="vertical"
+          android:paddingTop="5dp"
+          android:paddingBottom="5dp">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_name_2"
+            android:maxLines="1"
+            android:textSize="11sp" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_time_2"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+      </RelativeLayout>
+      <RelativeLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
-        <TextView
-          android:id="@+id/werd_w_cell_name_2"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp" />
-        <TextView
-          android:id="@+id/werd_w_cell_time_2"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp"
-          android:textStyle="bold" />
-      </LinearLayout>
-      <LinearLayout
         android:id="@+id/werd_w_cell_3"
+        android:layout_weight="1"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="1dp">
+        <ImageView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_bg_3"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_widget_pill"
+          android:tint="@color/werd_accent"
+          android:layout_alignTop="@+id/werd_w_cell_box_3"
+          android:layout_alignBottom="@+id/werd_w_cell_box_3"
+          android:visibility="invisible" />
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_box_3"
+          android:gravity="center"
+          android:orientation="vertical"
+          android:paddingTop="5dp"
+          android:paddingBottom="5dp">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_name_3"
+            android:maxLines="1"
+            android:textSize="11sp" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_time_3"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+      </RelativeLayout>
+      <RelativeLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
-        <TextView
-          android:id="@+id/werd_w_cell_name_3"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp" />
-        <TextView
-          android:id="@+id/werd_w_cell_time_3"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp"
-          android:textStyle="bold" />
-      </LinearLayout>
-      <LinearLayout
         android:id="@+id/werd_w_cell_4"
+        android:layout_weight="1"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="1dp">
+        <ImageView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_bg_4"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_widget_pill"
+          android:tint="@color/werd_accent"
+          android:layout_alignTop="@+id/werd_w_cell_box_4"
+          android:layout_alignBottom="@+id/werd_w_cell_box_4"
+          android:visibility="invisible" />
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_box_4"
+          android:gravity="center"
+          android:orientation="vertical"
+          android:paddingTop="5dp"
+          android:paddingBottom="5dp">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_name_4"
+            android:maxLines="1"
+            android:textSize="11sp" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_time_4"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+      </RelativeLayout>
+      <RelativeLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
-        <TextView
-          android:id="@+id/werd_w_cell_name_4"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp" />
-        <TextView
-          android:id="@+id/werd_w_cell_time_4"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp"
-          android:textStyle="bold" />
-      </LinearLayout>
-      <LinearLayout
         android:id="@+id/werd_w_cell_5"
+        android:layout_weight="1"
+        android:layout_marginStart="1dp"
+        android:layout_marginEnd="1dp">
+        <ImageView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_bg_5"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_widget_pill"
+          android:tint="@color/werd_accent"
+          android:layout_alignTop="@+id/werd_w_cell_box_5"
+          android:layout_alignBottom="@+id/werd_w_cell_box_5"
+          android:visibility="invisible" />
+        <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:id="@+id/werd_w_cell_box_5"
+          android:gravity="center"
+          android:orientation="vertical"
+          android:paddingTop="5dp"
+          android:paddingBottom="5dp">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_name_5"
+            android:maxLines="1"
+            android:textSize="11sp" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:id="@+id/werd_w_cell_time_5"
+            android:maxLines="1"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum" />
+        </LinearLayout>
+      </RelativeLayout>
+    </LinearLayout>
+    <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:id="@+id/werd_w_footer"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+      <TextView
         android:layout_width="0dp"
         android:layout_height="wrap_content"
+        android:id="@+id/werd_w_date"
+        android:maxLines="1"
+        android:textSize="11sp"
         android:layout_weight="1"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:paddingTop="5dp"
-        android:paddingBottom="5dp">
-        <TextView
-          android:id="@+id/werd_w_cell_name_5"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp" />
-        <TextView
-          android:id="@+id/werd_w_cell_time_5"
-          android:layout_width="wrap_content"
-          android:layout_height="wrap_content"
-          android:maxLines="1"
-          android:textSize="11sp"
-          android:textStyle="bold" />
-      </LinearLayout>
+        android:ellipsize="end" />
+      <ImageView
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:id="@+id/werd_w_pin"
+        android:importantForAccessibility="no"
+        android:layout_marginStart="8dp"
+        android:layout_marginEnd="3dp"
+        android:src="@drawable/werd_ic_pin"
+        android:tint="@color/werd_muted" />
+      <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:id="@+id/werd_w_place"
+        android:maxLines="1"
+        android:textSize="11sp"
+        android:ellipsize="end"
+        android:maxWidth="140dp" />
     </LinearLayout>
   </LinearLayout>
   <TextView
-    android:id="@+id/werd_w_message"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/werd_w_message"
+    android:maxLines="4"
+    android:textSize="14sp"
     android:gravity="center"
     android:padding="12dp"
-    android:textSize="14sp"
     android:visibility="gone" />
 </FrameLayout>

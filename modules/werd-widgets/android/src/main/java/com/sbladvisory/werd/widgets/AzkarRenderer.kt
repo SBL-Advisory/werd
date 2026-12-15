@@ -9,14 +9,42 @@ enum class AzkarSize(val layout: Int) {
   WIDE(R.layout.werd_azkar_wide),
 }
 
-private data class AzkarCell(val cell: Int, val name: Int, val count: Int)
+private class AzkarCell(val cell: Int, val background: Int, val name: Int, val count: Int, val check: Int, val bar: Int)
 
 private val AZKAR_CELLS =
   listOf(
-    AzkarCell(R.id.werd_a_cell_0, R.id.werd_a_cell_name_0, R.id.werd_a_cell_count_0),
-    AzkarCell(R.id.werd_a_cell_1, R.id.werd_a_cell_name_1, R.id.werd_a_cell_count_1),
-    AzkarCell(R.id.werd_a_cell_2, R.id.werd_a_cell_name_2, R.id.werd_a_cell_count_2),
-    AzkarCell(R.id.werd_a_cell_3, R.id.werd_a_cell_name_3, R.id.werd_a_cell_count_3),
+    AzkarCell(
+      R.id.werd_a_cell_0,
+      R.id.werd_a_cell_bg_0,
+      R.id.werd_a_cell_name_0,
+      R.id.werd_a_cell_count_0,
+      R.id.werd_a_cell_check_0,
+      R.id.werd_a_cell_bar_0,
+    ),
+    AzkarCell(
+      R.id.werd_a_cell_1,
+      R.id.werd_a_cell_bg_1,
+      R.id.werd_a_cell_name_1,
+      R.id.werd_a_cell_count_1,
+      R.id.werd_a_cell_check_1,
+      R.id.werd_a_cell_bar_1,
+    ),
+    AzkarCell(
+      R.id.werd_a_cell_2,
+      R.id.werd_a_cell_bg_2,
+      R.id.werd_a_cell_name_2,
+      R.id.werd_a_cell_count_2,
+      R.id.werd_a_cell_check_2,
+      R.id.werd_a_cell_bar_2,
+    ),
+    AzkarCell(
+      R.id.werd_a_cell_3,
+      R.id.werd_a_cell_bg_3,
+      R.id.werd_a_cell_name_3,
+      R.id.werd_a_cell_count_3,
+      R.id.werd_a_cell_check_3,
+      R.id.werd_a_cell_bar_3,
+    ),
   )
 
 /** Request codes for the links; the prayer widgets use 0. */
@@ -25,20 +53,34 @@ private const val AZKAR_SUGGESTED_REQUEST = 101
 /** The cells' links take the codes from here on, one each. */
 private const val AZKAR_LIST_REQUEST = 110
 
+/** The ring of the small widget, in dp. */
+private const val RING = 64f
+private const val RING_STROKE = 6f
+/** What the wide layout keeps clear around its tiles' bars: its own sides, then each tile's. */
+private const val WIDE_SIDES = 23
+private const val TILE_SIDES = 21
+
 /**
  * The azkar widgets: the list the time of day calls for and today's progress
  * through it. Only list names and counts are shown, never azkar text.
  */
 object AzkarRenderer {
-  fun render(context: Context, size: AzkarSize, snapshot: AzkarSnapshot?, now: Long): RemoteViews {
+  fun render(context: Context, size: AzkarSize, snapshot: AzkarSnapshot?, now: Long, box: WidgetBox): RemoteViews {
     val views = RemoteViews(context.packageName, size.layout)
-    val paint = WidgetPaint(context, snapshot?.theme)
-    val onCard = size == AzkarSize.SMALL
-    paint.surface(views, R.id.werd_a_root, if (onCard) Surface.ACCENT else Surface.CARD)
+    val paint = WidgetPaint(context, snapshot?.theme, snapshot?.appearance ?: GREEN)
+    val rtl = snapshot?.rtl ?: isRtl(context)
+    // The small widget stands on the accent, until that is too clear: then on the card, like the wide one.
+    val onAccent = size == AzkarSize.SMALL && !paint.look.clear
+    val strong: (Tones) -> Int = { if (onAccent) it.onAccent else it.ink }
+    val soft: (Tones) -> Int = { if (onAccent) it.onAccentMuted else it.muted }
+    val bright: (Tones) -> Int = { if (onAccent) it.onAccent else it.accent }
+
+    paint.ground(views, R.id.werd_a_bg) { if (onAccent) it.accent else it.card }
+    if (size == AzkarSize.WIDE) paint.ground(views, R.id.werd_a_outline) { it.border }
     views.setInt(
       R.id.werd_a_root,
       "setLayoutDirection",
-      if (snapshot?.rtl ?: isRtl(context)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
+      if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
     )
 
     val state = snapshot?.let { AzkarLogic.stateAt(it, now) }
@@ -47,7 +89,7 @@ object AzkarRenderer {
       views.setViewVisibility(R.id.werd_a_content, View.GONE)
       views.setViewVisibility(R.id.werd_a_message, View.VISIBLE)
       views.setTextViewText(R.id.werd_a_message, context.getString(R.string.werd_azkar_open))
-      paint.text(views, R.id.werd_a_message) { if (onCard) it.onAccent else it.ink }
+      paint.text(views, R.id.werd_a_message, strong)
       return views
     }
     views.setViewVisibility(R.id.werd_a_content, View.VISIBLE)
@@ -56,62 +98,82 @@ object AzkarRenderer {
 
     val labels = snapshot.labels
     val suggested = state.suggested
-    val title = state.title ?: labels.choose
-    val progress =
-      if (suggested != null) suggested.progress
-      else state.listsDone * 1000 / state.lists.size
-    views.setTextViewText(R.id.werd_a_title, title)
-    paint.text(views, R.id.werd_a_title) { if (onCard) it.onAccent else it.accent }
-    views.setProgressBar(R.id.werd_a_progress, 1000, progress, false)
+    views.setTextViewText(R.id.werd_a_title, state.title ?: labels.choose)
+    val detail =
+      when {
+        suggested == null -> AzkarLogic.fill(labels.listsDone, state.listsDone, state.lists.size)
+        suggested.finished -> labels.allDone
+        else -> AzkarLogic.fill(labels.progress, suggested.done, suggested.list.total)
+      }
+    views.setTextViewText(R.id.werd_a_detail, detail)
 
     when (size) {
       AzkarSize.SMALL -> {
-        // The count of the suggested list, large; with none, how many lists are done.
-        if (suggested != null) {
-          views.setViewVisibility(R.id.werd_a_count, View.VISIBLE)
-          views.setTextViewText(
-            R.id.werd_a_count,
-            if (suggested.finished) labels.allDone else AzkarLogic.count(suggested.done, suggested.list.total),
-          )
-          paint.text(views, R.id.werd_a_count) { it.onAccent }
-          views.setViewVisibility(R.id.werd_a_detail, View.GONE)
-        } else {
-          views.setViewVisibility(R.id.werd_a_count, View.GONE)
-          views.setViewVisibility(R.id.werd_a_detail, View.VISIBLE)
-          views.setTextViewText(R.id.werd_a_detail, AzkarLogic.fill(labels.listsDone, state.listsDone, state.lists.size))
-          paint.text(views, R.id.werd_a_detail) { it.onAccent }
-        }
+        paint.text(views, R.id.werd_a_title, strong)
+        paint.text(views, R.id.werd_a_detail, soft)
+        paint.tint(views, R.id.werd_a_mark, bright)
+        // The ring holds the suggested list's count; with none, how many lists are done.
+        val done = suggested?.done ?: state.listsDone
+        val total = suggested?.list?.total ?: state.lists.size
+        val finished = suggested?.finished ?: false
+        val fraction = if (total == 0) 0f else done.toFloat() / total
+        views.setImageViewBitmap(R.id.werd_a_ring, Masks.ring(box.px(RING), box.px(RING_STROKE).toFloat(), fraction))
+        paint.tint(views, R.id.werd_a_ring, bright)
+        views.setViewVisibility(R.id.werd_a_count_box, if (finished) View.GONE else View.VISIBLE)
+        views.setViewVisibility(R.id.werd_a_check, if (finished) View.VISIBLE else View.GONE)
+        paint.tint(views, R.id.werd_a_check, bright)
+        views.setTextViewText(R.id.werd_a_count, done.toString())
+        paint.text(views, R.id.werd_a_count, strong)
+        views.setTextViewText(R.id.werd_a_total, "/$total")
+        paint.text(views, R.id.werd_a_total, soft)
       }
       AzkarSize.WIDE -> {
-        val detail =
-          when {
-            suggested == null -> AzkarLogic.fill(labels.listsDone, state.listsDone, state.lists.size)
-            suggested.finished -> labels.allDone
-            else -> AzkarLogic.fill(labels.progress, suggested.done, suggested.list.total)
-          }
-        views.setTextViewText(R.id.werd_a_detail, detail)
+        paint.text(views, R.id.werd_a_title) { it.accent }
         paint.text(views, R.id.werd_a_detail) { it.muted }
-        cells(context, views, state, labels, paint)
+        cells(context, views, state, labels, paint, box, rtl)
       }
     }
     return views
   }
 
-  private fun cells(context: Context, views: RemoteViews, state: AzkarState, labels: AzkarLabels, paint: WidgetPaint) {
-    AZKAR_CELLS.forEachIndexed { i, (cell, name, count) ->
+  /** A tile per daily list: the suggested one on the accent, each with its own bar. */
+  private fun cells(
+    context: Context,
+    views: RemoteViews,
+    state: AzkarState,
+    labels: AzkarLabels,
+    paint: WidgetPaint,
+    box: WidgetBox,
+    rtl: Boolean,
+  ) {
+    val barWidth = ((box.widthOr(330) - WIDE_SIDES) / AZKAR_CELLS.size - TILE_SIDES).coerceAtLeast(8)
+    AZKAR_CELLS.forEachIndexed { i, cell ->
       val list = state.lists.getOrNull(i)
       if (list == null) {
-        views.setViewVisibility(cell, View.INVISIBLE)
+        views.setViewVisibility(cell.cell, View.INVISIBLE)
         return@forEachIndexed
       }
-      views.setViewVisibility(cell, View.VISIBLE)
-      views.setOnClickPendingIntent(cell, openList(context, list.list, i))
+      views.setViewVisibility(cell.cell, View.VISIBLE)
+      views.setOnClickPendingIntent(cell.cell, openList(context, list.list, i))
       val highlighted = list.list.id == state.suggested?.list?.id
-      paint.surface(views, cell, if (highlighted) Surface.PILL else Surface.NONE)
-      views.setTextViewText(name, list.list.name)
-      paint.text(views, name) { if (highlighted) it.onAccent else it.ink }
-      views.setTextViewText(count, if (list.finished) labels.allDone else AzkarLogic.count(list.done, list.list.total))
-      paint.text(views, count) { if (highlighted) it.onAccent else if (list.finished) it.accent else it.muted }
+      val strong: (Tones) -> Int = { if (highlighted) it.onAccent else it.ink }
+      val bright: (Tones) -> Int = { if (highlighted) it.onAccent else it.accent }
+      paint.tint(views, cell.background) { if (highlighted) it.accent else it.tile }
+      views.setTextViewText(cell.name, list.list.name)
+      paint.text(views, cell.name, strong)
+      views.setViewVisibility(cell.check, if (list.finished) View.VISIBLE else View.GONE)
+      paint.tint(views, cell.check, bright)
+      // In a narrow tile the tick stands alone, and a screen reader is told what it means.
+      val words = !list.finished || WidgetFit.azkarTileShowsDone(box.width)
+      views.setViewVisibility(cell.count, if (words) View.VISIBLE else View.GONE)
+      views.setContentDescription(cell.check, if (words) null else labels.allDone)
+      views.setTextViewText(cell.count, if (list.finished) labels.allDone else AzkarLogic.count(list.done, list.list.total))
+      paint.text(views, cell.count, if (list.finished) bright else strong)
+      views.setImageViewBitmap(
+        cell.bar,
+        Masks.bar(box.px(barWidth.toFloat()), box.px(3f), list.progress / 1000f, rtl),
+      )
+      paint.tint(views, cell.bar, bright)
     }
   }
 

@@ -19,8 +19,8 @@ SDK = os.environ.get('ANDROID_HOME') or os.environ.get('ANDROID_SDK_ROOT')
 ADB = shutil.which('adb') or (os.path.join(SDK, 'platform-tools', 'adb') if SDK else 'adb')
 RES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'android', 'src', 'main', 'res')
 OUT = os.path.join(RES, sys.argv[1])
-# The widgets' corner radius (22dp) as the launcher draws the previews.
-CORNER = 50
+# The widgets' corner radius (24dp) as the launcher draws the previews.
+CORNER = 63
 NAMES = dict(arg.split('=', 1) for arg in sys.argv[2:])  # label -> file name
 os.makedirs(OUT, exist_ok=True)
 def adb(*a):

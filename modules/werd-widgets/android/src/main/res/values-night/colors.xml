@@ -1,7 +1,12 @@
 <resources>
-  <!-- The app's colours (src/theme/colors.ts), for the widget previews. The widgets themselves set theirs in code. -->
+  <!-- Green and ivory (src/theme/colors.ts and the green widget colour), for the widget previews and for a widget before its first draw. The widgets set their own colours in code. -->
+  <color name="werd_card">#123628</color>
+  <color name="werd_border">#24503D</color>
   <color name="werd_ink">#F1EBDA</color>
   <color name="werd_muted">#A8B8A8</color>
   <color name="werd_accent">#F1EAD6</color>
   <color name="werd_on_accent">#0C2A20</color>
+  <color name="werd_on_accent_muted">#3F5348</color>
+  <color name="werd_soft">#1E4A38</color>
+  <color name="werd_tile">#1B4635</color>
 </resources>

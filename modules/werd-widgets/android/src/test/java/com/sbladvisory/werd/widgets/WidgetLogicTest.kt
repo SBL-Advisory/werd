@@ -45,7 +45,6 @@ class WidgetLogicTest {
     assertEquals("in 1 h 40 min", state.countdown)
     assertEquals(Status.NEXT, state.rows[3].status)
     assertEquals(Status.PASSED, state.rows[2].status)
-    assertEquals("in 1 h 40 min", state.rows[3].text)
   }
 
   @Test
@@ -145,5 +144,61 @@ class WidgetLogicTest {
     assertEquals("Sunday, March 8, 2026", old.gregorianShort)
     assertEquals(DATE_BOTH, snapshot().dateDisplay)
     assertEquals("unknown reads as both", "Sunday, March 8, 2026  |  Ramadan 19, 1447 AH", WidgetLogic.dateText(old, "x", WidgetSize.LARGE))
+  }
+
+  @Test
+  fun fillsTheSixPartBarTowardTheNextPrayer() {
+    // 800 minutes: between Dhuhr (720) and Asr (900).
+    val snapshot = snapshot()
+    val now = DAY + 800 * MIN
+    val parts = WidgetLogic.segments(snapshot, WidgetLogic.stateAt(snapshot, now)!!, now)
+    assertEquals(listOf(1f, 1f, 1f), parts.take(3).map { it.fraction })
+    assertTrue(parts.take(3).all { it.dim })
+    assertEquals(80f / 180f, parts[3].fraction, 0.001f)
+    assertFalse(parts[3].dim)
+    assertEquals(listOf(0f, 0f), parts.drop(4).map { it.fraction })
+  }
+
+  @Test
+  fun fillsTheFirstPartFromThePreviousDaysIsha() {
+    // After Isha (1100) the rows are tomorrow's: Fajr is 300 minutes into it.
+    val snapshot = snapshot()
+    val now = 1200 * MIN
+    val state = WidgetLogic.stateAt(snapshot, now)!!
+    val parts = WidgetLogic.segments(snapshot, state, now)
+    assertEquals(DAY + 300 * MIN, state.rows[0].time.at)
+    assertEquals(100f / (DAY / MIN + 300 - 1100), parts[0].fraction, 0.001f)
+    assertTrue(parts.drop(1).all { it.fraction == 0f })
+  }
+
+  @Test
+  fun keepsThePrayerThatJustBeganBright() {
+    // 10 minutes after Maghrib (1020): it is shown as now, not as passed.
+    val snapshot = snapshot()
+    val now = 1030 * MIN
+    val parts = WidgetLogic.segments(snapshot, WidgetLogic.stateAt(snapshot, now)!!, now)
+    assertEquals(1f, parts[4].fraction, 0f)
+    assertFalse(parts[4].dim)
+    assertEquals(10f / 80f, parts[5].fraction, 0.001f)
+  }
+
+  @Test
+  fun dropsAmAndPmForTheNarrowCells() {
+    assertEquals("2:38", WidgetLogic.shortTime("2:38 PM"))
+    assertEquals("11:49", WidgetLogic.shortTime("11:49 \u0635"))
+    assertEquals("14:38", WidgetLogic.shortTime("14:38"))
+    assertEquals("noon", WidgetLogic.shortTime("noon"))
+  }
+
+  @Test
+  fun splitsTheLargeDateOverTwoLinesOnlyWithBothDates() {
+    val day = Day(startsAt = 0, gregorian = "Sunday, March 8, 2026", gregorianShort = "Mar 8, 2026", hijri = "Ramadan 19", times = emptyList())
+    assertEquals("Sunday, March 8, 2026" to "Ramadan 19", WidgetLogic.dateLines(day, DATE_BOTH))
+    assertEquals("Ramadan 19" to null, WidgetLogic.dateLines(day, DATE_HIJRI))
+    assertEquals("Sunday, March 8, 2026" to null, WidgetLogic.dateLines(day, DATE_GREGORIAN))
+    assertEquals(null to null, WidgetLogic.dateLines(day, DATE_NONE))
+    // An unknown setting is read as both, as dateText reads it.
+    assertEquals("Sunday, March 8, 2026" to "Ramadan 19", WidgetLogic.dateLines(day, "x"))
+    assertEquals("Sunday, March 8, 2026" to null, WidgetLogic.dateLines(day.copy(hijri = null), DATE_BOTH))
   }
 }

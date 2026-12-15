@@ -2,39 +2,91 @@
 <FrameLayout
   xmlns:android="http://schemas.android.com/apk/res/android"
   android:layout_width="match_parent"
-  android:layout_height="match_parent"
-  android:background="@drawable/werd_widget_accent">
+  android:layout_height="match_parent">
+  <ImageView
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/werd_widget_shape"
+    android:tint="@color/werd_accent" />
   <LinearLayout
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_vertical|start"
     android:orientation="vertical"
     android:padding="14dp">
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal">
+      <FrameLayout
+        android:layout_width="64dp"
+        android:layout_height="64dp">
+        <ImageView
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:importantForAccessibility="no"
+          android:scaleType="fitXY"
+          android:src="@drawable/werd_preview_ring"
+          android:tint="@color/werd_on_accent" />
+        <LinearLayout
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:layout_gravity="center"
+          android:layoutDirection="ltr"
+          android:orientation="horizontal">
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:fontFeatureSettings="tnum"
+            android:text="@string/werd_p_ring_done"
+            android:textColor="@color/werd_on_accent" />
+          <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textSize="11sp"
+            android:fontFeatureSettings="tnum"
+            android:text="@string/werd_p_ring_total"
+            android:textColor="@color/werd_on_accent_muted" />
+        </LinearLayout>
+      </FrameLayout>
+      <FrameLayout
+        android:layout_width="0dp"
+        android:layout_height="1dp"
+        android:layout_weight="1" />
+      <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:importantForAccessibility="no"
+        android:alpha="0.7"
+        android:src="@drawable/werd_ic_rosette"
+        android:tint="@color/werd_on_accent" />
+    </LinearLayout>
+    <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
     <TextView
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:ellipsize="end"
       android:maxLines="2"
-      android:textSize="15sp"
+      android:textSize="13sp"
+      android:ellipsize="end"
       android:textStyle="bold"
       android:text="@string/werd_p_azkar_title"
       android:textColor="@color/werd_on_accent" />
     <TextView
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:layout_marginTop="4dp"
       android:maxLines="1"
-      android:textSize="26sp"
-      android:textStyle="bold"
-      android:text="@string/werd_p_count_morning"
-      android:textColor="@color/werd_on_accent" />
-    <ProgressBar
-      style="@android:style/Widget.ProgressBar.Horizontal"
-      android:layout_width="match_parent"
-      android:layout_height="5dp"
-      android:layout_marginTop="10dp"
-      android:max="1000"
-      android:progressDrawable="@drawable/werd_widget_progress"
-      android:progress="375" />
+      android:textSize="11sp"
+      android:layout_marginTop="2dp"
+      android:ellipsize="end"
+      android:text="@string/werd_p_azkar_detail"
+      android:textColor="@color/werd_on_accent_muted" />
   </LinearLayout>
 </FrameLayout>

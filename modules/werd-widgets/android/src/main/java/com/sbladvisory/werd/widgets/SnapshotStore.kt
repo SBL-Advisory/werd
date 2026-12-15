@@ -68,6 +68,37 @@ object SnapshotStore {
           )
         },
       segmentsUntil = root.getLong("segmentsUntil"),
+      appearance = parseAppearance(root),
+    )
+  }
+
+  /**
+   * The chosen colour and transparency. Added later: an older app's snapshot
+   * has none and is drawn in green, solid. A colour that cannot be read falls
+   * back to green's, one by one.
+   */
+  internal fun parseAppearance(root: JSONObject): Appearance {
+    val look = root.optJSONObject("appearance") ?: return GREEN
+    return Appearance(
+      light = parseTones(look.optJSONObject("light"), GREEN.light),
+      dark = parseTones(look.optJSONObject("dark"), GREEN.dark),
+      transparency = look.optInt("transparency", 0).coerceIn(0, 100),
+    )
+  }
+
+  private fun parseTones(json: JSONObject?, fallback: Tones): Tones {
+    if (json == null) return fallback
+    fun color(name: String, otherwise: Int) = parseHexColor(json.optString(name)) ?: otherwise
+    return Tones(
+      card = color("card", fallback.card),
+      border = color("border", fallback.border),
+      ink = color("ink", fallback.ink),
+      muted = color("muted", fallback.muted),
+      accent = color("accent", fallback.accent),
+      onAccent = color("onAccent", fallback.onAccent),
+      onAccentMuted = color("onAccentMuted", fallback.onAccentMuted),
+      soft = color("soft", fallback.soft),
+      tile = color("tile", fallback.tile),
     )
   }
 
@@ -93,6 +124,7 @@ object SnapshotStore {
       place = root.getString("place"),
       // Added later: an older app's snapshot has no such field.
       dateDisplay = root.optString("dateDisplay", DATE_BOTH),
+      appearance = parseAppearance(root),
       labels = labels,
       days =
         (0 until days.length()).map { i ->

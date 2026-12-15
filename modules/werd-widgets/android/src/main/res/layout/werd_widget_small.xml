@@ -1,68 +1,100 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-  android:id="@+id/werd_w_root"
   android:layout_width="match_parent"
   android:layout_height="match_parent"
-  android:background="@drawable/werd_widget_accent">
-  <LinearLayout
-    android:id="@+id/werd_w_content"
+  android:id="@+id/werd_w_root">
+  <ImageView
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center_vertical|start"
+    android:id="@+id/werd_w_bg"
+    android:importantForAccessibility="no"
+    android:scaleType="fitXY"
+    android:src="@drawable/werd_widget_shape"
+    android:tint="@color/werd_accent" />
+  <LinearLayout
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:id="@+id/werd_w_content"
     android:orientation="vertical"
     android:padding="14dp">
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+      <TextView
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:id="@+id/werd_w_label"
+        android:maxLines="1"
+        android:textSize="11sp"
+        android:layout_weight="1"
+        android:ellipsize="end" />
+      <ImageView
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:id="@+id/werd_w_mark"
+        android:importantForAccessibility="no"
+        android:alpha="0.7"
+        android:src="@drawable/werd_ic_rosette"
+        android:tint="@color/werd_on_accent" />
+    </LinearLayout>
     <TextView
-      android:id="@+id/werd_w_label"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:maxLines="1"
-      android:textSize="12sp" />
-    <TextView
       android:id="@+id/werd_w_name"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
       android:maxLines="1"
       android:textSize="24sp"
+      android:layout_marginTop="2dp"
       android:textStyle="bold" />
     <TextView
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
       android:id="@+id/werd_w_time"
+      android:maxLines="1"
+      android:textSize="17sp"
+      android:fontFamily="sans-serif-light"
+      android:fontFeatureSettings="tnum" />
+    <FrameLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
+    <TextView
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:maxLines="1"
-      android:textSize="15sp" />
-    <TextView
       android:id="@+id/werd_w_countdown"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
       android:maxLines="1"
-      android:textSize="14sp" />
+      android:textSize="13sp"
+      android:fontFamily="sans-serif-medium" />
     <Chronometer
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
       android:id="@+id/werd_w_chrono"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
+      android:textSize="13sp"
       android:visibility="gone"
-      android:textSize="14sp" />
-    <TextView
-      android:id="@+id/werd_w_date"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
+      android:fontFamily="sans-serif-medium" />
+    <ImageView
+      android:layout_width="match_parent"
+      android:layout_height="4dp"
+      android:id="@+id/werd_w_bar"
+      android:importantForAccessibility="no"
       android:layout_marginTop="6dp"
-      android:ellipsize="end"
-      android:maxLines="1"
-      android:textSize="11sp" />
+      android:scaleType="fitXY" />
     <TextView
-      android:id="@+id/werd_w_place"
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
-      android:ellipsize="end"
+      android:id="@+id/werd_w_date"
       android:maxLines="1"
-      android:textSize="11sp" />
+      android:textSize="11sp"
+      android:layout_marginTop="6dp"
+      android:ellipsize="end" />
   </LinearLayout>
   <TextView
-    android:id="@+id/werd_w_message"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/werd_w_message"
+    android:maxLines="4"
+    android:textSize="14sp"
     android:gravity="center"
     android:padding="12dp"
-    android:textSize="14sp"
     android:visibility="gone" />
 </FrameLayout>
