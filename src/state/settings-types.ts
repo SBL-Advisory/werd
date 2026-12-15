@@ -3,6 +3,7 @@ import {
   type NotificationPreferences,
 } from '@/features/notifications/domain/preferences';
 import type { CalculationMethodId, HighLatitudeRule } from '@/features/prayer/domain/methods';
+import type { WidgetColor } from '@/features/widgets/domain/appearance';
 import type { ThemePreference } from '@/theme/theme';
 
 export type Language = 'ar' | 'en';
@@ -22,6 +23,10 @@ export type AppSettings = {
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
   widgetDate: WidgetDate;
+  /** The colour of the home screen widgets; the app itself stays green and ivory. */
+  widgetColor: WidgetColor;
+  /** How clear the widgets' background is, in percent: 0 is solid, 100 is clear. */
+  widgetTransparency: number;
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -33,6 +38,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   notifications: DEFAULT_NOTIFICATIONS,
   azkarTextSize: 1,
   widgetDate: 'both',
+  widgetColor: 'green',
+  widgetTransparency: 0,
 };
 
 export type PrayerName = 'fajr' | 'sunrise' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';

@@ -36,7 +36,10 @@ object WidgetUpdater {
       val ids = manager.getAppWidgetIds(ComponentName(context, provider))
       if (ids.isEmpty()) continue
       prayerPlaced = true
-      manager.updateAppWidget(ids, WidgetRenderer.render(context, size, snapshot, now, exact))
+      // One by one: each placed widget is drawn for its own size.
+      for (id in ids) {
+        manager.updateAppWidget(id, WidgetRenderer.render(context, size, snapshot, now, exact, box(context, manager, id)))
+      }
     }
 
     val azkar = SnapshotStore.readAzkar(context)
@@ -45,7 +48,9 @@ object WidgetUpdater {
       val ids = manager.getAppWidgetIds(ComponentName(context, provider))
       if (ids.isEmpty()) continue
       azkarPlaced = true
-      manager.updateAppWidget(ids, AzkarRenderer.render(context, size, azkar, now))
+      for (id in ids) {
+        manager.updateAppWidget(id, AzkarRenderer.render(context, size, azkar, now, box(context, manager, id)))
+      }
     }
 
     if (!prayerPlaced && !azkarPlaced) {
@@ -62,6 +67,16 @@ object WidgetUpdater {
         )
         .minOrNull()
     scheduleNext(context, nextChange, now, exact, minuteTicks = exact && countdown)
+  }
+
+  /** The size the launcher gives a placed widget on a phone held upright: its narrowest and tallest. */
+  private fun box(context: Context, manager: AppWidgetManager, id: Int): WidgetBox {
+    val options = manager.getAppWidgetOptions(id)
+    return WidgetBox(
+      width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0,
+      height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0,
+      density = context.resources.displayMetrics.density,
+    )
   }
 
   /**

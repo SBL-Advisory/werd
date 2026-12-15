@@ -1,3 +1,4 @@
+import { widgetAppearance } from '@/features/widgets/domain/appearance';
 import { suggestList } from '@/features/azkar/domain/suggestion';
 import { adhanProvider } from '@/features/prayer/domain/prayer-calculation';
 import { addDays, calendarDateIn, instantAt } from '@/features/prayer/domain/zoned-date';
@@ -55,6 +56,7 @@ function build(location: UserLocation | null = CAIRO, timeZone = 'Africa/Cairo',
     calculation: CALCULATION,
     language: 'ar',
     theme: 'dark',
+    appearance: widgetAppearance('plum', 15),
     labels: {
       choose: 'Your azkar',
       allDone: 'All done',
@@ -144,6 +146,7 @@ describe('azkar widget snapshot', () => {
     expect(snapshot.version).toBe(AZKAR_SNAPSHOT_VERSION);
     expect(snapshot.rtl).toBe(true);
     expect(snapshot.theme).toBe('dark');
+    expect(snapshot.appearance).toEqual(widgetAppearance('plum', 15));
   });
 
   it('suggests nothing without a location, but still dates the counts', () => {

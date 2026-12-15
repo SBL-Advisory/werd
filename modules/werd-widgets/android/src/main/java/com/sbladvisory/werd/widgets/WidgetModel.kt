@@ -11,6 +11,7 @@ data class Snapshot(
   val days: List<Day>,
   /** "hijri", "gregorian", "both" or "none": which date the widgets show. */
   val dateDisplay: String = DATE_BOTH,
+  val appearance: Appearance = GREEN,
 )
 
 data class Labels(
@@ -39,8 +40,11 @@ data class Time(val prayer: String, val name: String, val at: Long, val time: St
 
 enum class Status { PASSED, NOW, NEXT, LATER }
 
+/** A part of the six-part bar: how full it is, and whether its time has passed. */
+data class SegmentFill(val fraction: Float, val dim: Boolean)
+
 /** One prayer time as a widget row shows it. */
-data class Row(val time: Time, val status: Status, val text: String)
+data class Row(val time: Time, val status: Status)
 
 /**
  * The widget at one moment: either counting down to the next prayer, or, for
@@ -74,6 +78,9 @@ const val DATE_GREGORIAN = "gregorian"
 const val DATE_BOTH = "both"
 const val DATE_NONE = "none"
 
+/** The settings that show one date or none; anything else is read as both. */
+private val ONE_DATE = setOf(DATE_HIJRI, DATE_GREGORIAN, DATE_NONE)
+
 object WidgetLogic {
   /**
    * The state at [now], or null when the stored days have run out (the app
@@ -106,13 +113,7 @@ object WidgetLogic {
             !began && time.at == next.at -> Status.NEXT
             else -> Status.LATER
           }
-        val text =
-          when (status) {
-            Status.PASSED -> labels.passed
-            Status.NOW -> labels.now
-            else -> labels.until.replace("{d}", duration(minutesUntil(time.at, now), labels))
-          }
-        Row(time, status, text)
+        Row(time, status)
       }
     return WidgetState(
       today = today,
@@ -174,6 +175,42 @@ object WidgetLogic {
         }
     }
   }
+
+  /**
+   * The large widget's date, on one line or two: with both dates chosen the
+   * Hijri one goes on a second, quieter line.
+   */
+  fun dateLines(day: Day, display: String): Pair<String?, String?> =
+    if (display !in ONE_DATE && day.hijri != null) day.gregorian to day.hijri
+    else dateText(day, display, WidgetSize.LARGE) to null
+
+  /**
+   * The six-part bar over the day's times: each part covers the time from the
+   * one before it (the first, from the previous day's Isha) and fills as that
+   * time goes by, so the bar fills toward the next prayer.
+   */
+  fun segments(snapshot: Snapshot, state: WidgetState, now: Long): List<SegmentFill> {
+    val all = snapshot.days.flatMap { it.times }.sortedBy { it.at }
+    return state.rows.map { row ->
+      val at = row.time.at
+      val before = all.lastOrNull { it.at < at }?.at
+      val fraction =
+        when {
+          at <= now -> 1f
+          before == null || now <= before -> 0f
+          else -> (now - before).toFloat() / (at - before)
+        }
+      SegmentFill(fraction, dim = row.status == Status.PASSED)
+    }
+  }
+
+  /**
+   * A time without its AM or PM, for the narrow cells of the wide widget:
+   * "2:38 PM" gives "2:38". The order of the cells says which half of the day.
+   */
+  fun shortTime(time: String): String = CLOCK.find(time)?.value ?: time
+
+  private val CLOCK = Regex("\\d{1,2}:\\d{2}")
 
   /** The start of the next whole minute, when the countdown text changes. */
   fun nextMinute(now: Long): Long = (now / 60_000 + 1) * 60_000

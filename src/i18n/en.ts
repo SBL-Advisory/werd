@@ -207,6 +207,23 @@ export const en: DeepStrings<Strings> = {
     dateGregorian: 'Gregorian',
     dateBoth: 'Both',
     dateNone: 'No date',
+    color: 'Widget colour',
+    colorNote: 'For the widgets only. The app keeps its own colours.',
+    colors: {
+      green: 'Green',
+      teal: 'Teal',
+      ocean: 'Ocean',
+      indigo: 'Indigo',
+      plum: 'Plum',
+      maroon: 'Maroon',
+      terracotta: 'Terracotta',
+      bronze: 'Bronze',
+      olive: 'Olive',
+      slate: 'Slate',
+    },
+    transparency: 'Background transparency',
+    transparencyNote:
+      '0% is solid and 100% is clear. Only the background fades: the text stays solid.',
     manual:
       'Your launcher cannot add it from here. Long-press an empty spot on the home screen, choose Widgets, then Werd.',
   },

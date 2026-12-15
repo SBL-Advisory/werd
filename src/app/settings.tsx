@@ -1,23 +1,33 @@
 import { useRouter } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { OptionRow } from '@/components/option-row';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { Section } from '@/components/section';
+import { Stepper } from '@/components/stepper';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { placeLabel } from '@/features/location/place';
 import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
+import {
+  clampTransparency,
+  isWidgetColor,
+  WIDGET_COLORS,
+  WIDGET_PALETTES,
+  WIDGET_TRANSPARENCY_MAX,
+  WIDGET_TRANSPARENCY_STEP,
+} from '@/features/widgets/domain/appearance';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
 import { useSettings } from '@/state/settings-store';
 import { WerdWidgets } from '../../modules/werd-widgets';
 import type { Language, WidgetDate } from '@/state/settings-types';
-import type { ThemePreference } from '@/theme/theme';
+import { touchTarget, type ThemePreference } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-provider';
 
 const WIDGET_DATES: {
   value: WidgetDate;
@@ -45,6 +55,10 @@ export default function SettingsScreen() {
   const calculation = useCalculationSettings();
   const notificationsOn = useSettings((s) => s.notifications.enabled);
   const widgetDate = useSettings((s) => s.widgetDate);
+  const savedColor = useSettings((s) => s.widgetColor);
+  const widgetColor = isWidgetColor(savedColor) ? savedColor : 'green';
+  const widgetTransparency = clampTransparency(useSettings((s) => s.widgetTransparency));
+  const { colors } = useTheme();
   const { failed, run } = useAsyncAction();
 
   // A failed change can come from anywhere on this long page, so it is announced in an alert.
@@ -160,6 +174,71 @@ export default function SettingsScreen() {
               />
             ))}
           </View>
+          <AppText variant="small" color="muted" accessibilityRole="header">
+            {t('widgets.color')}
+            {separator}
+            {t(`widgets.colors.${widgetColor}`)}
+          </AppText>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel={t('widgets.color')}
+            style={styles.swatches}
+          >
+            {WIDGET_COLORS.map((value) => {
+              const selected = widgetColor === value;
+              return (
+                <Pressable
+                  key={value}
+                  accessibilityRole="radio"
+                  accessibilityLabel={t(`widgets.colors.${value}`)}
+                  accessibilityState={{ checked: selected }}
+                  onPress={() => void run(() => setSetting('widgetColor', value))}
+                  style={({ pressed }) => [
+                    styles.swatch,
+                    { borderColor: selected ? colors.ink : 'transparent' },
+                    { opacity: pressed ? 0.85 : 1 },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.swatchFill,
+                      { backgroundColor: WIDGET_PALETTES[value].light.accent },
+                      { borderColor: colors.line },
+                    ]}
+                  />
+                </Pressable>
+              );
+            })}
+          </View>
+          <AppText variant="label" color="muted">
+            {t('widgets.colorNote')}
+          </AppText>
+          <Stepper
+            label={t('widgets.transparency')}
+            value={Math.round(widgetTransparency / WIDGET_TRANSPARENCY_STEP)}
+            min={0}
+            max={WIDGET_TRANSPARENCY_MAX / WIDGET_TRANSPARENCY_STEP}
+            display={`${widgetTransparency}%`}
+            onChange={(_, step) =>
+              // From the saved value, not this render's, and onto a whole step.
+              void run(() =>
+                setSetting(
+                  'widgetTransparency',
+                  clampTransparency(
+                    (Math.round(
+                      clampTransparency(useSettings.getState().widgetTransparency) /
+                        WIDGET_TRANSPARENCY_STEP,
+                    ) +
+                      step) *
+                      WIDGET_TRANSPARENCY_STEP,
+                  ),
+                ),
+              )
+            }
+          />
+          <AppText variant="label" color="muted">
+            {t('widgets.transparencyNote')}
+          </AppText>
         </Section>
       ) : null}
 
@@ -170,4 +249,23 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({ options: { gap: 8 } });
+const SWATCH_RING = 3;
+
+const styles = StyleSheet.create({
+  options: { gap: 8 },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
+  swatch: {
+    width: touchTarget + 2 * SWATCH_RING,
+    height: touchTarget + 2 * SWATCH_RING,
+    borderRadius: (touchTarget + 2 * SWATCH_RING) / 2,
+    borderWidth: SWATCH_RING,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  swatchFill: {
+    width: touchTarget - 6,
+    height: touchTarget - 6,
+    borderRadius: (touchTarget - 6) / 2,
+    borderWidth: 1,
+  },
+});

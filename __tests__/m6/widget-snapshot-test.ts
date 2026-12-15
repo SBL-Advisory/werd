@@ -1,4 +1,5 @@
 import { adhanProvider, PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
+import { widgetAppearance } from '@/features/widgets/domain/appearance';
 import {
   buildWidgetSnapshot,
   WIDGET_DAYS,
@@ -52,6 +53,7 @@ function build(language: 'ar' | 'en', now = new Date('2026-12-12T10:00:00Z')) {
     theme: 'system',
     place: 'Cairo',
     dateDisplay: 'hijri',
+    appearance: widgetAppearance('teal', 40),
     names: NAMES,
     labels: LABELS,
     now,
@@ -102,6 +104,7 @@ describe('widget snapshot', () => {
   it('carries the date setting and both forms of the Gregorian date', () => {
     const snapshot = build('en');
     expect(snapshot.dateDisplay).toBe('hijri');
+    expect(snapshot.appearance).toEqual(widgetAppearance('teal', 40));
     const day = snapshot.days[1]!;
     expect(day.gregorian).toBe('Saturday, December 12, 2026');
     expect(day.gregorianShort).toBe('Dec 12, 2026');

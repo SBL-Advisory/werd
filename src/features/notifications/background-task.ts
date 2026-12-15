@@ -54,6 +54,8 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
           language: settings.language,
           theme: settings.theme,
           widgetDate: settings.widgetDate,
+          widgetColor: settings.widgetColor,
+          widgetTransparency: settings.widgetTransparency,
         }),
       ]);
       const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
