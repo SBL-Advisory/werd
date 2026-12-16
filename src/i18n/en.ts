@@ -261,7 +261,7 @@ export const en: DeepStrings<Strings> = {
       },
     },
     appTitle: 'The app',
-    version: 'Version {{version}}',
+    version: 'Version {{version}} ({{build}})',
     code: 'Source code on GitHub',
     codeDetail: 'Free and open source, MIT license',
     linkFailed: 'This link could not be opened. Copy it and open it in your browser:',

@@ -1,6 +1,6 @@
 {
   "name": "werd",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "license": "MIT",
   "main": "index.ts",
@@ -20,7 +20,8 @@
     "content:build": "tsx scripts/content/build.ts",
     "content:release-check": "tsx scripts/content/build.ts --release",
     "content:placeholder": "tsx scripts/content/placeholder.ts",
-    "cities:build": "tsx scripts/cities/build.ts"
+    "cities:build": "tsx scripts/cities/build.ts",
+    "version:bump": "tsx scripts/release/bump-version.ts"
   },
   "dependencies": {
     "@expo-google-fonts/amiri": "0.4.1",

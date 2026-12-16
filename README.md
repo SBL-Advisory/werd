@@ -41,6 +41,18 @@ Cloud builds use EAS (project `werd`, account `sbl-advisory`; profiles in `eas.j
 - `npx eas-cli@latest build -p android --profile preview` makes an installable APK for testing. It keeps the internet permission and skips the release gate.
 - `npx eas-cli@latest build -p android --profile production` makes the Play app bundle. It needs signed-off content, and EAS sets the version code and holds the upload key.
 
+### Versions and the changelog
+
+The version name (such as `1.2.3`) is set only in `package.json`; `app.config.ts` reads it, and the About screen shows it with the build number. The Play version code is kept by EAS and raised on every production build, so it never needs a hand edit.
+
+Every pull request adds a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md). Before a production build for Play:
+
+```bash
+npm run version:bump -- patch   # or minor, major: updates package.json, package-lock.json and CHANGELOG.md
+```
+
+Commit the bump through a pull request, build from `main`, and paste the version's changelog notes into the Play release notes. After the build, tag the commit it was made from (`git tag v<version> && git push origin v<version>`).
+
 ### Content
 
 The Azkar come from private sources in the `SBL-Advisory/werd-content` repository (see [docs/CONTENT_SOURCES.md](docs/CONTENT_SOURCES.md)). With it cloned next to this repo, or `WERD_CONTENT_DIR` pointing to it:

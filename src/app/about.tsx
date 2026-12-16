@@ -9,7 +9,7 @@ import { Section } from '@/components/section';
 import { PRIVACY_POLICY_URL, SOURCE_CODE_URL, SOURCES } from '@/features/about/links';
 import { ListRow } from '@/features/azkar/components/list-row';
 
-/** Privacy in short, the sources and their credits, and the app's version. */
+/** Privacy in short, the sources and their credits, and the app's version and build. */
 export default function AboutScreen() {
   const { t } = useTranslation();
   // Links open in the browser: the app itself has no internet access.
@@ -49,7 +49,11 @@ export default function AboutScreen() {
 
       <Section title={t('about.appTitle')}>
         <AppText color="muted">
-          {t('about.version', { version: Application.nativeApplicationVersion ?? '-' })}
+          {t('about.version', {
+            version: Application.nativeApplicationVersion ?? '-',
+            // The Play version code, which tells two builds of one version apart.
+            build: Application.nativeBuildVersion ?? '-',
+          })}
         </AppText>
         <ListRow
           {...link}
