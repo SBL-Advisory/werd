@@ -7,6 +7,14 @@ import { AndroidConfig, withAndroidManifest, type ConfigPlugin } from 'expo/conf
 export const APP_ID = 'com.sbladvisory.werd';
 
 /**
+ * The version name shown in the app and on Google Play. package.json is its
+ * only source (`npm run version:bump`); EAS sets the version code.
+ */
+export const APP_VERSION = (
+  JSON.parse(readFileSync(path.join(__dirname, 'package.json'), 'utf8')) as { version: string }
+).version;
+
+/**
  * Permissions removed from the merged Android manifest in production builds.
  * Werd works fully offline, so a production build ships without network access.
  * Development builds keep it because Metro and the dev client need it.
@@ -187,7 +195,7 @@ export function buildAppConfig(
     owner: 'sbl-advisory',
     extra: { eas: { projectId: 'c5d82b49-9410-4b66-9ce5-7c08643d844e' } },
     scheme: 'werd',
-    version: '0.1.0',
+    version: APP_VERSION,
     orientation: 'portrait',
     icon: './assets/icon.png',
     userInterfaceStyle: 'automatic',

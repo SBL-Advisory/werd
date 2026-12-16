@@ -252,7 +252,7 @@ export const ar = {
       },
     },
     appTitle: 'التطبيق',
-    version: 'الإصدار {{version}}',
+    version: 'الإصدار {{version}} ({{build}})',
     code: 'الشيفرة المصدرية على GitHub',
     codeDetail: 'مجاني ومفتوح المصدر، برخصة MIT',
     linkFailed: 'تعذّر فتح هذا الرابط. انسخه وافتحه في متصفحك:',
