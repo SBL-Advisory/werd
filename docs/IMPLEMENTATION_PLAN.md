@@ -165,7 +165,7 @@ Issue #47, stacked on Step 12.
 One pull request from `main` (issue #49), not stacked. The owner approved the mock in `docs/design/mock-widgets/` on 2026-12-14. This replaces the widget layouts of Step 9; what the widgets know and when they redraw is unchanged.
 
 - [x] Prayer, large: the date and place, one panel for the next prayer (name, time, countdown, progress), then the six times as rows. A tick marks a passed time, a dot the next or current one, a ring a later one. No countdown per row
-- [x] Prayer, wide: the next prayer with its time and the countdown in a pill, a six-part bar over the six times that fills toward the next prayer, and the date and place on one line. The six times are shown without AM or PM
+- [x] Prayer, wide: the next prayer with its time and the countdown in a pill, a six-part bar over the six times where the part of the current prayer time fills until the next time, and the date and place on one line. The six times are shown without AM or PM
 - [x] Prayer, small: the next prayer, its time, the countdown over a thin progress bar, and one line for the date and place
 - [x] Azkar, wide: a tile per daily list with its own progress bar; the suggested list is the filled tile and a finished list shows a tick
 - [x] Azkar, small: a ring with the count inside, above the suggestion's heading

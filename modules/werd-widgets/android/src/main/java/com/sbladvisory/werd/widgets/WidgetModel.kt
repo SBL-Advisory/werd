@@ -185,22 +185,24 @@ object WidgetLogic {
     else dateText(day, display, WidgetSize.LARGE) to null
 
   /**
-   * The six-part bar over the day's times: each part covers the time from the
-   * one before it (the first, from the previous day's Isha) and fills as that
-   * time goes by, so the bar fills toward the next prayer.
+   * The six-part bar over the six times of the day whose time is running: each
+   * part covers its own time, from it until the time after it (Isha's, until
+   * the next day's Fajr), and fills as that time goes by. Parts whose time has
+   * ended are full and dim. After Isha the cells below show tomorrow, but the
+   * bar stays on today until Fajr, with Isha filling.
    */
-  fun segments(snapshot: Snapshot, state: WidgetState, now: Long): List<SegmentFill> {
+  fun segments(snapshot: Snapshot, now: Long): List<SegmentFill> {
     val all = snapshot.days.flatMap { it.times }.sortedBy { it.at }
-    return state.rows.map { row ->
-      val at = row.time.at
-      val before = all.lastOrNull { it.at < at }?.at
-      val fraction =
-        when {
-          at <= now -> 1f
-          before == null || now <= before -> 0f
-          else -> (now - before).toFloat() / (at - before)
-        }
-      SegmentFill(fraction, dim = row.status == Status.PASSED)
+    val day =
+      snapshot.days.lastOrNull { d -> d.times.any { it.at <= now } } ?: snapshot.days.firstOrNull() ?: return emptyList()
+    return day.times.map { time ->
+      val end = all.firstOrNull { it.at > time.at }?.at
+      when {
+        now < time.at -> SegmentFill(0f, dim = false)
+        end == null -> SegmentFill(1f, dim = false)
+        now >= end -> SegmentFill(1f, dim = true)
+        else -> SegmentFill((now - time.at).toFloat() / (end - time.at), dim = false)
+      }
     }
   }
 
