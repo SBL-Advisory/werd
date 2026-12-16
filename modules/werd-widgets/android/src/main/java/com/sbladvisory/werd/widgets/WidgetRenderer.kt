@@ -170,7 +170,7 @@ object WidgetRenderer {
         val width = box.px((box.widthOr(330) - WIDE_SIDES).toFloat())
         views.setImageViewBitmap(
           R.id.werd_w_segments,
-          Masks.segments(width, box.px(4f), box.px(3f), WidgetLogic.segments(snapshot, state, now), rtl),
+          Masks.segments(width, box.px(4f), box.px(3f), WidgetLogic.segments(snapshot, now), rtl),
         )
         paint.tint(views, R.id.werd_w_segments) { it.accent }
         cells(views, state, paint)
