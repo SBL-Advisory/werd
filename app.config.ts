@@ -7,8 +7,8 @@ import { AndroidConfig, withAndroidManifest, type ConfigPlugin } from 'expo/conf
 export const APP_ID = 'com.sbladvisory.werd';
 
 /**
- * The version name shown in the app and on Google Play. package.json is its
- * only source (`npm run version:bump`); EAS sets the version code.
+ * The version name shown in the app and in both stores. package.json is its
+ * only source (`npm run version:bump`); EAS sets the build number.
  */
 export const APP_VERSION = (
   JSON.parse(readFileSync(path.join(__dirname, 'package.json'), 'utf8')) as { version: string }
@@ -113,6 +113,44 @@ export const withStripUnusedAndroid: ConfigPlugin = (config) =>
     return mod;
   });
 
+/**
+ * The text of the location prompt. iOS shows it in the system dialog; the
+ * Arabic one reaches Arabic phones through `locales`.
+ */
+export const LOCATION_PURPOSE = {
+  en: 'Werd uses your location only to calculate prayer times and the Qibla direction.',
+  ar: 'يستعمل ورد موقعك فقط لحساب مواقيت الصلاة واتجاه القبلة.',
+} as const;
+
+/**
+ * Apple's required-reason APIs that React Native and the Expo libraries call,
+ * with the reasons Expo's own template declares. The libraries ship their own
+ * manifests, but Apple does not always read those from static pods, so the
+ * app declares them too. Werd tracks nobody and collects no data.
+ */
+export const IOS_PRIVACY_MANIFEST = {
+  NSPrivacyTracking: false,
+  NSPrivacyCollectedDataTypes: [],
+  NSPrivacyAccessedAPITypes: [
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults',
+      NSPrivacyAccessedAPITypeReasons: ['CA92.1'],
+    },
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp',
+      NSPrivacyAccessedAPITypeReasons: ['0A2A.1', '3B52.1', 'C617.1'],
+    },
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace',
+      NSPrivacyAccessedAPITypeReasons: ['E174.1', '85F4.1'],
+    },
+    {
+      NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime',
+      NSPrivacyAccessedAPITypeReasons: ['35F9.1'],
+    },
+  ],
+};
+
 const FONTS = 'node_modules/@expo-google-fonts';
 
 // Fonts are embedded at build time. On Android the family names below are the
@@ -202,6 +240,18 @@ export function buildAppConfig(
     ios: {
       bundleIdentifier: APP_ID,
       supportsTablet: true,
+      // The app is portrait only. An iPad app that does not support every
+      // orientation must opt out of Split View and Slide Over.
+      requireFullScreen: true,
+      // Werd uses no encryption beyond the system's, so uploads skip the
+      // export compliance question.
+      config: { usesNonExemptEncryption: false },
+      // Lets the system dialogs use the Arabic strings from `locales`.
+      infoPlist: { CFBundleAllowMixedLocalizations: true },
+      privacyManifests: IOS_PRIVACY_MANIFEST,
+    },
+    locales: {
+      ar: { ios: { NSLocationWhenInUseUsageDescription: LOCATION_PURPOSE.ar } },
     },
     android: {
       package: APP_ID,
@@ -242,11 +292,24 @@ export function buildAppConfig(
       [
         'expo-location',
         {
-          locationWhenInUsePermission:
-            'Werd uses your location only to calculate prayer times and the Qibla direction.',
+          locationWhenInUsePermission: LOCATION_PURPOSE.en,
+          // Werd reads the location only while open, and never motion or
+          // temporary full accuracy: leave those prompts out of the iOS app.
+          locationAlwaysAndWhenInUsePermission: false,
+          locationAlwaysPermission: false,
+          motionUsagePermission: false,
+          locationFullAccuracyPermission: false,
         },
       ],
-      ['expo-notifications', { icon: './assets/notification-icon.png', color: '#0F5B45' }],
+      [
+        'expo-notifications',
+        {
+          icon: './assets/notification-icon.png',
+          color: '#0F5B45',
+          // Local notifications only: no push entitlement in the iOS app.
+          enableRemoteNotifications: false,
+        },
+      ],
       'expo-background-task',
       [
         'expo-build-properties',

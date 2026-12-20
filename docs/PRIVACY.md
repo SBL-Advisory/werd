@@ -1,6 +1,6 @@
 # Werd privacy policy
 
-Last updated: 12 December 2026. [النسخة العربية أدناه](#سياسة-الخصوصية-لتطبيق-ورد).
+Last updated: 20 December 2026. [النسخة العربية أدناه](#سياسة-الخصوصية-لتطبيق-ورد).
 
 Werd (ورد) is a free app for prayer times, azkar and the Qibla, made by SBL Advisory. Its code is open at https://github.com/SBL-Advisory/werd.
 
@@ -36,6 +36,15 @@ Each of these is used only on the phone:
 
 The Qibla compass reads the phone's direction only; it does not keep your position for it.
 
+## On iPhone and iPad
+
+What Werd keeps, and what it does not do, is the same as above. The differences:
+
+- **Permissions.** Werd asks for two: your location while you use the app (for prayer times and the Qibla compass; optional, since you can choose a city instead) and notifications (optional). It never asks for your location in the background.
+- **Backups.** Werd does not send your data anywhere, but iOS includes the app's data in your own iPhone or iPad backup (to iCloud or to a computer), as it does for every app. The backup is yours and under your Apple account.
+- **Home screen widgets** are not part of the iPhone and iPad app yet.
+- **Deleting your data:** remove the app from your iPhone or iPad. A backup made earlier keeps its copy until that backup is deleted.
+
 ## Deleting your data
 
 To remove everything Werd has kept, uninstall it, or clear its storage in your phone's settings under Apps, then Werd.
@@ -56,7 +65,7 @@ If this policy changes, the new version is published here with a new date. For q
 
 # سياسة الخصوصية لتطبيق ورد
 
-آخر تحديث: 12 ديسمبر 2026.
+آخر تحديث: 20 ديسمبر 2026.
 
 ورد تطبيق مجاني لمواقيت الصلاة والأذكار والقبلة، من إعداد SBL Advisory. شيفرته مفتوحة على https://github.com/SBL-Advisory/werd.
 
@@ -91,6 +100,15 @@ If this policy changes, the new version is published here with a new date. For q
 - **إبقاء الهاتف مستيقظًا لحظات، ومعرفة حالة الشبكة:** تطلبهما مكتبات الجدولة في Android التي توصل التنبيهات في وقتها. ولا يرسل ورد شيئًا عبر الشبكة.
 
 وبوصلة القبلة تقرأ اتجاه الهاتف فقط، ولا تحفظ موقعك لأجلها.
+
+## على iPhone وiPad
+
+ما يحفظه ورد وما لا يفعله هو نفسه كما سبق. والفروق:
+
+- **الأذونات:** يطلب ورد إذنين: موقعك أثناء استعمال التطبيق (لمواقيت الصلاة وبوصلة القبلة، وهو اختياري لأنك تستطيع اختيار مدينة) والإشعارات (اختيارية). ولا يطلب موقعك في الخلفية أبدًا.
+- **النسخ الاحتياطي:** لا يرسل ورد بياناتك إلى أي مكان، لكن iOS يضم بيانات التطبيق إلى نسختك الاحتياطية لجهازك (على iCloud أو على حاسوب)، كما يفعل مع كل تطبيق. وهذه النسخة لك وتحت حسابك في Apple.
+- **أدوات الشاشة الرئيسية** ليست في تطبيق iPhone وiPad بعد.
+- **حذف بياناتك:** احذف التطبيق من جهازك. والنسخة الاحتياطية المأخوذة قبل ذلك تبقى فيها نسختها حتى تُحذف.
 
 ## حذف بياناتك
 

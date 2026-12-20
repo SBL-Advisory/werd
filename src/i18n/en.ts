@@ -61,7 +61,7 @@ export const en: DeepStrings<Strings> = {
     master: 'Prayer and azkar notifications',
     onboardingTitle: 'Prayer notifications',
     onboardingBody:
-      'Werd can alert you when each prayer time begins. You choose the prayers and can move each alert earlier or later. Android asks your permission to show them.',
+      'Werd can alert you when each prayer time begins. You choose the prayers and can move each alert earlier or later. Your phone asks your permission to show them.',
     turnOn: 'Turn on notifications',
     notNow: 'Not now',
     turnedOn: 'Notifications are on',
@@ -89,6 +89,8 @@ export const en: DeepStrings<Strings> = {
     reliability: 'On-time delivery',
     reliabilityBody:
       'Android may delay notifications to save battery. These settings help them arrive on time.',
+    reliabilityBodyIos:
+      'Werd schedules your alerts a week ahead on the phone. Open it at least once a week so they keep coming.',
     permissionOn: 'Notifications are allowed.',
     permissionOff: 'Notifications are not allowed.',
     allow: 'Allow notifications',
@@ -234,6 +236,8 @@ export const en: DeepStrings<Strings> = {
     privacyData:
       'Werd collects no personal data. Your location, settings and azkar progress stay on your phone.',
     privacyNone: 'No account, no ads, no analytics and no backups.',
+    privacyNoneIos:
+      "No account, no ads and no analytics. Werd's data goes nowhere but your own iPhone or iPad backup.",
     privacyLink: 'Read the privacy policy',
     sourcesTitle: 'Sources',
     sourcesBody:

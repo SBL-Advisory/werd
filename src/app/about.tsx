@@ -1,7 +1,7 @@
 import * as Application from 'expo-application';
 import { useTranslation } from 'react-i18next';
 import * as Clipboard from 'expo-clipboard';
-import { Alert, Linking } from 'react-native';
+import { Alert, Linking, Platform } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { HEADER_EDGES, Screen } from '@/components/screen';
@@ -27,7 +27,9 @@ export default function AboutScreen() {
     <Screen edges={HEADER_EDGES}>
       <Section title={t('about.privacyTitle')}>
         <AppText>{t('about.privacyData')}</AppText>
-        <AppText color="muted">{t('about.privacyNone')}</AppText>
+        <AppText color="muted">
+          {t(Platform.OS === 'ios' ? 'about.privacyNoneIos' : 'about.privacyNone')}
+        </AppText>
         <ListRow
           {...link}
           title={t('about.privacyLink')}
@@ -51,7 +53,7 @@ export default function AboutScreen() {
         <AppText color="muted">
           {t('about.version', {
             version: Application.nativeApplicationVersion ?? '-',
-            // The Play version code, which tells two builds of one version apart.
+            // The build number (Play version code, App Store build), which tells two builds of one version apart.
             build: Application.nativeBuildVersion ?? '-',
           })}
         </AppText>
