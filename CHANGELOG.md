@@ -10,7 +10,7 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ### Added
 
-- The iPhone and iPad app, ready for TestFlight and the App Store (#58)
+- The iPhone app, ready for TestFlight and the App Store (#58)
 
 ## [0.1.1] - 2026-12-16
 

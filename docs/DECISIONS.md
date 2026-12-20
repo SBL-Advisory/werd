@@ -7,8 +7,8 @@ Each entry: the decision, why, and what would change it. Newest first within eac
 | Decision | Why |
 |---|---|
 | Name **Werd / ورد**, Android package `com.sbladvisory.werd` | Owner's choice. The package ID is permanent after the first Google Play upload |
-| Android first, then iOS on iPhone and iPad (2026-12-20). The first iOS release has no home screen widgets | Android went to Google Play first. iOS widgets need WidgetKit in Swift, a separate piece of work; the app hides the widget settings where the native module is missing |
-| iOS is built, signed and uploaded by EAS in the cloud, and tested from TestFlight on the owner's iPhone and iPad | There is no Mac, so no simulator or Xcode; a release build on real devices is also what Apple reviews |
+| Android first, then iOS on iPhone (2026-12-20). The first iOS release has no home screen widgets | Android went to Google Play first. iOS widgets need WidgetKit in Swift, a separate piece of work; the app hides the widget settings where the native module is missing |
+| iOS is built, signed and uploaded by EAS in the cloud, and tested from TestFlight on the owner's iPhone | There is no Mac, so no simulator or Xcode; a release build on real devices is also what Apple reviews |
 | Free: no ads, purchases, accounts, analytics or backend | Spec and owner's decision |
 | On iOS the app's data stays in the user's own device backup, and the privacy policy and About screen say so | iOS backs up every app's data unless the app marks each file itself. Excluding it needs native code for little gain: the backup belongs to the user and Werd sends nothing |
 | Production builds have no internet permission | The app provably cannot upload location. Cost: no over-the-air updates, everything is bundled |
@@ -83,7 +83,7 @@ Each entry: the decision, why, and what would change it. Newest first within eac
 | True north comes from the magnetic heading plus the declination from the bundled World Magnetic Model 2025, at the saved location | Android's own true heading in expo-location needs a fresh GPS fix and location access; a city chosen by hand would get no compass. The model is public domain and works offline until 2030 |
 | The compass eases toward each reading on a timer instead of averaging readings | Readings only arrive when the heading moves about 2 degrees, so per-reading averaging stopped short of the true heading when the phone was held still (seen on the emulator) |
 | Within 5 degrees of the Qibla the screen says the phone faces it | Phone compasses are rarely better than a few degrees; a tighter target would flicker |
-| The iOS app supports iPad, in portrait only and full screen (`requireFullScreen`) | Owner's choice. Apple requires an iPad app that does not support every orientation to opt out of Split View and Slide Over. Apple does not allow iPad support to be dropped once released |
+| The iOS app is for iPhone only (`supportsTablet: false`) | Owner's choice on 2026-12-20. An iPad can still install it from the App Store and runs it as an iPhone app, so Apple's review and the listing need no iPad layout or screenshots. iPad support can be added in a later version; once added it cannot be removed |
 | The iOS app has no push entitlement (`enableRemoteNotifications: false`) and asks only for location while in use. The plugins' "always", motion and full-accuracy prompts are removed | Werd schedules local notifications only and reads the location only while open. Apple questions prompts an app never shows |
 | iOS notifications ask for the default sound in their content; Android leaves the sound to the channel | iOS plays no sound for a local notification unless its content asks for one |
 | The notification settings show the exact-timing and battery rows on Android only (`HAS_TIMING_CONTROLS`) | iOS has neither setting and delivers scheduled local notifications on time |

@@ -40,10 +40,9 @@ describe('buildAppConfig', () => {
     expect(() => assertReleasableContent(signed())).not.toThrow();
   });
 
-  it('sets up the iOS app for iPhone and iPad, portrait and full screen', () => {
+  it('makes the iOS app for iPhone only', () => {
     const ios = buildAppConfig(undefined).ios;
-    expect(ios?.supportsTablet).toBe(true);
-    expect(ios?.requireFullScreen).toBe(true);
+    expect(ios?.supportsTablet).toBe(false);
     expect(ios?.config?.usesNonExemptEncryption).toBe(false);
     expect(ios?.privacyManifests?.NSPrivacyTracking).toBe(false);
   });

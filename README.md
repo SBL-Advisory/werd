@@ -1,6 +1,6 @@
 # Werd (ورد)
 
-A daily portion of remembrance and worship. A free, offline, Arabic-first app for Android, iPhone and iPad, for prayer times, daily Azkar and the Qibla. No ads, accounts, tracking or backend.
+A daily portion of remembrance and worship. A free, offline, Arabic-first app for Android and iPhone, for prayer times, daily Azkar and the Qibla. No ads, accounts, tracking or backend.
 
 Status: in development. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
@@ -43,7 +43,7 @@ Cloud builds use EAS (project `werd`, account `sbl-advisory`; profiles in `eas.j
 
 ### iOS
 
-There is no Mac in this project: EAS builds and signs the iOS app in the cloud, and it is tested from TestFlight on an iPhone and an iPad. The first time, EAS asks for the Apple ID (with its two-factor code) and creates the certificate, the provisioning profile and the App Store Connect key itself.
+There is no Mac in this project: EAS builds and signs the iOS app in the cloud, and it is tested from TestFlight on an iPhone. The iOS app is for iPhone only. The first time, EAS asks for the Apple ID (with its two-factor code) and creates the certificate, the provisioning profile and the App Store Connect key itself.
 
 ```bash
 npx eas-cli@latest build -p ios --profile production   # the App Store build; needs signed-off content, like Android

@@ -239,10 +239,9 @@ export function buildAppConfig(
     userInterfaceStyle: 'automatic',
     ios: {
       bundleIdentifier: APP_ID,
-      supportsTablet: true,
-      // The app is portrait only. An iPad app that does not support every
-      // orientation must opt out of Split View and Slide Over.
-      requireFullScreen: true,
+      // iPhone only. On an iPad the App Store still offers it, shown as an
+      // iPhone app.
+      supportsTablet: false,
       // Werd uses no encryption beyond the system's, so uploads skip the
       // export compliance question.
       config: { usesNonExemptEncryption: false },

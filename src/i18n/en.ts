@@ -237,7 +237,7 @@ export const en: DeepStrings<Strings> = {
       'Werd collects no personal data. Your location, settings and azkar progress stay on your phone.',
     privacyNone: 'No account, no ads, no analytics and no backups.',
     privacyNoneIos:
-      "No account, no ads and no analytics. Werd's data goes nowhere but your own iPhone or iPad backup.",
+      "No account, no ads and no analytics. Werd's data goes nowhere but your own iPhone backup.",
     privacyLink: 'Read the privacy policy',
     sourcesTitle: 'Sources',
     sourcesBody:

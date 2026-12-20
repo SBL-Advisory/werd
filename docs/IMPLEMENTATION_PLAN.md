@@ -180,15 +180,15 @@ One pull request from `main` (issue #49), not stacked. The owner approved the mo
 - [ ] On a device: the five widgets in Arabic and English, light and dark and following the phone, at several transparencies, on Samsung's launcher, and with large system text
 
 ### Step 15 - iOS and the App Store
-Issue #58, from `main`. The owner has an Apple Developer account, an iPhone and an iPad, and no Mac: EAS builds and signs in the cloud and TestFlight is the test path. iPhone and iPad, no widgets in the first release.
+Issue #58, from `main`. The owner has an Apple Developer account, an iPhone, and no Mac: EAS builds and signs in the cloud and TestFlight is the test path. iPhone only, no widgets in the first release.
 
-- [x] iOS app config: iPad in portrait and full screen, no push entitlement, only the when-in-use location prompt (in Arabic too), export compliance, privacy manifest
+- [x] iOS app config: iPhone only, no push entitlement, only the when-in-use location prompt (in Arabic too), export compliance, privacy manifest
 - [x] Notification settings without Android wording on iOS; the default sound on iOS alerts
-- [x] Privacy policy and About screen: an iPhone and iPad section, and the device backup
-- [ ] Apple setup (owner): accept the agreements in App Store Connect, two-factor authentication on the Apple ID, TestFlight installed on the iPhone and iPad
+- [x] Privacy policy and About screen: an iPhone section, and the device backup
+- [ ] Apple setup (owner): accept the agreements in App Store Connect, two-factor authentication on the Apple ID, TestFlight installed on the iPhone
 - [ ] First build and upload: `npx eas-cli@latest build -p ios --profile production`, then `npx eas-cli@latest submit -p ios --latest`. Put the app's Apple ID from App Store Connect into `eas.json` as `submit.production.ios.ascAppId`
-- [ ] TestFlight internal group with the owner; install on both devices
-- [ ] Device test on the iPhone and the iPad, in Arabic and English, light and dark:
+- [ ] TestFlight internal group with the owner; install on the iPhone
+- [ ] Device test on the iPhone, in Arabic and English, light and dark:
   - onboarding, with the location prompt in the phone's language, refusing location and choosing a city
   - the language switch reloads and flips the layout
   - fonts: Noto Kufi Arabic at regular, medium and bold; Amiri in the azkar
@@ -198,8 +198,7 @@ Issue #58, from `main`. The owner has an Apple Developer account, an iPhone and 
   - reader, counter, favourites, My Werd, copy and share
   - no widget section in Settings; the version and build on About
   - airplane mode, large text, VoiceOver, the Dynamic Island and home indicator
-  - on the iPad: the centred column, portrait, no stretched screens
-- [ ] App Store listing from `store/APP_STORE_GUIDE.md` in the private content repo (owner): name, subtitle, description and keywords in both languages, 4+, free, privacy and support URLs, "Data not collected", the content rights answer, iPhone 6.9-inch and iPad 13-inch screenshots, review notes
+- [ ] App Store listing from `store/APP_STORE_GUIDE.md` in the private content repo (owner): name, subtitle, description and keywords in both languages, 4+, free, privacy and support URLs, "Data not collected", the content rights answer, iPhone 6.9-inch screenshots, review notes
 - [ ] Submit for review with a manual release, release, tag the commit
 - [ ] Later: WidgetKit home and lock screen widgets (see Step 9)
 
