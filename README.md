@@ -1,6 +1,6 @@
 # Werd (ورد)
 
-A daily portion of remembrance and worship. A free, offline, Arabic-first Android app for prayer times, daily Azkar and the Qibla. No ads, accounts, tracking or backend.
+A daily portion of remembrance and worship. A free, offline, Arabic-first app for Android and iPhone, for prayer times, daily Azkar and the Qibla. No ads, accounts, tracking or backend.
 
 Status: in development. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
@@ -40,6 +40,17 @@ Cloud builds use EAS (project `werd`, account `sbl-advisory`; profiles in `eas.j
 
 - `npx eas-cli@latest build -p android --profile preview` makes an installable APK for testing. It keeps the internet permission and skips the release gate.
 - `npx eas-cli@latest build -p android --profile production` makes the Play app bundle. It needs signed-off content, and EAS sets the version code and holds the upload key.
+
+### iOS
+
+There is no Mac in this project: EAS builds and signs the iOS app in the cloud, and it is tested from TestFlight on an iPhone. The iOS app is for iPhone only. The first time, EAS asks for the Apple ID (with its two-factor code) and creates the certificate, the provisioning profile and the App Store Connect key itself.
+
+```bash
+npx eas-cli@latest build -p ios --profile production   # the App Store build; needs signed-off content, like Android
+npx eas-cli@latest submit -p ios --latest              # uploads it to App Store Connect, then to TestFlight
+```
+
+The first `submit` asks for the App Store Connect app. Once it exists, put its Apple ID (App Store Connect, App Information) into `eas.json` as `submit.production.ios.ascAppId`. EAS raises the iOS build number on each production build, as it does the Play version code. The iOS app has no home screen widgets yet.
 
 ### Versions and the changelog
 

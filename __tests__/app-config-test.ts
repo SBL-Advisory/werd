@@ -1,6 +1,7 @@
 import {
   assertReleasableContent,
   buildAppConfig,
+  LOCATION_PURPOSE,
   stripUnused,
   UNUSED_COMPONENTS,
   UNUSED_PERMISSIONS,
@@ -37,6 +38,38 @@ describe('buildAppConfig', () => {
       buildAppConfig('production', () => ({ placeholder: false, signedOff: false })),
     ).toThrow('not signed off');
     expect(() => assertReleasableContent(signed())).not.toThrow();
+  });
+
+  it('makes the iOS app for iPhone only', () => {
+    const ios = buildAppConfig(undefined).ios;
+    expect(ios?.supportsTablet).toBe(false);
+    expect(ios?.config?.usesNonExemptEncryption).toBe(false);
+    expect(ios?.privacyManifests?.NSPrivacyTracking).toBe(false);
+  });
+
+  it('asks for no iOS push entitlement and only the when-in-use location prompt', () => {
+    const plugins = buildAppConfig(undefined).plugins ?? [];
+    const options = (name: string) =>
+      (
+        plugins.find((p) => Array.isArray(p) && p[0] === name) as [string, Record<string, unknown>]
+      )[1];
+    expect(options('expo-notifications').enableRemoteNotifications).toBe(false);
+    const location = options('expo-location');
+    expect(location.locationWhenInUsePermission).toBe(LOCATION_PURPOSE.en);
+    for (const key of [
+      'locationAlwaysAndWhenInUsePermission',
+      'locationAlwaysPermission',
+      'motionUsagePermission',
+      'locationFullAccuracyPermission',
+    ]) {
+      expect(location[key]).toBe(false);
+    }
+  });
+
+  it('shows the location prompt in Arabic on Arabic iPhones', () => {
+    expect(buildAppConfig(undefined).locales).toEqual({
+      ar: { ios: { NSLocationWhenInUseUsageDescription: LOCATION_PURPOSE.ar } },
+    });
   });
 
   it('does not check content for development builds', () => {

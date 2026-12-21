@@ -6,6 +6,19 @@ import { CHANNELS, type Translate } from './domain/content';
 import type { NotificationScheduler } from './domain/reconcile';
 
 /**
+ * Whether the phone has the timing controls Werd explains: exact alarms and
+ * battery optimization. Android only; iOS delivers a scheduled local
+ * notification on time and has neither setting.
+ */
+export const HAS_TIMING_CONTROLS = Platform.OS === 'android';
+
+/**
+ * iOS plays no sound for a local notification unless its content asks for
+ * one. On Android the channel decides the sound, so nothing is added there.
+ */
+const SOUND = Platform.OS === 'ios' ? { sound: 'default' } : {};
+
+/**
  * expo-notifications on Android (checked in its source, version 58):
  * - a date trigger uses `setExactAndAllowWhileIdle` when exact alarms are
  *   allowed and `setAndAllowWhileIdle` otherwise, which idle mode may defer;
@@ -23,7 +36,7 @@ export const expoScheduler: NotificationScheduler = {
   async schedule(request, signature) {
     await Notifications.scheduleNotificationAsync({
       identifier: request.id,
-      content: { title: request.title, body: request.body, data: { signature } },
+      content: { title: request.title, body: request.body, data: { signature }, ...SOUND },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: request.fireAt,
@@ -114,7 +127,7 @@ export async function sendTestNotification(t: Translate): Promise<void> {
   await ensureChannels(t);
   await Notifications.scheduleNotificationAsync({
     identifier: 'test',
-    content: { title: t('notifications.testTitle'), body: t('notifications.testBody') },
+    content: { title: t('notifications.testTitle'), body: t('notifications.testBody'), ...SOUND },
     trigger: { channelId: CHANNELS.prayers },
   });
 }

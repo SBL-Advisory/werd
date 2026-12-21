@@ -20,6 +20,7 @@ import {
   type Reminder,
   type ReminderKey,
 } from '@/features/notifications/domain/preferences';
+import { HAS_TIMING_CONTROLS } from '@/features/notifications/platform';
 import { useNotificationActions } from '@/features/notifications/use-notification-actions';
 import { formatTime } from '@/features/prayer/domain/format';
 import { PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
@@ -172,7 +173,14 @@ export default function NotificationSettings() {
         </>
       ) : null}
 
-      <Section title={t('notifications.reliability')} body={t('notifications.reliabilityBody')}>
+      <Section
+        title={t('notifications.reliability')}
+        body={t(
+          HAS_TIMING_CONTROLS
+            ? 'notifications.reliabilityBody'
+            : 'notifications.reliabilityBodyIos',
+        )}
+      >
         <AppText>
           {actions.permission === 'granted'
             ? t('notifications.permissionOn')
@@ -191,24 +199,28 @@ export default function NotificationSettings() {
             }
           />
         ) : null}
-        {actions.exact !== null ? (
-          <AppText>
-            {actions.exact ? t('notifications.exactOn') : t('notifications.exactOff')}
-          </AppText>
+        {HAS_TIMING_CONTROLS ? (
+          <>
+            {actions.exact !== null ? (
+              <AppText>
+                {actions.exact ? t('notifications.exactOn') : t('notifications.exactOff')}
+              </AppText>
+            ) : null}
+            {actions.exact === false ? (
+              <Button
+                label={t('notifications.allowExact')}
+                kind="secondary"
+                onPress={() => void actions.allowExact()}
+              />
+            ) : null}
+            <AppText color="muted">{t('notifications.battery')}</AppText>
+            <Button
+              label={t('notifications.openBattery')}
+              kind="secondary"
+              onPress={() => void actions.openBattery()}
+            />
+          </>
         ) : null}
-        {actions.exact === false ? (
-          <Button
-            label={t('notifications.allowExact')}
-            kind="secondary"
-            onPress={() => void actions.allowExact()}
-          />
-        ) : null}
-        <AppText color="muted">{t('notifications.battery')}</AppText>
-        <Button
-          label={t('notifications.openBattery')}
-          kind="secondary"
-          onPress={() => void actions.openBattery()}
-        />
         {actions.scheduled !== null ? (
           <AppText variant="small" color="muted">
             {t('notifications.scheduled', { count: String(actions.scheduled) })}
