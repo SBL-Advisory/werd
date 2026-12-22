@@ -57,8 +57,8 @@ object WidgetUpdater {
       cancel(context)
       return
     }
-    // Minute redraws only while a prayer widget has a countdown to show: a
-    // widget asking to open the app has nothing that changes each minute.
+    // Regular redraws only while a prayer widget has a countdown to show: a
+    // widget asking to open the app has nothing that changes in between.
     val countdown = prayerPlaced && snapshot?.let { WidgetLogic.stateAt(it, now) } != null
     val nextChange =
       listOfNotNull(
@@ -66,7 +66,7 @@ object WidgetUpdater {
           if (azkarPlaced) azkar?.let { AzkarLogic.nextChange(it, now) } else null,
         )
         .minOrNull()
-    scheduleNext(context, nextChange, now, exact, minuteTicks = exact && countdown)
+    scheduleNext(context, WidgetLogic.nextRedraw(now, nextChange, countdown, exact), exact)
   }
 
   /** The size the launcher gives a placed widget on a phone held upright: its narrowest and tallest. */
@@ -89,17 +89,14 @@ object WidgetUpdater {
   }
 
   /**
-   * The next redraw. A non-waking alarm: while the screen is off nothing is
-   * shown, so the alarm waits and fires as soon as the phone wakes. With a
-   * countdown in minute text, that is each minute. Otherwise only when what
-   * a widget shows changes: exactly where allowed, else within
-   * [FALLBACK_WINDOW_MS] (a plain inexact alarm may come an hour late; the
-   * prayer countdown then runs on Android's chronometer).
+   * The next redraw, at [at]. A non-waking alarm: while the screen is off
+   * nothing is shown, so the alarm waits and fires as soon as the phone wakes.
+   * Exactly where allowed, else within [FALLBACK_WINDOW_MS] (a plain inexact
+   * alarm may come an hour late).
    */
-  private fun scheduleNext(context: Context, nextChange: Long?, now: Long, exact: Boolean, minuteTicks: Boolean) {
+  private fun scheduleNext(context: Context, at: Long?, exact: Boolean) {
     val alarms = context.getSystemService(AlarmManager::class.java) ?: return
     val pending = tickIntent(context)
-    val at = if (minuteTicks) WidgetLogic.nextMinute(now) else nextChange
     if (at == null) {
       alarms.cancel(pending)
       return
@@ -112,9 +109,10 @@ object WidgetUpdater {
         // Exact alarms were turned off since the check: fall through.
       }
     }
-    alarms.setWindow(AlarmManager.RTC, nextChange ?: at, FALLBACK_WINDOW_MS, pending)
+    alarms.setWindow(AlarmManager.RTC, at, FALLBACK_WINDOW_MS, pending)
   }
 
+  /** The shortest window Android honours. */
   private const val FALLBACK_WINDOW_MS = 10 * 60 * 1000L
 
   private fun cancel(context: Context) {

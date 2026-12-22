@@ -9,6 +9,7 @@ import { Card } from '@/components/card';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { placeLabel } from '@/features/location/place';
+import { ExactTimingNotice } from '@/features/notifications/components/exact-timing-notice';
 import { useNotificationPermission } from '@/features/notifications/use-notification-actions';
 import { NextPrayerCard } from '@/features/prayer/components/next-prayer-card';
 import { PrayerList } from '@/features/prayer/components/prayer-list';
@@ -95,6 +96,8 @@ export default function PrayerScreen() {
       </View>
 
       {day.next ? <NextPrayerCard next={day.next} now={now} timeZone={location.timeZone} /> : null}
+
+      {alerts ? <ExactTimingNotice /> : null}
 
       <PrayerList
         times={day.schedule.times}

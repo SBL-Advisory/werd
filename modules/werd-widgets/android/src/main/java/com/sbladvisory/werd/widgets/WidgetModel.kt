@@ -71,6 +71,9 @@ data class WidgetState(
 /** How long after a prayer begins the widget says so, before counting to the next. */
 const val SINCE_MS = 30 * 60 * 1000L
 
+/** How soon the bar may move again without exact alarms; Android adds up to 10 minutes. */
+const val INEXACT_STEP_MS = 5 * 60 * 1000L
+
 private const val SUNRISE = "sunrise"
 
 const val DATE_HIJRI = "hijri"
@@ -216,4 +219,15 @@ object WidgetLogic {
 
   /** The start of the next whole minute, when the countdown text changes. */
   fun nextMinute(now: Long): Long = (now / 60_000 + 1) * 60_000
+
+  /**
+   * When to redraw next. With a [countdown] on show, each minute where exact
+   * alarms are allowed. Where they are not, Android's chronometer ticks by
+   * itself but the progress bar does not, so a redraw every few minutes moves
+   * it. Never later than [nextChange]; null when nothing is left to change.
+   */
+  fun nextRedraw(now: Long, nextChange: Long?, countdown: Boolean, exact: Boolean): Long? {
+    val tick = if (!countdown) null else if (exact) nextMinute(now) else now + INEXACT_STEP_MS
+    return listOfNotNull(tick, nextChange).minOrNull()
+  }
 }
