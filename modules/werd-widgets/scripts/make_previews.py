@@ -36,7 +36,7 @@ def picture(name, color):
 SHOWN = {'visibility': None}
 
 def prayer_values(size):
-    v = {
+    v = {} if size == 'row' else {
         'werd_w_label': text('next', {'small': 'on_accent_muted', 'wide': 'muted', 'large': 'on_accent_muted'}[size]),
         'werd_w_name': text('asr', 'accent' if size == 'wide' else 'on_accent'),
         'werd_w_time': text('t_asr', 'ink' if size == 'wide' else 'on_accent'),
@@ -50,12 +50,12 @@ def prayer_values(size):
             'large': text('gregorian', 'ink'),
         }[size],
         'werd_w_date2': text('date_small', 'muted'),
-        f'werd_w_cell_bg_{NEXT}': SHOWN,
     }
+    v[f'werd_w_cell_bg_{NEXT}'] = SHOWN
     for i, p in enumerate(PRAYERS):
         hl = i == NEXT
         passed = i < NEXT
-        if size == 'wide':
+        if size in ('wide', 'row'):
             c = 'on_accent' if hl else ('muted' if passed else 'ink')
             v[f'werd_w_cell_name_{i}'] = text(p, c)
             v[f'werd_w_cell_time_{i}'] = text(f's_{p}', c)
@@ -175,7 +175,7 @@ def drawings():
     ], mirrored=False)  # clockwise in both directions, as the widget draws it
 
 drawings()
-for size in ['small', 'wide', 'large']:
+for size in ['small', 'wide', 'row', 'large']:
     build(f'werd_widget_{size}', f'werd_widget_{size}_preview', prayer_values(size))
 for size in ['small', 'wide']:
     build(f'werd_azkar_{size}', f'werd_azkar_{size}_preview', azkar_values(size))

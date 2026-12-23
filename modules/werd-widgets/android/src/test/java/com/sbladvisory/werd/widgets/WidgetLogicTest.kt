@@ -159,6 +159,24 @@ class WidgetLogicTest {
     assertNull(WidgetLogic.nextRedraw(800 * MIN, null, countdown = false, exact = false))
   }
 
+  @Test
+  fun leavesSunriseOutOfTheRowsOnlyWhenAsked() {
+    val now = 350 * MIN
+    val shown = WidgetLogic.stateAt(snapshot(), now)!!
+    val hidden = WidgetLogic.stateAt(snapshot().copy(showSunrise = false), now)!!
+    assertEquals(listOf("fajr", "sunrise", "dhuhr", "asr", "maghrib", "isha"), shown.rows.map { it.time.prayer })
+    assertEquals(listOf("fajr", "dhuhr", "asr", "maghrib", "isha"), hidden.rows.map { it.time.prayer })
+    // Nothing else moves: the same prayer is next, as far along the way to it.
+    assertEquals(shown.focus, hidden.focus)
+    assertEquals(shown.progress, hidden.progress)
+    assertEquals(Status.NEXT, hidden.rows[1].status)
+  }
+
+  @Test
+  fun onlyTheOneRowWidgetGoesWithoutMinuteRedraws() {
+    assertEquals(listOf(WidgetSize.ROW), WidgetSize.values().filter { !it.countsDown })
+  }
+
   private val dated = Day(0, "Sunday, March 8, 2026", "Mar 8, 2026", "Ramadan 19, 1447 AH", emptyList())
 
   @Test

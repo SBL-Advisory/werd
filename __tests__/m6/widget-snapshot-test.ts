@@ -43,7 +43,7 @@ const NAMES = Object.fromEntries(PRAYER_NAMES.map((p) => [p, p.toUpperCase()])) 
   string
 >;
 
-function build(language: 'ar' | 'en', now = new Date('2026-12-12T10:00:00Z')) {
+function build(language: 'ar' | 'en', now = new Date('2026-12-12T10:00:00Z'), showSunrise = true) {
   return buildWidgetSnapshot({
     provider: adhanProvider,
     location: CAIRO,
@@ -53,6 +53,7 @@ function build(language: 'ar' | 'en', now = new Date('2026-12-12T10:00:00Z')) {
     theme: 'system',
     place: 'Cairo',
     dateDisplay: 'hijri',
+    showSunrise,
     appearance: widgetAppearance('teal', 40),
     names: NAMES,
     labels: LABELS,
@@ -83,6 +84,14 @@ describe('widget snapshot', () => {
     for (const t of day.times) {
       expect(t.at).toBeGreaterThanOrEqual(day.startsAt);
       expect(t.time).toMatch(/^\d{1,2}:\d{2}\s?(AM|PM)$/);
+    }
+  });
+
+  it('says whether to show sunrise, and holds its time either way', () => {
+    for (const show of [true, false]) {
+      const snapshot = build('en', undefined, show);
+      expect(snapshot.showSunrise).toBe(show);
+      expect(snapshot.days[1]!.times.map((t) => t.prayer)).toContain('sunrise');
     }
   });
 

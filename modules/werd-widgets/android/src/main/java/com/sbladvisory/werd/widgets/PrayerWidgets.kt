@@ -24,6 +24,8 @@ class PrayerWidgetSmall : WerdWidgetBase()
 
 class PrayerWidgetWide : WerdWidgetBase()
 
+class PrayerWidgetRow : WerdWidgetBase()
+
 class PrayerWidgetLarge : WerdWidgetBase()
 
 class AzkarWidgetSmall : WerdWidgetBase()

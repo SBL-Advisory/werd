@@ -2,7 +2,9 @@ package com.sbladvisory.werd.widgets
 
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** How a stored snapshot's colour and transparency are read, above all one an older app wrote. */
@@ -98,5 +100,20 @@ class SnapshotAppearanceTest {
     assertEquals(100, read("""{"appearance": {"transparency": 250}}""").transparency)
     assertEquals(0, read("""{"appearance": {"transparency": -5}}""").transparency)
     assertEquals(0, read("""{"appearance": {"transparency": "x"}}""").transparency)
+  }
+
+  private fun prayer(extra: String) =
+    SnapshotStore.parse(
+      JSONObject(
+        """{"version":1,"rtl":false,"theme":"system","place":"Cairo","days":[]$extra,"labels":{"next":"","until":"",
+          "since":"","lessThanMinute":"","hourUnit":"","minuteUnit":"","passed":"","now":"","stale":""}}"""
+      )
+    )!!
+
+  @Test
+  fun showsSunriseUnlessTheSnapshotSaysNot() {
+    assertTrue("an older app wrote no such field", prayer("").showSunrise)
+    assertTrue(prayer(""","showSunrise":true""").showSunrise)
+    assertFalse(prayer(""","showSunrise":false""").showSunrise)
   }
 }

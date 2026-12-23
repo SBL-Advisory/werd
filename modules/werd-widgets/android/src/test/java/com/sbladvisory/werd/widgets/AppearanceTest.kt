@@ -55,6 +55,9 @@ class AppearanceTest {
     assertFalse(WidgetFit.smallShowsBar(110))
     assertFalse(WidgetFit.wideShowsFooter(120))
     assertTrue(WidgetFit.wideShowsFooter(170))
+    assertTrue(WidgetFit.rowPadsCells(0))
+    assertTrue(WidgetFit.rowPadsCells(80))
+    assertFalse(WidgetFit.rowPadsCells(50))
     assertFalse(WidgetFit.largeShowsHeader(250))
     assertTrue(WidgetFit.largeShowsHeader(360))
   }

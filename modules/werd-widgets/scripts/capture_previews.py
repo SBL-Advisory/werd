@@ -6,7 +6,8 @@ emulator with the app installed and its widget list open on Werd's section,
 in the language wanted. For English:
 
     python capture_previews.py drawable-nodpi "Next prayer=werd_widget_small" \
-      "Prayer times=werd_widget_wide" "Prayer times, full day=werd_widget_large" \
+      "Prayer times=werd_widget_wide" "Prayer times, one row=werd_widget_row" \
+      "Prayer times, full day=werd_widget_large" \
       "Azkar now=werd_azkar_small" "Daily azkar=werd_azkar_wide"
 
 and for Arabic `drawable-ar-nodpi` with the Arabic labels. Each argument maps
@@ -44,7 +45,7 @@ for step in range(12):
     height = shot.size[1]
     for i, (kind, b, n) in enumerate(ns):
         # Only previews fully on screen, clear of the search bar and the tabs below.
-        if kind != 'p' or b[3] - b[1] < height // 12 or b[1] < height * 0.23 or b[3] > height * 0.9: continue
+        if kind != 'p' or b[3] - b[1] < height // 40 or b[1] < height * 0.23 or b[3] > height * 0.9: continue
         label = next((x[2] for x in ns[i + 1:] if x[0] == 'd'), '')
         if label not in NAMES or label in done: continue
         crop = shot.crop(tuple(b))

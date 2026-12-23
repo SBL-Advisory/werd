@@ -8,6 +8,7 @@ import { OptionRow } from '@/components/option-row';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Stepper } from '@/components/stepper';
+import { ToggleRow } from '@/components/toggle-row';
 import {
   clampTransparency,
   WIDGET_TRANSPARENCY_MAX,
@@ -18,7 +19,13 @@ import { useSettings } from '@/state/settings-store';
 import type { WidgetDate } from '@/state/settings-types';
 import { space } from '@/theme/theme';
 
-import { WerdWidgets } from '../../modules/werd-widgets';
+import { WerdWidgets, type WidgetKind } from '../../modules/werd-widgets';
+
+const WIDGET_KINDS: { kind: WidgetKind; key: 'addPrayer' | 'addPrayerRow' | 'addAzkar' }[] = [
+  { kind: 'prayer', key: 'addPrayer' },
+  { kind: 'prayerRow', key: 'addPrayerRow' },
+  { kind: 'azkar', key: 'addAzkar' },
+];
 
 const WIDGET_DATES: {
   value: WidgetDate;
@@ -30,11 +37,12 @@ const WIDGET_DATES: {
   { value: 'none', key: 'dateNone' },
 ];
 
-/** The home screen widgets: adding them, the date they show and their transparency. */
+/** The home screen widgets: adding them, the date and times they show, and their transparency. */
 export default function WidgetSettingsScreen() {
   const { t } = useTranslation();
   const setSetting = useSettings((s) => s.setSetting);
   const widgetDate = useSettings((s) => s.widgetDate);
+  const widgetSunrise = useSettings((s) => s.widgetSunrise);
   const widgetTransparency = clampTransparency(useSettings((s) => s.widgetTransparency));
   const { failed, run } = useAsyncAction();
 
@@ -47,10 +55,10 @@ export default function WidgetSettingsScreen() {
     <Screen edges={HEADER_EDGES}>
       <AppText color="muted">{t('widgets.body')}</AppText>
       <View style={styles.buttons}>
-        {(['prayer', 'azkar'] as const).map((kind) => (
+        {WIDGET_KINDS.map(({ kind, key }) => (
           <Button
             key={kind}
-            label={t(kind === 'prayer' ? 'widgets.addPrayer' : 'widgets.addAzkar')}
+            label={t(`widgets.${key}`)}
             kind="secondary"
             onPress={() => {
               if (!WerdWidgets?.requestPinWidget(kind)) Alert.alert(t('widgets.manual'));
@@ -75,6 +83,13 @@ export default function WidgetSettingsScreen() {
           ))}
         </View>
       </Section>
+
+      <ToggleRow
+        label={t('widgets.sunrise')}
+        detail={t('widgets.sunriseNote')}
+        value={widgetSunrise}
+        onChange={(value) => void run(() => setSetting('widgetSunrise', value))}
+      />
 
       <View style={styles.options}>
         <Stepper

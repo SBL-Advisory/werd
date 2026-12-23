@@ -55,6 +55,7 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
           language: settings.language,
           theme: settings.theme,
           widgetDate: settings.widgetDate,
+          widgetSunrise: settings.widgetSunrise,
           color: settings.color,
           widgetTransparency: settings.widgetTransparency,
         }),

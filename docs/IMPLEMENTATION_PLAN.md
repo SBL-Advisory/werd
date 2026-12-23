@@ -228,7 +228,7 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Widgets: Cobalt, the app's own palette, is the first widget colour and the default, with its progress in turquoise. Green and the nine others stay as choices and draw their progress in their accent
 - [x] The wide prayer widget's bar is one line from the previous prayer to the next, as in the small and large widgets
 - [x] Widget previews rebuilt by `make_previews.py` in Cobalt, with the one bar
-- [ ] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`, in English and Arabic: they still show green and the split bar
+- [x] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`, in English and Arabic (done with #67)
 - [x] Seen on the emulator on 2026-12-22: the five widgets in Cobalt, light and dark, with their progress in turquoise and one bar on the wide prayer widget; a colour chosen before the update (Teal, at 70% transparency) kept after it; a prayer alert posted with the cobalt colour
 - [ ] Owner's decision: Android 16 shows the launcher icon beside an alert in the shade, not the tinted small icon, so an alert there still reads as green until the launcher icon is redrawn
 
@@ -239,6 +239,16 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] The contrast test covers all eleven colours in both modes
 - [x] Seen on the emulator on 2026-12-22, a release build in Arabic: a widget colour chosen before the update (Teal) colours the app after it; Maroon in light and dark on Settings, Home and Prayer, and on the large prayer widget
 - [ ] On a phone: the other colours in light and dark, and a prayer alert in the chosen colour
+
+### One-row prayer widget and sunrise (#67)
+
+- [x] A prayer widget one row high: names and times only, the next or current prayer highlighted, four cells wide and stretching to five
+- [x] "Show sunrise" in the widget settings, for the one-row, wide and large prayer widgets; on by default, and for a snapshot an older version wrote
+- [x] No minute redraws while the one-row widget is the only prayer widget placed
+- [x] The pictures for Android 11 and earlier retaken for all six widgets, in English and Arabic, now in Cobalt
+- [x] Seen on the emulator on 2026-12-22, a release build: the one-row widget placed from the app, in Arabic and English, light and dark, and with the system text at 1.3 times; sunrise off in the one-row, wide and large widgets
+- [ ] The one-row widget at five columns
+- [ ] On a phone: Samsung's launcher, whose rows differ in height
 
 ### Notification settings from the Prayer tab (#66)
 

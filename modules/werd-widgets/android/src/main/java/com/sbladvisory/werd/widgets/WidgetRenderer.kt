@@ -14,9 +14,11 @@ import android.text.style.StyleSpan
 import android.view.View
 import android.widget.RemoteViews
 
-enum class WidgetSize(val layout: Int) {
+/** The prayer widgets. [countsDown]: it shows a countdown and progress, which change by the minute. */
+enum class WidgetSize(val layout: Int, val countsDown: Boolean = true) {
   SMALL(R.layout.werd_widget_small),
   WIDE(R.layout.werd_widget_wide),
+  ROW(R.layout.werd_widget_row, countsDown = false),
   LARGE(R.layout.werd_widget_large),
 }
 
@@ -84,6 +86,17 @@ private val CELLS =
     Cell(R.id.werd_w_cell_5, R.id.werd_w_cell_bg_5, R.id.werd_w_cell_name_5, R.id.werd_w_cell_time_5),
   )
 
+/** What holds each cell's name and time in the one-row widget, for the space around them. */
+private val CELL_BOXES =
+  listOf(
+    R.id.werd_w_cell_box_0,
+    R.id.werd_w_cell_box_1,
+    R.id.werd_w_cell_box_2,
+    R.id.werd_w_cell_box_3,
+    R.id.werd_w_cell_box_4,
+    R.id.werd_w_cell_box_5,
+  )
+
 /** The large widget's mark at the start of each row. */
 private val GLYPHS =
   listOf(
@@ -139,9 +152,12 @@ object WidgetRenderer {
     views.setViewVisibility(R.id.werd_w_message, View.GONE)
 
     val labels = snapshot.labels
-    views.setTextViewText(R.id.werd_w_label, if (state.began) labels.now else labels.next)
-    views.setTextViewText(R.id.werd_w_name, state.focus.name)
-    views.setTextViewText(R.id.werd_w_time, state.focus.time)
+    // The one-row widget names the focused prayer only by highlighting its cell.
+    if (size != WidgetSize.ROW) {
+      views.setTextViewText(R.id.werd_w_label, if (state.began) labels.now else labels.next)
+      views.setTextViewText(R.id.werd_w_name, state.focus.name)
+      views.setTextViewText(R.id.werd_w_time, state.focus.time)
+    }
 
     when (size) {
       WidgetSize.SMALL -> {
@@ -174,6 +190,24 @@ object WidgetRenderer {
         views.setTextViewText(R.id.werd_w_date, date ?: "")
         paint.text(views, R.id.werd_w_date) { it.muted }
         place(views, snapshot, paint)
+      }
+      WidgetSize.ROW -> {
+        cells(views, state, paint)
+        // Set every time: the launcher may draw into the views of the last redraw.
+        val space = if (WidgetFit.rowPadsCells(box.height)) box.px(5f) else 0
+        CELL_BOXES.forEach { views.setViewPadding(it, 0, space, 0, space) }
+        // Only a colour marks the next prayer here, so a screen reader is told in words.
+        state.rows.forEachIndexed { i, row ->
+          val mark =
+            when (row.status) {
+              Status.NOW -> labels.now
+              Status.NEXT -> labels.next
+              else -> null
+            }
+          CELLS.getOrNull(i)?.let {
+            views.setContentDescription(it.cell, listOfNotNull(mark, row.time.name, row.time.time).joinToString(" "))
+          }
+        }
       }
       WidgetSize.LARGE -> {
         paint.tint(views, R.id.werd_w_panel_bg) { it.accent }
@@ -258,12 +292,15 @@ object WidgetRenderer {
     paint.text(views, R.id.werd_w_chrono, color)
   }
 
-  /** The wide widget's six times, the next or current one on the accent. */
+  /**
+   * The times in a row, the next or current one on the accent. A cell with no
+   * time (sunrise left out) is gone, so the others share its space.
+   */
   private fun cells(views: RemoteViews, state: WidgetState, paint: WidgetPaint) {
     CELLS.forEachIndexed { i, cell ->
       val row = state.rows.getOrNull(i)
       if (row == null) {
-        views.setViewVisibility(cell.cell, View.INVISIBLE)
+        views.setViewVisibility(cell.cell, View.GONE)
         return@forEachIndexed
       }
       views.setViewVisibility(cell.cell, View.VISIBLE)
@@ -280,14 +317,14 @@ object WidgetRenderer {
   }
 
   /**
-   * The large widget's six rows. A mark says where each stands: a tick for
+   * The large widget's rows. A mark says where each stands: a tick for
    * passed, a dot for the next or current one, a ring for later.
    */
   private fun rows(views: RemoteViews, state: WidgetState, labels: Labels, paint: WidgetPaint) {
     CELLS.forEachIndexed { i, cell ->
       val row = state.rows.getOrNull(i)
       if (row == null) {
-        views.setViewVisibility(cell.cell, View.INVISIBLE)
+        views.setViewVisibility(cell.cell, View.GONE)
         return@forEachIndexed
       }
       views.setViewVisibility(cell.cell, View.VISIBLE)

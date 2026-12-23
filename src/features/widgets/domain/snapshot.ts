@@ -73,6 +73,8 @@ export type WidgetSnapshot = {
   place: string;
   /** Which date the prayer widgets show. */
   dateDisplay: WidgetDate;
+  /** Whether the widgets that list the day show sunrise. `times` holds it either way. */
+  showSunrise: boolean;
   /** The colour and background transparency of the widgets. */
   appearance: WidgetAppearance;
   labels: WidgetLabels;
@@ -88,6 +90,7 @@ type SnapshotInput = {
   theme: ThemePreference;
   place: string;
   dateDisplay: WidgetDate;
+  showSunrise: boolean;
   appearance: WidgetAppearance;
   /** Prayer names in the app's language. */
   names: Record<PrayerName, string>;
@@ -135,6 +138,7 @@ export function buildWidgetSnapshot(input: SnapshotInput): WidgetSnapshot {
     theme: input.theme,
     place: input.place,
     dateDisplay: input.dateDisplay,
+    showSunrise: input.showSunrise,
     appearance: input.appearance,
     labels: input.labels,
     days,

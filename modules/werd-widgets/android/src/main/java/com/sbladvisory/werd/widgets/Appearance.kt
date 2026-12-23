@@ -134,6 +134,9 @@ object WidgetFit {
 
   fun wideShowsFooter(height: Int): Boolean = height == 0 || height >= 150
 
+  /** On a short row the names and times take the whole height, without space around them. */
+  fun rowPadsCells(height: Int): Boolean = height == 0 || height >= 56
+
   fun largeShowsHeader(height: Int): Boolean = height == 0 || height >= 320
 
   /** A finished list's tile has room for its words beside the tick; a narrow one shows the tick alone. */
