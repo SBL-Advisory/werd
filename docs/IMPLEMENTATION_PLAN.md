@@ -247,6 +247,18 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] The settings say that alerts play the phone's default sound, and that sunrise is not a prayer
 - [x] Seen on the emulator on 2026-12-22, a release build in Arabic: a row, the card and the new row open the settings; the state for on, off and not allowed; a swipe across a row changes the tab and presses nothing
 
+### Choose the prayer sound (#70)
+
+- [x] Native module `werd-sounds`: the phone's sound picker, the file picker with a copy in `Notifications/Werd`, and a channel for each sound
+- [x] One sound for the five prayers and one of its own for any prayer; own files only at the prayer time
+- [x] A screen to choose and try a sound, in Arabic and English, on Android 8 and later; own files on Android 10 and later
+- [x] A sound that is gone falls back to the phone's default, and the settings say so
+- [x] Seen on the emulator (API 36, release builds) on 2026-12-22: a copied 4-minute file played in full with the screen off and the phone forced into deep idle; after a restart, without opening Werd, a phone sound, the default for a moved alert, silence and an own file each came with their real prayer alert, within a second of its time. Dismissing the alert or opening the notification shade stops the sound; leaving the app, or turning the screen off or on, does not
+- [x] Also seen there: cancelling both pickers changes nothing; a file that is not audio and one over 20 MB are refused; the copy is deleted once unused; a copy deleted by hand gives the default sound and a message
+- [x] Found there: Android 16 quiets an app's alerts that follow each other within seconds, and mutes every app's for about two minutes after a restart. The first is explained beside the test button. The second also mutes a prayer alert, with any sound, when the phone was restarted just before the prayer
+- [ ] On a phone: a long azan at a real prayer time after a night locked, Samsung's sound picker, and a phone with aggressive battery saving
+- [ ] Azan recordings that come with the app (#51)
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

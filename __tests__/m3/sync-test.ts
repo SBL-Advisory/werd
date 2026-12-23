@@ -2,6 +2,7 @@
  * @jest-environment node
  */
 import { DEFAULT_NOTIFICATIONS } from '@/features/notifications/domain/preferences';
+import { channelOf, DEFAULT_SOUND, type AlertSound } from '@/features/notifications/domain/sounds';
 import type { PermissionState } from '@/features/notifications/platform';
 import type { SyncInput } from '@/features/notifications/sync';
 import { ar } from '@/i18n/ar';
@@ -12,10 +13,20 @@ import { FakeScheduler } from '../helpers/fake-scheduler';
 const mockPlatform = {
   permission: 'granted' as PermissionState,
   exact: true,
+  /** Sounds the phone refuses, by channel. */
+  refused: new Set<string>(),
+  removeUnusedSounds: jest.fn(async (_: AlertSound[]) => undefined),
 };
 
 jest.mock('@/features/notifications/platform', () => ({
   ensureChannels: jest.fn(async () => undefined),
+  ensureSounds: jest.fn(async () => (sound: AlertSound) => {
+    const { channelOf: idOf, DEFAULT_SOUND: fallback } = jest.requireActual<
+      typeof import('@/features/notifications/domain/sounds')
+    >('@/features/notifications/domain/sounds');
+    return mockPlatform.refused.has(idOf(sound)) ? fallback : sound;
+  }),
+  removeUnusedSounds: (sounds: AlertSound[]) => mockPlatform.removeUnusedSounds(sounds),
   exactTimingAllowed: jest.fn(async () => mockPlatform.exact),
   notificationPermission: jest.fn(async () => mockPlatform.permission),
   expoScheduler: null,
@@ -64,6 +75,8 @@ function input(overrides: Partial<SyncInput> = {}): SyncInput {
 beforeEach(() => {
   mockPlatform.permission = 'granted';
   mockPlatform.exact = true;
+  mockPlatform.refused.clear();
+  mockPlatform.removeUnusedSounds.mockReset().mockResolvedValue(undefined);
 });
 
 describe('syncNotifications', () => {
@@ -102,6 +115,75 @@ describe('syncNotifications', () => {
     );
   });
 
+  describe('with chosen sounds', () => {
+    const AZAN: AlertSound = { kind: 'file', uri: 'content://azan', name: 'Azan' };
+    const CHIME: AlertSound = { kind: 'phone', uri: 'content://chime', name: 'Chime' };
+    const chosen = {
+      ...DEFAULT_NOTIFICATIONS,
+      enabled: true,
+      prayerSound: AZAN,
+      prayers: {
+        ...DEFAULT_NOTIFICATIONS.prayers,
+        fajr: { enabled: true, offsetMinutes: 0, sound: CHIME },
+        isha: { enabled: true, offsetMinutes: 10 },
+      },
+    };
+    const channels = (scheduler: FakeScheduler, prayer: string) => [
+      ...new Set(
+        [...scheduler.requests.values()]
+          .filter((r) => r.id.startsWith(`prayer:${prayer}:`))
+          .map((r) => r.channelId),
+      ),
+    ];
+
+    it('schedules each prayer on the channel of its sound', async () => {
+      const { syncNotifications } = freshSync();
+      const scheduler = new FakeScheduler();
+      await syncNotifications(input(), scheduler);
+      // Only the alerts whose sound changed are set again.
+      const changed = await syncNotifications(input({ preferences: chosen }), scheduler);
+      expect(channels(scheduler, 'fajr')).toEqual([channelOf(CHIME)]);
+      expect(channels(scheduler, 'dhuhr')).toEqual([channelOf(AZAN)]);
+      // Moved, so not the user's own file.
+      expect(channels(scheduler, 'isha')).toEqual([channelOf(DEFAULT_SOUND)]);
+      expect(changed.scheduled.length).toBeGreaterThan(0);
+      expect(
+        (await syncNotifications(input({ preferences: chosen }), scheduler)).scheduled,
+      ).toEqual([]);
+    });
+
+    it("plays the phone's default for a sound the phone refuses", async () => {
+      const { syncNotifications } = freshSync();
+      const scheduler = new FakeScheduler();
+      mockPlatform.refused.add(channelOf(AZAN));
+      await syncNotifications(input({ preferences: chosen }), scheduler);
+      expect(channels(scheduler, 'dhuhr')).toEqual([channelOf(DEFAULT_SOUND)]);
+      expect(channels(scheduler, 'fajr')).toEqual([channelOf(CHIME)]);
+    });
+
+    it('removes unused channels only after the alerts have left them', async () => {
+      const { syncNotifications } = freshSync();
+      const scheduler = new FakeScheduler();
+      await syncNotifications(input({ preferences: chosen }), scheduler);
+      const inUse: string[][] = [];
+      mockPlatform.removeUnusedSounds.mockImplementation(async () => {
+        inUse.push([...new Set([...scheduler.requests.values()].map((r) => r.channelId))]);
+      });
+      await syncNotifications(input(), scheduler);
+      expect(inUse).toEqual([[channelOf(DEFAULT_SOUND)]]);
+      expect(mockPlatform.removeUnusedSounds).toHaveBeenLastCalledWith([]);
+    });
+
+    it('still succeeds when unused channels cannot be removed', async () => {
+      const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+      const { syncNotifications } = freshSync();
+      mockPlatform.removeUnusedSounds.mockRejectedValue(new Error('no channels'));
+      const result = await syncNotifications(input(), new FakeScheduler());
+      expect(result.scheduled.length).toBeGreaterThan(0);
+      warn.mockRestore();
+    });
+  });
+
   it('sets every alarm again on the first sync of a process, then only changes', async () => {
     const scheduler = new FakeScheduler();
     const first = await freshSync().syncNotifications(input(), scheduler);
@@ -124,6 +206,22 @@ describe('syncNotifications', () => {
     const first = await syncNotifications(input(), scheduler);
     mockPlatform.exact = true;
     expect((await syncNotifications(input(), scheduler)).scheduled).toEqual(first.scheduled);
+  });
+
+  it('runs an action between syncs, after those already asked for', async () => {
+    const { syncNotifications, afterSyncs } = freshSync();
+    const order: string[] = [];
+    const sync = (name: string) =>
+      syncNotifications(input(), new FakeScheduler()).then(() => order.push(name));
+    const first = sync('first sync');
+    const action = afterSyncs(async () => {
+      order.push('action starts');
+      await new Promise((resolve) => setTimeout(resolve, 5));
+      order.push('action ends');
+    });
+    const failing = afterSyncs(() => Promise.reject(new Error('no'))).catch(() => undefined);
+    await Promise.all([first, action, failing, sync('second sync')]);
+    expect(order).toEqual(['first sync', 'action starts', 'action ends', 'second sync']);
   });
 
   it('runs one sync at a time and carries on after a failure', async () => {

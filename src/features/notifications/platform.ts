@@ -2,8 +2,14 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance, AndroidNotificationVisibility } from 'expo-notifications';
 import { Linking, Platform } from 'react-native';
 
-import { CHANNELS, type Translate } from './domain/content';
+import { WerdSounds } from '../../../modules/werd-sounds';
+
+import { CHANNELS, soundName, type Translate } from './domain/content';
 import type { NotificationScheduler } from './domain/reconcile';
+import { channelOf, DEFAULT_SOUND, isPrayerChannel, type AlertSound } from './domain/sounds';
+
+/** Whether prayer alerts can have a chosen sound: Android 8 and later. */
+export const CAN_CHOOSE_SOUND = WerdSounds?.canChoose ?? false;
 
 /**
  * Whether the phone has the timing controls Werd explains: exact alarms and
@@ -50,7 +56,7 @@ export const expoScheduler: NotificationScheduler = {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: request.fireAt,
         channelId: request.channelId,
-        delivery: request.channelId === CHANNELS.prayers ? 'alarmClock' : 'bestEffort',
+        delivery: isPrayerChannel(request.channelId) ? 'alarmClock' : 'bestEffort',
       },
     });
   },
@@ -87,6 +93,65 @@ export async function ensureChannels(t: Translate): Promise<void> {
     importance: AndroidImportance.DEFAULT,
     lockscreenVisibility: AndroidNotificationVisibility.PUBLIC,
   });
+}
+
+/** The words Android's settings list a sound's channel under. */
+function channelName(sound: AlertSound, t: Translate): string {
+  return t('notifications.channels.prayersWithSound', { name: soundName(sound, t) });
+}
+
+/**
+ * Creates the channels of the chosen sounds. Returns what each sound comes out
+ * as: itself, or the phone's default where it cannot be played (its file was
+ * deleted, or this phone cannot have chosen sounds).
+ */
+export async function ensureSounds(
+  t: Translate,
+  sounds: AlertSound[],
+): Promise<(sound: AlertSound) => AlertSound> {
+  const usable = new Set<string>([CHANNELS.prayers]);
+  if (WerdSounds && CAN_CHOOSE_SOUND) {
+    for (const sound of sounds) {
+      if (sound.kind === 'default') continue;
+      const id = channelOf(sound);
+      const uri = sound.kind === 'silent' ? null : sound.uri;
+      if (await WerdSounds.setChannel(id, channelName(sound, t), uri)) usable.add(id);
+    }
+  }
+  return (sound) => (usable.has(channelOf(sound)) ? sound : DEFAULT_SOUND);
+}
+
+/** Whether the phone lets a notification play a sound. Not every sound a picker offers can be read by the system. */
+export async function canPlay(t: Translate, sound: AlertSound): Promise<boolean> {
+  return (await ensureSounds(t, [sound]))(sound) === sound;
+}
+
+/**
+ * Deletes the prayer channels of sounds no longer chosen, so the system's list
+ * for Werd stays short. Call it once no scheduled alert uses them.
+ */
+export async function removeUnusedSounds(sounds: AlertSound[]): Promise<void> {
+  if (!CAN_CHOOSE_SOUND) return;
+  const keep = new Set<string>([CHANNELS.prayers, ...sounds.map(channelOf)]);
+  for (const { id } of await Notifications.getNotificationChannelsAsync()) {
+    if (isPrayerChannel(id) && !keep.has(id))
+      await Notifications.deleteNotificationChannelAsync(id);
+  }
+}
+
+/** The chosen sounds that can no longer be played, by their address. */
+export async function missingSounds(sounds: AlertSound[]): Promise<Set<string>> {
+  const missing = new Set<string>();
+  if (!WerdSounds) return missing;
+  for (const sound of sounds) {
+    if (
+      (sound.kind === 'phone' || sound.kind === 'file') &&
+      !(await WerdSounds.soundExists(sound.uri))
+    ) {
+      missing.add(sound.uri);
+    }
+  }
+  return missing;
 }
 
 /**
@@ -133,8 +198,14 @@ export async function openBatterySettings(): Promise<void> {
   await Linking.sendIntent('android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS');
 }
 
-export async function sendTestNotification(t: Translate, color: string): Promise<void> {
+/** Shows a notification now, with the sound a prayer alert would play. */
+export async function sendTestNotification(
+  t: Translate,
+  color: string,
+  sound: AlertSound = DEFAULT_SOUND,
+): Promise<void> {
   await ensureChannels(t);
+  const playable = await ensureSounds(t, [sound]);
   await Notifications.scheduleNotificationAsync({
     identifier: 'test',
     content: {
@@ -143,6 +214,6 @@ export async function sendTestNotification(t: Translate, color: string): Promise
       color,
       ...SOUND,
     },
-    trigger: { channelId: CHANNELS.prayers },
+    trigger: { channelId: channelOf(playable(sound)) },
   });
 }
