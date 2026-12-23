@@ -50,7 +50,7 @@ npx eas-cli@latest build -p ios --profile production   # the App Store build; ne
 npx eas-cli@latest submit -p ios --latest              # uploads it to App Store Connect, then to TestFlight
 ```
 
-The first `submit` asks for the App Store Connect app. Once it exists, put its Apple ID (App Store Connect, App Information) into `eas.json` as `submit.production.ios.ascAppId`. EAS raises the iOS build number on each production build, as it does the Play version code. The iOS app has no home screen widgets yet.
+`submit` uploads to the Werd app in App Store Connect, named by its Apple ID in `eas.json` (`submit.production.ios.ascAppId`). EAS raises the iOS build number on each production build, as it does the Play version code. The iOS app has no home screen widgets yet.
 
 ### Versions and the changelog
 
