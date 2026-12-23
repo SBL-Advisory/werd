@@ -69,7 +69,10 @@ export const en: DeepStrings<Strings> = {
     denied: 'Notifications were not allowed. You can allow them later in Settings.',
     blocked: 'Notifications are turned off for Werd. Allow them in the system settings.',
     prayersSection: 'Prayers',
-    prayersBody: 'Choose the prayers, and move each alert earlier or later in minutes.',
+    prayersBody:
+      "Choose the prayers, and move each alert earlier or later in minutes. Alerts play your phone's default notification sound.",
+    sunriseNote: 'Not a prayer, so its alert starts off.',
+    openSettings: 'Opens the notification settings',
     atTheTime: 'At the time',
     minutesBefore: '{{value}} min before',
     minutesAfter: '{{value}} min after',

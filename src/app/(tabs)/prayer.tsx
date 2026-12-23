@@ -42,6 +42,13 @@ export default function PrayerScreen() {
     [notifications, permission],
   );
 
+  const openAlerts = () => router.push('/notification-settings');
+  const alertState = !notifications.enabled
+    ? t('notifications.turnedOff')
+    : permission !== null && permission !== 'granted'
+      ? t('notifications.permissionOff')
+      : t('notifications.turnedOn');
+
   if (!location || !day) {
     return (
       <Screen edges={TAB_EDGES}>
@@ -111,10 +118,18 @@ export default function PrayerScreen() {
         now={now}
         timeZone={location.timeZone}
         alerts={alerts}
+        onAlertPress={openAlerts}
       />
 
       <NavGroup
         rows={[
+          {
+            key: 'notifications',
+            icon: 'bell',
+            title: t('notifications.title'),
+            detail: alertState,
+            onPress: openAlerts,
+          },
           {
             key: 'method',
             icon: 'sliders',
