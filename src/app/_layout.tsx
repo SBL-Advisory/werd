@@ -136,6 +136,10 @@ function Navigator() {
           options={{ headerShown: true, title: i18n.t('notifications.title') }}
         />
         <Stack.Screen
+          name="notification-sound"
+          options={{ headerShown: true, title: i18n.t('notifications.prayerSound') }}
+        />
+        <Stack.Screen
           name="widget-settings"
           options={{ headerShown: true, title: i18n.t('widgets.title') }}
         />

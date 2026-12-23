@@ -70,6 +70,38 @@ export const en: DeepStrings<Strings> = {
     blocked: 'Notifications are turned off for Werd. Allow them in the system settings.',
     prayersSection: 'Prayers',
     prayersBody: 'Choose the prayers, and move each alert earlier or later in minutes.',
+    prayersBodyDefaultSound:
+      "Choose the prayers, and move each alert earlier or later in minutes. Alerts play your phone's default notification sound.",
+    prayerSound: 'Prayer sound',
+    sound: 'Sound',
+    soundFor: 'Sound for {{prayer}}',
+    sounds: {
+      same: 'Same as the others',
+      default: "Phone's default",
+      phone: 'A notification sound from the phone',
+      file: 'My own sound file',
+      silent: 'Silent',
+      unnamed: 'Chosen sound',
+      gone: "Not found - plays the phone's default",
+      goneNote:
+        "The chosen sound is no longer on the phone, so alerts play the phone's default sound. Choose it again, or choose another.",
+      moved:
+        "Your own file plays only at the prayer time. This alert is moved, so it plays the phone's default sound.",
+      fileNote:
+        "Your own file, such as an azan, plays only when the alert is at the prayer time. An alert moved earlier or later plays the phone's default sound. Werd keeps a copy of the file in the phone's Notifications folder.",
+      volumeNote:
+        "Sounds play at the phone's notification volume, and stay quiet in silent mode and Do Not Disturb. To stop one, dismiss the notification or open the notification shade.",
+      testNote:
+        'If you test several times in a row, the phone may play the alert more quietly or not at all. Wait a few seconds and test again.',
+      sunriseNote: "Sunrise is not a prayer, so it does not follow the prayers' sound.",
+      test: 'Play a test',
+      notAudio: 'This file has no sound the phone can play. Choose another.',
+      tooLarge: 'This file is larger than 20 MB. Choose a smaller one.',
+      refused: 'The phone does not let alerts play this sound. Choose another.',
+      failed: 'The sound could not be chosen. Try again.',
+    },
+    sunriseNote: 'Not a prayer, so its alert starts off.',
+    openSettings: 'Opens the notification settings',
     atTheTime: 'At the time',
     minutesBefore: '{{value}} min before',
     minutesAfter: '{{value}} min after',
@@ -85,7 +117,11 @@ export const en: DeepStrings<Strings> = {
     sunrise: 'Sunrise at {{time}}.',
     before: '{{prayer}} begins in {{duration}}, at {{time}}.',
     after: '{{duration}} since {{prayer}} began at {{time}}.',
-    channels: { prayers: 'Prayer times', reminders: 'Azkar reminders' },
+    channels: {
+      prayers: 'Prayer times',
+      prayersWithSound: 'Prayer times: {{name}}',
+      reminders: 'Azkar reminders',
+    },
     reliability: 'On-time delivery',
     reliabilityBody:
       'Android may delay notifications to save battery. These settings help them arrive on time.',
