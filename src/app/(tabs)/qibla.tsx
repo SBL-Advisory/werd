@@ -14,7 +14,9 @@ import { distanceToKaabaKm, qiblaBearing } from '@/features/qibla/domain/qibla';
 import { useHeading } from '@/features/qibla/use-heading';
 import { arabicNumerals } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
-import { space } from '@/theme/theme';
+import { radius, space } from '@/theme/theme';
+import { useTheme } from '@/theme/theme-provider';
+import { fonts } from '@/theme/typography';
 
 /** The shortest gap between two spoken directions, so turning slowly is not read out every degree. */
 const ANNOUNCE_GAP_MS = 1500;
@@ -42,6 +44,7 @@ function useSpokenDirection(kind: string | null, text: string) {
 
 export default function QiblaScreen() {
   const { t } = useTranslation();
+  const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const language = useSettings((s) => s.language);
   const location = useSettings((s) => s.location);
@@ -72,7 +75,7 @@ export default function QiblaScreen() {
           {t('qibla.title')}
         </AppText>
         <AppText color="muted">{t('qibla.noLocationBody')}</AppText>
-        <Button label={t('prayer.noLocationTitle')} onPress={() => router.push('/settings')} />
+        <Button label={t('prayer.noLocationTitle')} onPress={() => router.navigate('/settings')} />
       </Screen>
     );
   }
@@ -81,18 +84,11 @@ export default function QiblaScreen() {
 
   return (
     <Screen edges={TAB_EDGES}>
-      <AppText variant="title" accessibilityRole="header">
-        {t('qibla.title')}
-      </AppText>
-      <View>
-        <AppText variant="heading">{t('qibla.bearing', { degrees })}</AppText>
-        <AppText color="muted">
-          {placeLabel(location, language)}
-          {language === 'ar' ? '، ' : ', '}
-          {t('qibla.distance', {
-            km: number(Math.round(distanceToKaabaKm(location.latitude, location.longitude))),
-          })}
+      <View style={styles.header}>
+        <AppText variant="title" accessibilityRole="header">
+          {t('qibla.title')}
         </AppText>
+        <AppText color="muted">{placeLabel(location, language)}</AppText>
       </View>
 
       <View style={styles.dial}>
@@ -100,14 +96,21 @@ export default function QiblaScreen() {
           size={dialSize}
           heading={live ? heading : null}
           bearing={bearing}
+          degrees={`${degrees}°`}
           aligned={aligned}
           label={t('qibla.dial', { direction: t('qibla.bearing', { degrees }) })}
         />
-        {live ? (
-          <AppText variant="heading" color={aligned ? 'accent' : 'ink'} style={styles.direction}>
-            {direction}
-          </AppText>
-        ) : null}
+      </View>
+
+      <View style={[styles.card, { backgroundColor: colors.accent }]}>
+        <AppText color="onAccent" style={styles.direction}>
+          {direction}
+        </AppText>
+        <AppText variant="small" color="onAccentMuted">
+          {t('qibla.distance', {
+            km: number(Math.round(distanceToKaabaKm(location.latitude, location.longitude))),
+          })}
+        </AppText>
       </View>
 
       {status === 'askable' ? (
@@ -140,6 +143,8 @@ export default function QiblaScreen() {
 }
 
 const styles = StyleSheet.create({
-  dial: { alignItems: 'center', gap: space.md },
-  direction: { textAlign: 'center' },
+  header: { gap: space.xs },
+  dial: { alignItems: 'center' },
+  card: { borderRadius: radius.lg, padding: space.xl, gap: space.xs },
+  direction: { fontFamily: fonts.heading, fontWeight: '600', fontSize: 22, lineHeight: 36 },
 });

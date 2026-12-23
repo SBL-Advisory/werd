@@ -11,6 +11,7 @@ import { fonts } from '@/theme/typography';
 
 import type { Zikr } from '../domain/schema';
 import { displayParts, sourceName } from '../domain/text';
+import { BeadCounter } from './bead-counter';
 
 /** The Azkar text size scale; the setting is a step on it. */
 export const AZKAR_TEXT_SIZES = [20, 24, 28, 33, 39] as const;
@@ -59,7 +60,7 @@ export const ZikrCard = memo(function ZikrCard({
     <View
       style={[
         styles.card,
-        { backgroundColor: colors.surface, borderColor: done ? colors.accent : colors.line },
+        { backgroundColor: colors.surface, borderColor: done ? colors.bead : colors.line },
       ]}
     >
       {displayParts(zikr).map((part, i) =>
@@ -95,25 +96,7 @@ export const ZikrCard = memo(function ZikrCard({
         </View>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={done ? t('azkar.done') : t('azkar.countA11y', { count, target })}
-        accessibilityState={{ disabled: done }}
-        disabled={done}
-        onPress={onCount}
-        style={({ pressed }) => [
-          styles.counter,
-          {
-            backgroundColor: done ? colors.surface2 : colors.accent,
-            opacity: pressed ? 0.85 : 1,
-          },
-        ]}
-      >
-        {done ? <Icon name="check" color={colors.accent} size={22} /> : null}
-        <AppText variant="heading" color={done ? 'accent' : 'onAccent'}>
-          {done ? t('azkar.done') : target > 1 ? `${count} / ${target}` : t('azkar.count')}
-        </AppText>
-      </Pressable>
+      <BeadCounter count={count} target={target} onCount={onCount} />
 
       <View style={styles.actions}>
         <Action
@@ -207,14 +190,6 @@ function Action({
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.md },
   verses: { borderRadius: radius.sm, padding: space.md, gap: space.xs },
-  counter: {
-    minHeight: touchTarget + 4,
-    borderRadius: radius.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: space.sm,
-  },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   action: {
     minHeight: touchTarget,

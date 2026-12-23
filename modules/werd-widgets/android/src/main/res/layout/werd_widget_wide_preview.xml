@@ -110,8 +110,8 @@
       android:layout_height="4dp"
       android:importantForAccessibility="no"
       android:scaleType="fitXY"
-      android:src="@drawable/werd_preview_segments"
-      android:tint="@color/werd_accent" />
+      android:src="@drawable/werd_preview_bar_wide"
+      android:tint="@color/werd_progress" />
     <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"

@@ -1,10 +1,15 @@
 // Interface strings only. Religious text never lives here.
 export const ar = {
   app: { name: 'ورد' },
-  tabs: { home: 'الرئيسية', prayer: 'الصلاة', azkar: 'الأذكار', qibla: 'القبلة' },
+  tabs: {
+    home: 'الرئيسية',
+    prayer: 'الصلاة',
+    azkar: 'الأذكار',
+    qibla: 'القبلة',
+    settings: 'الإعدادات',
+  },
   home: {
     greeting: 'السلام عليكم',
-    settings: 'الإعدادات',
     comingSoon: 'تظهر هنا الأذكار المقترحة لهذا الوقت من اليوم.',
   },
   prayer: {
@@ -13,6 +18,7 @@ export const ar = {
     nextAt: 'الصلاة القادمة {{prayer}} الساعة {{time}}، بعد {{duration}}',
     inShort: 'بعد {{duration}}',
     lessThanMinute: 'أقل من دقيقة',
+    nowAt: 'الآن {{time}}',
     location: 'الموقع: {{place}}',
     change: 'تغيير',
     unavailable: 'غير متاح',
@@ -133,8 +139,9 @@ export const ar = {
     reset: 'ابدأ من جديد',
     resetConfirm: 'أتريد مسح تقدّم اليوم في هذه القائمة؟',
     cancel: 'إلغاء',
-    count: 'عدّ',
     countA11y: 'عُدّ {{count}} من {{target}}. اضغط للعدّ.',
+    ofTarget: 'من {{target}}',
+    tapToCount: 'اضغط للعدّ',
     done: 'تمّ',
     times: '{{count}} مرات',
     favorite: 'أضف إلى المفضلة',
@@ -197,6 +204,7 @@ export const ar = {
     stale: 'افتح ورد لتحديث المواقيت',
     listsDone: 'اكتملت {{done}} من {{total}} قوائم',
     title: 'أدوات الشاشة الرئيسية',
+    detail: 'لون الأدوات وشفافية الخلفية',
     body: 'اعرض مواقيت الصلاة مع عدّ تنازلي مباشر، وأذكار الوقت، دون فتح التطبيق.',
     addPrayer: 'إضافة أداة المواقيت',
     addAzkar: 'إضافة أداة الأذكار',
@@ -208,6 +216,7 @@ export const ar = {
     color: 'لون الأدوات',
     colorNote: 'للأدوات فقط، ويحتفظ التطبيق بألوانه.',
     colors: {
+      cobalt: 'كوبالتي',
       green: 'أخضر',
       teal: 'فيروزي',
       ocean: 'أزرق',
@@ -226,7 +235,7 @@ export const ar = {
   },
   about: {
     title: 'حول ورد',
-    open: 'حول ورد، والخصوصية والمصادر',
+    detail: 'الخصوصية والمصادر',
     privacyTitle: 'الخصوصية',
     privacyData:
       'لا يجمع ورد أي بيانات شخصية. يبقى موقعك وإعداداتك وما أنجزته من الأذكار على هاتفك.',
@@ -267,6 +276,7 @@ export const ar = {
   qibla: {
     title: 'القبلة',
     bearing: '{{degrees}}° من الشمال',
+    fromNorth: 'من الشمال',
     distance: '{{km}} كم إلى مكة المكرمة',
     facing: 'أنت متجه إلى القبلة',
     turnRight: 'استدر يمينًا {{degrees}}°',

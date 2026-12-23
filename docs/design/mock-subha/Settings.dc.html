@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&amp;family=Readex+Pro:wght@300;400;500;600&amp;family=Amiri:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Readex Pro', 'Segoe UI', sans-serif; display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 20px 20px 0">
+<h1 style="margin: 0; font-family: 'Reem Kufi', 'Readex Pro', sans-serif; font-size: 26px; line-height: 48px; font-weight: 500">الإعدادات</h1>
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px; border-radius: 24px; border: 1px solid {{t.line}}; background: {{t.surface}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; line-height: 18px; color: {{t.muted}}">اللغة</span>
+<div role="group" aria-label="اللغة" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: {{t.surface2}}">
+<button aria-pressed="{{ar.pressed}}" onClick="{{ar.pick}}" style="height: 44px; border: 0; padding: 0; border-radius: 22px; background: {{ar.bg}}; color: {{ar.fg}}; font-family: 'Readex Pro', sans-serif; font-size: 14px; font-weight: {{ar.w}}; cursor: pointer">العربية</button>
+<button aria-pressed="{{en.pressed}}" onClick="{{en.pick}}" style="height: 44px; border: 0; padding: 0; border-radius: 22px; background: {{en.bg}}; color: {{en.fg}}; font-family: 'Readex Pro', sans-serif; font-size: 14px; font-weight: {{en.w}}; cursor: pointer">English</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; line-height: 18px; color: {{t.muted}}">المظهر</span>
+<div role="group" aria-label="المظهر" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 26px; background: {{t.surface2}}">
+<button aria-pressed="{{sys.pressed}}" onClick="{{sys.pick}}" style="height: 44px; border: 0; padding: 0; border-radius: 22px; background: {{sys.bg}}; color: {{sys.fg}}; font-family: 'Readex Pro', sans-serif; font-size: 14px; font-weight: {{sys.w}}; cursor: pointer">حسب الجهاز</button>
+<button aria-pressed="{{lit.pressed}}" onClick="{{lit.pick}}" style="height: 44px; border: 0; padding: 0; border-radius: 22px; background: {{lit.bg}}; color: {{lit.fg}}; font-family: 'Readex Pro', sans-serif; font-size: 14px; font-weight: {{lit.w}}; cursor: pointer">فاتح</button>
+<button aria-pressed="{{drk.pressed}}" onClick="{{drk.pick}}" style="height: 44px; border: 0; padding: 0; border-radius: 22px; background: {{drk.bg}}; color: {{drk.fg}}; font-family: 'Readex Pro', sans-serif; font-size: 14px; font-weight: {{drk.w}}; cursor: pointer">داكن</button>
+</div>
+</div>
+</div>
+<h2 style="margin: 4px 4px 0; font-size: 13px; line-height: 18px; font-weight: 500; color: {{t.muted}}">الصلاة</h2>
+<div style="position: relative; display: flex; flex-direction: column; border-radius: 24px; border: 1px solid {{t.line}}; background: {{t.surface}}">
+<span aria-hidden="true" style="position: absolute; inset-inline-start: 35px; top: 30px; bottom: 30px; width: 1px; background: {{t.thread}}"></span>
+<a href="#" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: {{t.ink}}"><span style="position: relative; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; border: 1px solid {{t.thread}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21z"></path><circle cx="12" cy="10.5" r="2.2"></circle></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; line-height: 22px; font-weight: 500">الموقع</span><span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">القاهرة، مصر</span></span><span style="display: flex; color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span></a>
+<a href="#" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: {{t.ink}}"><span style="position: relative; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; border: 1px solid {{t.thread}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; line-height: 22px; font-weight: 500">طريقة الحساب</span><span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">الهيئة المصرية العامة للمساحة</span></span><span style="display: flex; color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span></a>
+<a href="#" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: {{t.ink}}"><span style="position: relative; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; border: 1px solid {{t.thread}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; line-height: 22px; font-weight: 500">صلاة العصر</span><span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">الجمهور (الشافعي والمالكي والحنبلي)</span></span><span style="display: flex; color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span></a>
+</div>
+<h2 style="margin: 4px 4px 0; font-size: 13px; line-height: 18px; font-weight: 500; color: {{t.muted}}">التطبيق</h2>
+<div style="position: relative; display: flex; flex-direction: column; border-radius: 24px; border: 1px solid {{t.line}}; background: {{t.surface}}">
+<span aria-hidden="true" style="position: absolute; inset-inline-start: 35px; top: 30px; bottom: 30px; width: 1px; background: {{t.thread}}"></span>
+<a href="#" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: {{t.ink}}"><span style="position: relative; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; border: 1px solid {{t.thread}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z"></path><path d="M10.2 20.5a2 2 0 0 0 3.6 0"></path></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; line-height: 22px; font-weight: 500">التنبيهات</span><span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">التنبيهات مفعّلة</span></span><span style="display: flex; color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span></a>
+<a href="#" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: {{t.ink}}"><span style="position: relative; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; border: 1px solid {{t.thread}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="2"></rect><rect x="13" y="4" width="7" height="7" rx="2"></rect><rect x="4" y="13" width="7" height="7" rx="2"></rect><rect x="13" y="13" width="7" height="7" rx="2"></rect></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; line-height: 22px; font-weight: 500">أدوات الشاشة الرئيسية</span><span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">لون الأدوات وشفافية الخلفية</span></span><span style="display: flex; color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span></a>
+<a href="#" style="display: grid; grid-template-columns: 40px minmax(0, 1fr) 20px; align-items: center; gap: 12px; min-height: 60px; padding: 0 16px; text-decoration: none; color: {{t.ink}}"><span style="position: relative; width: 40px; height: 40px; box-sizing: border-box; border-radius: 20px; border: 1px solid {{t.thread}}; background: {{t.surface}}; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 11v5.5"></path><circle cx="12" cy="7.8" r="0.6" fill="currentColor"></circle></svg></span><span style="display: flex; flex-direction: column; min-width: 0"><span style="font-size: 15px; line-height: 22px; font-weight: 500">حول ورد</span><span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">الخصوصية والمصادر</span></span><span style="display: flex; color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span></a>
+</div>
+</div>
+<div style="margin-top: auto"><dc-import name="TabBar" mode="{{mode}}" active="settings" hint-size="390px,76px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["day","night"],"default":"day"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const TH = { day: { bg: '#F1F4F7', surface: '#FFFFFF', surface2: '#E3E9EF', ink: '#13205A', muted: '#525E88', accent: '#1C3799', onAccent: '#F4F7FB', line: '#D3DBE4', thread: '#B4C0CF' }, night: { bg: '#0C1434', surface: '#141F4C', surface2: '#1D2B64', ink: '#EEF2F8', muted: '#A6B1D3', accent: '#EEF2F8', onAccent: '#0C1434', line: '#25336C', thread: '#34437F' } };
+const s = Object.assign({ theme: 'system', lang: 'ar' }, this.state || {});
+const base = this.props.mode === 'night' ? 'night' : 'day';
+const mode = s.theme === 'dark' ? 'night' : (s.theme === 'light' ? 'day' : base);
+const t = TH[mode];
+const seg = (key, val) => { const on = s[key] === val; return { pressed: on ? 'true' : 'false', bg: on ? t.accent : 'transparent', fg: on ? t.onAccent : t.ink, w: on ? 600 : 400, pick: () => this.setState({ [key]: val }) }; };
+return { t, mode, ar: seg('lang', 'ar'), en: seg('lang', 'en'), sys: seg('theme', 'system'), lit: seg('theme', 'light'), drk: seg('theme', 'dark') };
+}
+}
+</script>
+</body>
+</html>

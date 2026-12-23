@@ -153,8 +153,9 @@ export const IOS_PRIVACY_MANIFEST = {
 
 const FONTS = 'node_modules/@expo-google-fonts';
 
-// Fonts are embedded at build time. On Android the family names below are the
-// names used in styles (see src/theme/typography.ts).
+// Fonts are embedded at build time, only at the weights the styles ask for
+// (see src/theme/typography.ts). On Android the family names below are the
+// names used in styles.
 const fontPlugin: [string, Record<string, unknown>] = [
   'expo-font',
   {
@@ -164,21 +165,21 @@ const fontPlugin: [string, Record<string, unknown>] = [
           fontFamily: 'Amiri',
           fontDefinitions: [
             { path: `${FONTS}/amiri/400Regular/Amiri_400Regular.ttf`, weight: 400 },
-            { path: `${FONTS}/amiri/700Bold/Amiri_700Bold.ttf`, weight: 700 },
           ],
         },
         {
-          fontFamily: 'NotoKufiArabic',
+          fontFamily: 'ReadexPro',
           fontDefinitions: [
-            {
-              path: `${FONTS}/noto-kufi-arabic/400Regular/NotoKufiArabic_400Regular.ttf`,
-              weight: 400,
-            },
-            {
-              path: `${FONTS}/noto-kufi-arabic/500Medium/NotoKufiArabic_500Medium.ttf`,
-              weight: 500,
-            },
-            { path: `${FONTS}/noto-kufi-arabic/700Bold/NotoKufiArabic_700Bold.ttf`, weight: 700 },
+            { path: `${FONTS}/readex-pro/400Regular/ReadexPro_400Regular.ttf`, weight: 400 },
+            { path: `${FONTS}/readex-pro/500Medium/ReadexPro_500Medium.ttf`, weight: 500 },
+            { path: `${FONTS}/readex-pro/600SemiBold/ReadexPro_600SemiBold.ttf`, weight: 600 },
+          ],
+        },
+        {
+          fontFamily: 'ReemKufi',
+          fontDefinitions: [
+            { path: `${FONTS}/reem-kufi/600SemiBold/ReemKufi_600SemiBold.ttf`, weight: 600 },
+            { path: `${FONTS}/reem-kufi/700Bold/ReemKufi_700Bold.ttf`, weight: 700 },
           ],
         },
       ],
@@ -186,10 +187,11 @@ const fontPlugin: [string, Record<string, unknown>] = [
     ios: {
       fonts: [
         `${FONTS}/amiri/400Regular/Amiri_400Regular.ttf`,
-        `${FONTS}/amiri/700Bold/Amiri_700Bold.ttf`,
-        `${FONTS}/noto-kufi-arabic/400Regular/NotoKufiArabic_400Regular.ttf`,
-        `${FONTS}/noto-kufi-arabic/500Medium/NotoKufiArabic_500Medium.ttf`,
-        `${FONTS}/noto-kufi-arabic/700Bold/NotoKufiArabic_700Bold.ttf`,
+        `${FONTS}/readex-pro/400Regular/ReadexPro_400Regular.ttf`,
+        `${FONTS}/readex-pro/500Medium/ReadexPro_500Medium.ttf`,
+        `${FONTS}/readex-pro/600SemiBold/ReadexPro_600SemiBold.ttf`,
+        `${FONTS}/reem-kufi/600SemiBold/ReemKufi_600SemiBold.ttf`,
+        `${FONTS}/reem-kufi/700Bold/ReemKufi_700Bold.ttf`,
       ],
     },
   },
@@ -284,8 +286,8 @@ export function buildAppConfig(
         {
           image: './assets/splash-icon.png',
           imageWidth: 120,
-          backgroundColor: '#F5F0E2',
-          dark: { image: './assets/splash-icon-dark.png', backgroundColor: '#0C2A20' },
+          backgroundColor: '#F1F4F7',
+          dark: { image: './assets/splash-icon-dark.png', backgroundColor: '#0C1434' },
         },
       ],
       [
@@ -304,7 +306,8 @@ export function buildAppConfig(
         'expo-notifications',
         {
           icon: './assets/notification-icon.png',
-          color: '#0F5B45',
+          // The app's cobalt (src/theme/colors.ts).
+          color: '#1C3799',
           // Local notifications only: no push entitlement in the iOS app.
           enableRemoteNotifications: false,
         },

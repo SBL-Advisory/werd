@@ -4,25 +4,21 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { Icon } from '@/components/icons';
 import { Rosette } from '@/components/rosette';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { HomeAzkarCard } from '@/features/azkar/components/home-azkar-card';
 import { deviceTimeZone } from '@/features/location/device-location';
 import { placeLabel } from '@/features/location/place';
-import { NextPrayerCard } from '@/features/prayer/components/next-prayer-card';
-import { PrayerList } from '@/features/prayer/components/prayer-list';
+import { DayRing } from '@/features/prayer/components/day-ring';
 import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { calendarDateIn } from '@/features/prayer/domain/zoned-date';
 import { usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
 import { useSettings } from '@/state/settings-store';
-import { radius, touchTarget } from '@/theme/theme';
-import { useTheme } from '@/theme/theme-provider';
+import { space, touchTarget } from '@/theme/theme';
 
 export default function HomeScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
   const now = useNow();
   const day = usePrayerDay(now);
   const language = useSettings((s) => s.language);
@@ -36,21 +32,11 @@ export default function HomeScreen() {
 
   return (
     <Screen edges={TAB_EDGES}>
-      <View style={styles.header}>
-        <View style={styles.brand}>
-          <Rosette size={30} />
-          <AppText variant="display" color="ink" style={styles.wordmark}>
-            {t('app.name')}
-          </AppText>
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={t('home.settings')}
-          onPress={() => router.push('/settings')}
-          style={[styles.iconButton, { backgroundColor: colors.surface2 }]}
-        >
-          <Icon name="settings" color={colors.ink} size={22} />
-        </Pressable>
+      <View style={styles.brand}>
+        <Rosette size={30} />
+        <AppText variant="display" color="ink" style={styles.wordmark}>
+          {t('app.name')}
+        </AppText>
       </View>
       <View>
         <AppText variant="title">{t('home.greeting')}</AppText>
@@ -68,26 +54,19 @@ export default function HomeScreen() {
       </View>
 
       {location && day ? (
-        <>
-          {day.next ? (
-            <NextPrayerCard
-              next={day.next}
-              now={now}
-              timeZone={location.timeZone}
-              footnote={placeLabel(location, language)}
-            />
-          ) : null}
-          <PrayerList
-            compact
-            times={day.schedule.times}
-            next={day.next}
-            timeZone={location.timeZone}
-          />
-        </>
+        <View>
+          <DayRing day={day} now={now} timeZone={location.timeZone} />
+          <AppText variant="small" color="muted" style={styles.place}>
+            {placeLabel(location, language)}
+          </AppText>
+        </View>
       ) : (
         <View style={styles.noLocation}>
           <AppText color="muted">{t('prayer.noLocationBody')}</AppText>
-          <Button label={t('prayer.noLocationTitle')} onPress={() => router.push('/settings')} />
+          <Button
+            label={t('prayer.noLocationTitle')}
+            onPress={() => router.navigate('/settings')}
+          />
         </View>
       )}
 
@@ -97,16 +76,9 @@ export default function HomeScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   wordmark: { fontSize: 26, lineHeight: 40 },
-  iconButton: {
-    width: touchTarget,
-    height: touchTarget,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  noLocation: { gap: 8 },
+  place: { textAlign: 'center' },
+  noLocation: { gap: space.sm },
   date: { minHeight: touchTarget, justifyContent: 'center' },
 });

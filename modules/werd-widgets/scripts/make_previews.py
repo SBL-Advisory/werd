@@ -24,8 +24,8 @@ PROGRESS = 0.56
 LISTS = [('waking', 'werd_p_all_done', 1.0), ('morning', 'werd_p_count_morning', 0.375),
          ('after', 'werd_p_count_after', 0.25), ('sleep', 'werd_p_count_sleep', 0.0)]
 SUGGESTED = 1
-# As Masks.kt draws them.
-TRACK, DIM = '0.24', '0.45'
+# As Masks.kt draws it.
+TRACK = '0.24'
 
 def text(string, color, **more):
     return {'text': f'@string/werd_p_{string}', 'textColor': f'@color/werd_{color}', **more}
@@ -36,14 +36,13 @@ def picture(name, color):
 SHOWN = {'visibility': None}
 
 def prayer_values(size):
-    small = size == 'small'
     v = {
         'werd_w_label': text('next', {'small': 'on_accent_muted', 'wide': 'muted', 'large': 'on_accent_muted'}[size]),
         'werd_w_name': text('asr', 'accent' if size == 'wide' else 'on_accent'),
         'werd_w_time': text('t_asr', 'ink' if size == 'wide' else 'on_accent'),
         'werd_w_countdown': text('until_asr', 'accent' if size == 'wide' else 'on_accent'),
-        'werd_w_bar': picture('bar_small' if small else 'bar_large', 'on_accent'),
-        'werd_w_segments': picture('segments', 'accent'),
+        # On the card in the wide widget, on the accent in the other two.
+        'werd_w_bar': picture(f'bar_{size}', 'progress' if size == 'wide' else 'on_accent_progress'),
         'werd_w_place': text('place', 'muted'),
         'werd_w_date': {
             'small': text('date_place', 'on_accent_muted'),
@@ -76,14 +75,14 @@ def azkar_values(size):
         'werd_a_detail': text('azkar_detail', 'on_accent_muted' if small else 'muted'),
         'werd_a_count': text('ring_done', 'on_accent'),
         'werd_a_total': text('ring_total', 'on_accent_muted'),
-        'werd_a_ring': picture('ring', 'on_accent'),
+        'werd_a_ring': picture('ring', 'on_accent_progress'),
     }
     for i, (name, count, fraction) in enumerate(LISTS):
         hl = i == SUGGESTED
         done = fraction >= 1
         v[f'werd_a_cell_name_{i}'] = text(f'list_{name}', 'on_accent' if hl else 'ink')
         v[f'werd_a_cell_count_{i}'] = {'text': f'@string/{count}', 'textColor': f'@color/werd_{"on_accent" if hl else ("accent" if done else "ink")}'}
-        v[f'werd_a_cell_bar_{i}'] = picture(f'tile_{i}', 'on_accent' if hl else 'accent')
+        v[f'werd_a_cell_bar_{i}'] = picture(f'tile_{i}', 'on_accent_progress' if hl else 'progress')
         if hl: v[f'werd_a_cell_bg_{i}'] = {'tint': '@color/werd_accent'}
         if done: v[f'werd_a_cell_check_{i}'] = SHOWN
     return v
@@ -150,27 +149,20 @@ def vector(file, width, height, paths, mirrored=True):
     out.append('</vector>')
     open(f'{RES}/drawable/werd_preview_{file}.xml', 'w', encoding='utf-8', newline='\n').write('\n'.join(out) + '\n')
 
-def part(x0, x1, h, fraction, alpha='1'):
+def bar(width, h, fraction):
     paths = []
     if fraction < 1:
-        paths.append({'pathData': pill(x0, x1, h), 'fillColor': '#FFFFFF', 'fillAlpha': TRACK})
+        paths.append({'pathData': pill(0, width, h), 'fillColor': '#FFFFFF', 'fillAlpha': TRACK})
     if fraction > 0:
-        paths.append({'pathData': pill(x0, x0 + max((x1 - x0) * fraction, h), h), 'fillColor': '#FFFFFF', 'fillAlpha': alpha})
+        paths.append({'pathData': pill(0, max(width * fraction, h), h), 'fillColor': '#FFFFFF', 'fillAlpha': '1'})
     return paths
 
 def drawings():
-    vector('bar_small', 142, 4, part(0, 142, 4, PROGRESS))
-    vector('bar_large', 300, 4, part(0, 300, 4, PROGRESS))
+    # The same line in every size, as wide as each layout leaves it.
+    for size, width in [('small', 142), ('wide', 298), ('large', 300)]:
+        vector(f'bar_{size}', width, 4, bar(width, 4, PROGRESS))
     for i, (_, _, fraction) in enumerate(LISTS):
-        vector(f'tile_{i}', 58, 3, part(0, 58, 3, fraction))
-    width, gap = 328, 3
-    each = (width - gap * 5) / 6
-    paths = []
-    for i in range(6):
-        x0 = i * (each + gap)
-        fraction = 1 if i < NEXT else (PROGRESS if i == NEXT else 0)
-        paths += part(x0, x0 + each, 4, fraction, DIM if i < NEXT else '1')
-    vector('segments', width, 4, paths)
+        vector(f'tile_{i}', 58, 3, bar(58, 3, fraction))
     # The ring: clockwise from the top, as far as the morning azkar have gone.
     size, stroke = 64, 6
     r, c = (size - stroke) / 2, size / 2

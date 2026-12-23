@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&amp;family=Readex+Pro:wght@300;400;500;600&amp;family=Amiri:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+@keyframes wpulse{from{transform:scale(.55);opacity:.95}to{transform:scale(1.2);opacity:.2}}
+.wpulse{animation:wpulse 1.8s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){.wpulse{animation:none}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Readex Pro', 'Segoe UI', sans-serif; display: flex; flex-direction: column">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 20px 20px 0">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<div style="display: flex; align-items: center; gap: 8px"><svg width="30" height="30" viewBox="0 0 256 256" aria-hidden="true"><path fill="{{t.accent}}" fill-rule="evenodd" d="M128 128 A64 64 0 0 1 128.00 28.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 57.29 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 228.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 198.71 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 128.00 228.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 198.71 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 28.00 128.00 A64 64 0 0 1 128 128 Z M128 128 A64 64 0 0 1 57.29 57.29 A64 64 0 0 1 128 128 Z"></path></svg><span style="font-family: 'Reem Kufi', 'Readex Pro', sans-serif; font-size: 26px; line-height: 40px; font-weight: 600">ورد</span></div>
+</div>
+<div style="display: flex; flex-direction: column">
+<h1 style="margin: 0; font-family: 'Reem Kufi', 'Readex Pro', sans-serif; font-size: 26px; line-height: 36px; font-weight: 500">السلام عليكم</h1>
+<a href="#" style="min-height: 44px; display: flex; align-items: center; gap: 6px; text-decoration: none; color: {{t.muted}}; font-size: 14px; line-height: 22px"><span>الثلاثاء 22 ديسمبر 2026 · 13 رجب 1448 هـ</span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></a>
+</div>
+<div role="img" aria-label="حلقة اليوم: خرزة لكل وقت صلاة، والخرزة الفيروزية هي الآن" style="position: relative; width: 350px; height: 324px; align-self: center">
+<span style="position: absolute; left: 47px; top: 56px; width: 256px; height: 256px; box-sizing: border-box; border-radius: 50%; border: 1px solid {{t.thread}}"></span>
+<sc-for list="{{seeds}}" as="s" hint-placeholder-count="0"><span style="position: absolute; left: {{s.x}}px; top: {{s.y}}px; width: 6px; height: 6px; border-radius: 3px; background: {{s.c}}"></span></sc-for>
+<sc-for list="{{marks}}" as="m" hint-placeholder-count="0"><span style="display: contents"><span style="position: absolute; left: {{m.x}}px; top: {{m.y}}px; width: {{m.s}}px; height: {{m.s}}px; box-sizing: border-box; border-radius: 50%; background: {{m.bg}}; border: 2px solid {{m.bd}}"></span><span style="position: absolute; left: {{m.lx}}px; top: {{m.ly}}px; transform: {{m.tr}}; text-align: {{m.ta}}; white-space: nowrap"><span style="display: block; font-size: 12px; line-height: 16px; font-weight: {{m.w}}; color: {{m.fg}}">{{m.n}}</span><span style="display: block; font-size: 11px; line-height: 14px; color: {{t.muted}}">{{m.time}}</span></span></span></sc-for>
+<span class="wpulse" style="position: absolute; left: {{nowB.hx}}px; top: {{nowB.hy}}px; width: 28px; height: 28px; border-radius: 50%; background: {{t.halo}}"></span>
+<span style="position: absolute; left: {{nowB.x}}px; top: {{nowB.y}}px; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: {{t.bead}}; border: 2px solid {{t.bg}}"></span>
+<div style="position: absolute; left: 75px; top: 124px; width: 200px; height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center">
+<span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">الصلاة القادمة</span>
+<span style="font-family: 'Reem Kufi', 'Readex Pro', sans-serif; font-size: 44px; line-height: 54px; font-weight: 600">{{nextName}}</span>
+<span style="font-size: 16px; line-height: 24px; font-weight: 600; color: {{t.teal}}">{{inText}}</span>
+<span style="margin-top: 4px; font-size: 11px; line-height: 16px; color: {{t.muted}}">الآن {{clock}}</span>
+</div>
+</div>
+<a href="Reader.dc.html" style="display: flex; align-items: center; gap: 12px; padding: 16px; border-radius: 24px; background: {{t.accent}}; color: {{t.onAccent}}; text-decoration: none">
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 12px; line-height: 18px; color: {{t.onAccentMuted}}">{{azHeading}}</span>
+<span style="font-family: 'Reem Kufi', 'Readex Pro', sans-serif; font-size: 22px; line-height: 32px; font-weight: 600">{{azList}}</span>
+<span aria-hidden="true" style="display: flex; gap: 4px; margin-top: 4px"><sc-for list="{{prog}}" as="b" hint-placeholder-count="20"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{b.c}}"></span></sc-for></span>
+<span style="font-size: 12px; line-height: 18px; color: {{t.onAccentMuted}}">أُنجز 7 من 20</span>
+</span>
+<span style="flex: none; width: 48px; height: 48px; border-radius: 24px; background: {{t.onAccent}}; color: {{t.accent}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"></path></svg></span>
+</a>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px">
+<a href="Azkar.dc.html" style="min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 20px; border: 1px solid {{t.line}}; background: {{t.surface}}; text-decoration: none; color: {{t.ink}}"><span style="flex: 1; display: flex; flex-direction: column"><span style="font-size: 15px; line-height: 24px; font-weight: 500">وردي</span><span style="font-size: 12px; line-height: 18px; color: {{t.muted}}">أُنجز 3 من 9</span></span><span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 5px; background: {{t.bead}}"></span></a>
+<a href="Azkar.dc.html" style="min-height: 64px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-radius: 20px; border: 1px solid {{t.line}}; background: {{t.surface}}; text-decoration: none; color: {{t.ink}}"><span style="flex: 1; font-size: 15px; line-height: 24px; font-weight: 500">كل القوائم</span><span style="display: flex; color: {{t.muted}}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></span></a>
+</div>
+</div>
+<div style="margin-top: auto"><dc-import name="TabBar" mode="{{mode}}" active="home" hint-size="390px,76px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"hour":{"editor":"range","min":0,"max":23.75,"step":0.25,"default":15.75,"unit":"h"},"mode":{"editor":"enum","options":["auto","day","night"],"default":"auto"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const TH = { day: { bg: '#F1F4F7', surface: '#FFFFFF', surface2: '#E3E9EF', ink: '#13205A', muted: '#525E88', accent: '#1C3799', onAccent: '#F4F7FB', onAccentMuted: '#C5D0F2', onAccentTrack: 'rgba(244,247,251,.28)', line: '#D3DBE4', thread: '#B4C0CF', track: '#B4C0CF', bead: '#0E8C86', beadSoft: '#7CCBC6', beadOn: '#62DBD2', teal: '#0A6B66', halo: 'rgba(14,140,134,.28)' }, night: { bg: '#0C1434', surface: '#141F4C', surface2: '#1D2B64', ink: '#EEF2F8', muted: '#A6B1D3', accent: '#EEF2F8', onAccent: '#0C1434', onAccentMuted: '#46527E', onAccentTrack: 'rgba(12,20,52,.2)', line: '#25336C', thread: '#34437F', track: '#34437F', bead: '#4FD1C7', beadSoft: '#2B8089', beadOn: '#0E8C86', teal: '#6FE0D7', halo: 'rgba(79,209,199,.3)' } };
+const P = [['fajr', 'الفجر', 314, 1], ['sunrise', 'الشروق', 406, 0], ['dhuhr', 'الظهر', 714, 1], ['asr', 'العصر', 882, 1], ['maghrib', 'المغرب', 1021, 1], ['isha', 'العشاء', 1103, 1]];
+const raw = Number(this.props.hour ?? 15.75);
+const now = Math.max(0, Math.min(1439, Math.round((isFinite(raw) ? raw : 15.75) * 60)));
+const pm = this.props.mode;
+const mode = pm === 'day' || pm === 'night' ? pm : (now >= 1021 || now < 314 ? 'night' : 'day');
+const t = TH[mode];
+const fmt = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60; return (((h + 11) % 12) + 1) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (h < 12 ? 'ص' : 'م'); };
+const prayers = P.filter((p) => p[3]);
+let nx = prayers.find((p) => p[2] > now);
+let left;
+if (nx) { left = nx[2] - now; } else { nx = prayers[0]; left = nx[2] + 1440 - now; }
+const hh = Math.floor(left / 60), mm = left % 60;
+const dur = hh > 0 ? hh + ' س ' + mm + ' د' : mm + ' د';
+const CX = 175, CY = 184, R = 128;
+const pos = (m, r) => { const a = (m - 720) / 1440 * 2 * Math.PI; return [CX + r * Math.sin(a), CY - r * Math.cos(a), Math.sin(a)]; };
+const ahead = (m) => { const d = (m - now + 1440) % 1440; return d > 0 && d < left; };
+const seeds = [];
+for (let m = 0; m < 1440; m += 20) {
+if (P.some((p) => Math.abs(p[2] - m) < 24)) continue;
+const q = pos(m, R);
+seeds.push({ x: (q[0] - 3).toFixed(1), y: (q[1] - 3).toFixed(1), c: ahead(m) ? t.beadSoft : (m <= now ? t.ink : t.track) });
+}
+const marks = P.map((p) => {
+const s = p[3] ? 22 : 14, q = pos(p[2], R), l = pos(p[2], R + 20);
+const isNext = p[0] === nx[0], passed = p[2] <= now;
+const side = Math.abs(l[2]) < 0.42 ? 'top' : (l[2] > 0 ? 'right' : 'left');
+return { x: (q[0] - s / 2).toFixed(1), y: (q[1] - s / 2).toFixed(1), s, bg: isNext ? t.bead : (passed ? t.ink : t.bg), bd: isNext ? t.bead : t.ink, lx: l[0].toFixed(1), ly: l[1].toFixed(1), tr: side === 'top' ? 'translate(-50%, -100%)' : (side === 'right' ? 'translate(0, -50%)' : 'translate(-100%, -50%)'), ta: side === 'top' ? 'center' : (side === 'right' ? 'left' : 'right'), n: p[1], time: fmt(p[2]), w: isNext ? 700 : 500, fg: isNext ? t.teal : t.ink };
+});
+const nq = pos(now, R);
+const nowB = { x: (nq[0] - 7).toFixed(1), y: (nq[1] - 7).toFixed(1), hx: (nq[0] - 14).toFixed(1), hy: (nq[1] - 14).toFixed(1) };
+const F = 314, D = 714, A = 882, I = 1103;
+let az;
+if (prayers.some((p) => now >= p[2] && now < p[2] + 20)) az = ['حان وقت الأذكار بعد الصلاة', 'الأذكار بعد الصلاة'];
+else if (now >= F - 90 && now < F) az = ['حان وقت أذكار الاستيقاظ', 'أذكار الاستيقاظ'];
+else if (now >= F && now < D) az = ['حان وقت أذكار الصباح', 'أذكار الصباح والمساء'];
+else if (now >= A && now < I) az = ['حان وقت أذكار المساء', 'أذكار الصباح والمساء'];
+else if (now >= I || now < F - 90) az = ['حان وقت أذكار النوم', 'أذكار النوم'];
+else az = ['أذكارك', 'وردي'];
+const prog = Array.from({ length: 20 }, (_, i) => ({ c: i < 7 ? t.beadOn : t.onAccentTrack }));
+return { t, mode, seeds, marks, nowB, nextName: nx[1], inText: 'بعد ' + dur, clock: fmt(now), azHeading: az[0], azList: az[1], prog };
+}
+}
+</script>
+</body>
+</html>

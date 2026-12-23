@@ -5,6 +5,7 @@ import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
+import { BeadRow } from '@/components/bead-row';
 import { Icon, type IconName } from '@/components/icons';
 import { useAzkar } from '@/features/azkar/azkar-store';
 import { ContentBanner } from '@/features/azkar/components/content-banner';
@@ -116,6 +117,7 @@ export default function AzkarReader() {
                 />
               ) : null}
             </View>
+            <BeadRow done={done} total={total} />
           </View>
         }
         ListEmptyComponent={

@@ -128,16 +128,16 @@ function Navigator() {
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
         <Stack.Screen
-          name="settings"
-          options={{ headerShown: true, title: i18n.t('settings.title') }}
-        />
-        <Stack.Screen
           name="prayer-settings"
           options={{ headerShown: true, title: i18n.t('prayerSettings.title') }}
         />
         <Stack.Screen
           name="notification-settings"
           options={{ headerShown: true, title: i18n.t('notifications.title') }}
+        />
+        <Stack.Screen
+          name="widget-settings"
+          options={{ headerShown: true, title: i18n.t('widgets.title') }}
         />
         <Stack.Screen name="azkar/[list]" options={{ headerShown: true }} />
         <Stack.Screen

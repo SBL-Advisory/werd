@@ -108,5 +108,5 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   day: { textAlign: 'center' },
-  first: { fontWeight: '700' },
+  first: { fontWeight: '600' },
 });

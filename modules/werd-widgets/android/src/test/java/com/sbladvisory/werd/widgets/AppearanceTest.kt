@@ -9,19 +9,19 @@ import org.junit.Test
 class AppearanceTest {
   @Test
   fun fadesOnlyTheBackgroundFromSolidToClear() {
-    assertEquals(255, GREEN.backgroundAlpha)
-    assertEquals(128, GREEN.copy(transparency = 50).backgroundAlpha)
-    assertEquals(0, GREEN.copy(transparency = 100).backgroundAlpha)
+    assertEquals(255, DEFAULT_APPEARANCE.backgroundAlpha)
+    assertEquals(128, DEFAULT_APPEARANCE.copy(transparency = 50).backgroundAlpha)
+    assertEquals(0, DEFAULT_APPEARANCE.copy(transparency = 100).backgroundAlpha)
     // Out of range, as a damaged snapshot might hold.
-    assertEquals(255, GREEN.copy(transparency = -20).backgroundAlpha)
-    assertEquals(0, GREEN.copy(transparency = 300).backgroundAlpha)
+    assertEquals(255, DEFAULT_APPEARANCE.copy(transparency = -20).backgroundAlpha)
+    assertEquals(0, DEFAULT_APPEARANCE.copy(transparency = 300).backgroundAlpha)
   }
 
   @Test
   fun givesTheSmallWidgetsTheCardsTextPastHalfClear() {
-    assertFalse(GREEN.clear)
-    assertFalse(GREEN.copy(transparency = 50).clear)
-    assertTrue(GREEN.copy(transparency = 55).clear)
+    assertFalse(DEFAULT_APPEARANCE.clear)
+    assertFalse(DEFAULT_APPEARANCE.copy(transparency = 50).clear)
+    assertTrue(DEFAULT_APPEARANCE.copy(transparency = 55).clear)
   }
 
   @Test

@@ -1,12 +1,10 @@
 import type { ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-// Line icons from the design mock (docs/design/mock-canvas/Home.dc.html). The tab
-// bar's own icons are in tab-icons.tsx.
+// Line icons from the design mocks (docs/design/mock-canvas and mock-subha). The
+// tab bar's own icons are in tab-icons.tsx.
 const PATHS = {
   azkar: 'M4 5h6a2 2 0 0 1 2 2v12H6a2 2 0 0 1-2-2zM20 5h-6a2 2 0 0 0-2 2v12h6a2 2 0 0 0 2-2z',
-  settings:
-    'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1',
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',
   bellOff: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0M4 4l16 16',
   star: 'M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z',
@@ -16,13 +14,19 @@ const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   chevronDown: 'M6 9l6 6 6-6',
   chevronUp: 'M6 15l6-6 6 6',
-  /** Points right; flip it in right-to-left layouts. */
+  /** Points right; flip it in right-to-left layouts. So does arrowEnd. */
   chevronEnd: 'M9 6l6 6-6 6',
   /** Points left; flip it in right-to-left layouts. */
   chevronStart: 'M15 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6 6 18',
   refresh: 'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',
   library: 'M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-.8 3.4 15.6-3 .8z',
+  /** Two sliders, for settings that tune something. */
+  sliders:
+    'M4 8h8M16 8h4M14 6a2 2 0 1 0 0 4a2 2 0 1 0 0-4zM4 16h4M12 16h8M10 14a2 2 0 1 0 0 4a2 2 0 1 0 0-4z',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  info: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18zM12 11v6M12 7.5v.5',
+  arrowEnd: 'M5 12h14M13 6l6 6-6 6',
 } as const;
 
 export type IconName = keyof typeof PATHS;

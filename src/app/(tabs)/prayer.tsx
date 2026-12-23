@@ -4,15 +4,15 @@ import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { IconButton } from '@/components/icon-button';
+import { NavGroup } from '@/components/nav-group';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { placeLabel } from '@/features/location/place';
 import { ExactTimingNotice } from '@/features/notifications/components/exact-timing-notice';
 import { useNotificationPermission } from '@/features/notifications/use-notification-actions';
-import { NextPrayerCard } from '@/features/prayer/components/next-prayer-card';
-import { PrayerList } from '@/features/prayer/components/prayer-list';
+import { PrayerThread } from '@/features/prayer/components/prayer-thread';
 import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { useCalculationSettings, usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
@@ -63,9 +63,16 @@ export default function PrayerScreen() {
   return (
     <Screen edges={TAB_EDGES}>
       <View style={styles.header}>
-        <AppText variant="title" accessibilityRole="header">
-          {t('prayer.title')}
-        </AppText>
+        <View style={styles.titleRow}>
+          <AppText variant="title" accessibilityRole="header" style={styles.title}>
+            {t('prayer.title')}
+          </AppText>
+          <IconButton
+            icon="sliders"
+            label={t('prayer.settings')}
+            onPress={() => router.push('/prayer-settings')}
+          />
+        </View>
         <Pressable
           accessibilityRole="link"
           accessibilityHint={t('calendar.open')}
@@ -95,38 +102,36 @@ export default function PrayerScreen() {
         </View>
       </View>
 
-      {day.next ? <NextPrayerCard next={day.next} now={now} timeZone={location.timeZone} /> : null}
-
       {alerts ? <ExactTimingNotice /> : null}
 
-      <PrayerList
+      <PrayerThread
         times={day.schedule.times}
         next={day.next}
+        previous={day.previous}
+        now={now}
         timeZone={location.timeZone}
         alerts={alerts}
       />
 
-      <Card>
-        <AppText variant="small" color="muted">
-          {t('prayer.method')}
-        </AppText>
-        <AppText>{t(`methods.${calculation.methodId}`)}</AppText>
-        <AppText variant="small" color="muted">
-          {t('prayer.asr')}
-        </AppText>
-        <AppText>{t(`asr.${calculation.asrMethod}`)}</AppText>
-        <Button
-          label={t('prayer.settings')}
-          kind="secondary"
-          onPress={() => router.push('/prayer-settings')}
-        />
-      </Card>
+      <NavGroup
+        rows={[
+          {
+            key: 'method',
+            icon: 'sliders',
+            title: t('prayer.method'),
+            detail: `${t(`methods.${calculation.methodId}`)}${separator}${t(`asr.${calculation.asrMethod}`)}`,
+            onPress: () => router.push('/prayer-settings'),
+          },
+        ]}
+      />
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   header: { gap: space.xs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  title: { flex: 1 },
   place: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   placeText: { flexShrink: 1 },
   change: { minHeight: touchTarget, justifyContent: 'center' },

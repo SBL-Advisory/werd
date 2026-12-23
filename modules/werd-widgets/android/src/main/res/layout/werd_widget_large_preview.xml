@@ -144,7 +144,7 @@
           android:layout_marginTop="8dp"
           android:scaleType="fitXY"
           android:src="@drawable/werd_preview_bar_large"
-          android:tint="@color/werd_on_accent" />
+          android:tint="@color/werd_on_accent_progress" />
       </LinearLayout>
     </RelativeLayout>
     <LinearLayout

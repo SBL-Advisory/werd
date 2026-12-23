@@ -114,7 +114,7 @@
     <ImageView
       android:layout_width="match_parent"
       android:layout_height="4dp"
-      android:id="@+id/werd_w_segments"
+      android:id="@+id/werd_w_bar"
       android:importantForAccessibility="no"
       android:scaleType="fitXY" />
     <LinearLayout

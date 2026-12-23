@@ -111,7 +111,7 @@ object WidgetRenderer {
   ): RemoteViews {
     val views = RemoteViews(context.packageName, size.layout)
     views.setOnClickPendingIntent(R.id.werd_w_root, openApp(context))
-    val paint = WidgetPaint(context, snapshot?.theme, snapshot?.appearance ?: GREEN)
+    val paint = WidgetPaint(context, snapshot?.theme, snapshot?.appearance ?: DEFAULT_APPEARANCE)
     val rtl = snapshot?.rtl ?: isRtl(context)
     // The small widget stands on the accent, until that is too clear: then on the card, like the others.
     val onAccent = size == WidgetSize.SMALL && !paint.look.clear
@@ -151,9 +151,9 @@ object WidgetRenderer {
         paint.tint(views, R.id.werd_w_mark, bright)
         countdown(views, snapshot, state, now, minuteTicks, paint, strong)
         show(views, R.id.werd_w_bar, WidgetFit.smallShowsBar(box.height))
-        val width = box.px((box.widthOr(160) - SMALL_SIDES).toFloat())
-        views.setImageViewBitmap(R.id.werd_w_bar, Masks.bar(width, box.px(4f), state.progress / 1000f, rtl))
-        paint.tint(views, R.id.werd_w_bar, bright)
+        bar(views, state, box.widthOr(160) - SMALL_SIDES, box, rtl, paint) {
+          if (onAccent) it.onAccentProgress else it.progress
+        }
         // One line for the date and the place; the place gives way first.
         val date = WidgetLogic.dateText(state.today, snapshot.dateDisplay, size)
         val line = listOfNotNull(date, snapshot.place.takeIf { it.isNotEmpty() }).joinToString(" · ")
@@ -167,12 +167,7 @@ object WidgetRenderer {
         paint.text(views, R.id.werd_w_time) { it.ink }
         paint.tint(views, R.id.werd_w_pill_bg) { it.soft }
         countdown(views, snapshot, state, now, minuteTicks, paint) { it.accent }
-        val width = box.px((box.widthOr(330) - WIDE_SIDES).toFloat())
-        views.setImageViewBitmap(
-          R.id.werd_w_segments,
-          Masks.segments(width, box.px(4f), box.px(3f), WidgetLogic.segments(snapshot, now), rtl),
-        )
-        paint.tint(views, R.id.werd_w_segments) { it.accent }
+        bar(views, state, box.widthOr(330) - WIDE_SIDES, box, rtl, paint) { it.progress }
         cells(views, state, paint)
         show(views, R.id.werd_w_footer, WidgetFit.wideShowsFooter(box.height))
         val date = WidgetLogic.dateText(state.today, snapshot.dateDisplay, size)
@@ -186,9 +181,7 @@ object WidgetRenderer {
         paint.text(views, R.id.werd_w_name) { it.onAccent }
         paint.text(views, R.id.werd_w_time) { it.onAccent }
         countdown(views, snapshot, state, now, minuteTicks, paint) { it.onAccent }
-        val width = box.px((box.widthOr(330) - LARGE_SIDES).toFloat())
-        views.setImageViewBitmap(R.id.werd_w_bar, Masks.bar(width, box.px(4f), state.progress / 1000f, rtl))
-        paint.tint(views, R.id.werd_w_bar) { it.onAccent }
+        bar(views, state, box.widthOr(330) - LARGE_SIDES, box, rtl, paint) { it.onAccentProgress }
         rows(views, state, labels, paint)
         // The rows are the focused prayer's day (tomorrow's after Isha), so
         // the date is that day's. The other sizes show today's.
@@ -203,6 +196,26 @@ object WidgetRenderer {
       }
     }
     return views
+  }
+
+  /**
+   * One line in every size: how far the time from the previous prayer to the
+   * next has gone. [width] is in dp.
+   */
+  private fun bar(
+    views: RemoteViews,
+    state: WidgetState,
+    width: Int,
+    box: WidgetBox,
+    rtl: Boolean,
+    paint: WidgetPaint,
+    color: (Tones) -> Int,
+  ) {
+    views.setImageViewBitmap(
+      R.id.werd_w_bar,
+      Masks.bar(box.px(width.toFloat()), box.px(4f), state.progress / 1000f, rtl),
+    )
+    paint.tint(views, R.id.werd_w_bar, color)
   }
 
   private fun show(views: RemoteViews, id: Int, visible: Boolean) {

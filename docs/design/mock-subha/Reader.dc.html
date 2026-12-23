@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Reader and bead counter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&amp;family=Readex+Pro:wght@300;400;500;600&amp;family=Amiri:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+.wbead{transition:left .38s cubic-bezier(.3,.7,.2,1),background-color .2s}
+.wtap:active{transform:scale(.985)}
+@media (prefers-reduced-motion: reduce){.wbead{transition:none}.wtap:active{transform:none}}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: {{t.bg}}; color: {{t.ink}}; font-family: 'Readex Pro', 'Segoe UI', sans-serif; display: flex; flex-direction: column; gap: 12px; padding: 20px">
+<div style="display: flex; align-items: center; gap: 8px">
+<a href="Azkar.dc.html" aria-label="رجوع" style="flex: none; width: 48px; height: 48px; box-sizing: border-box; border-radius: 24px; border: 1px solid {{t.line}}; background: {{t.surface}}; color: {{t.ink}}; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a>
+<h1 style="flex: 1; min-width: 0; margin: 0; text-align: center; font-family: 'Reem Kufi', 'Readex Pro', sans-serif; font-size: 20px; line-height: 30px; font-weight: 500">أذكار الصباح والمساء</h1>
+<button aria-label="تكبير الخط" style="flex: none; width: 48px; height: 48px; border-radius: 24px; border: 1px solid {{t.line}}; padding: 0; background: {{t.surface}}; color: {{t.ink}}; font-family: 'Readex Pro', sans-serif; font-size: 15px; font-weight: 600">أ+</button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span aria-hidden="true" style="display: flex; gap: 4px"><sc-for list="{{listBeads}}" as="b" hint-placeholder-count="20"><span style="width: 8px; height: 8px; border-radius: 4px; background: {{b.c}}"></span></sc-for></span>
+<span style="font-size: 13px; line-height: 20px; color: {{t.muted}}">{{posText}}</span>
+</div>
+<div style="flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 20px 20px 8px; border-radius: 24px; border: 1px solid {{t.line}}; background: {{t.surface}}">
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; text-align: center; font-family: 'Amiri', 'Times New Roman', serif; font-size: 25px; line-height: 48px">
+<span>[نص الذكر كما ورد في المصدر]</span>
+<span>[السطر الثاني من نص الذكر]</span>
+</div>
+<span style="text-align: center; font-size: 13px; line-height: 20px; color: {{t.muted}}">[المرجع]</span>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 8px; border-top: 1px solid {{t.line}}; padding-top: 4px">
+<button style="height: 44px; padding: 0 8px; border: 0; background: transparent; color: {{t.teal}}; font-family: 'Readex Pro', sans-serif; font-size: 14px; font-weight: 600">الدليل</button>
+<div style="display: flex; color: {{t.ink}}">
+<button aria-label="أضف إلى المفضلة" style="width: 44px; height: 44px; border: 0; padding: 0; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.05 5.85L12 16.9l-5.25 2.75L7.8 13.8 3.5 9.7l5.9-.8z"></path></svg></button>
+<button aria-label="أضف إلى وردي" style="width: 44px; height: 44px; border: 0; padding: 0; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 8v8M8 12h8"></path></svg></button>
+<button aria-label="نسخ" style="width: 44px; height: 44px; border: 0; padding: 0; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="11.5" height="11.5" rx="2"></rect><path d="M16 5.5V5a1.5 1.5 0 0 0-1.5-1.5H6A1.500 1.500 0 0 0 4.500 5v8.500A1.500 1.500 0 0 0 6 15h.5" stroke-linecap="round"></path></svg></button>
+<button aria-label="مشاركة" style="width: 44px; height: 44px; border: 0; padding: 0; background: transparent; color: inherit; display: flex; align-items: center; justify-content: center"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M8 7.500L12 3.500l4 4M5 12.500V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5.500"></path></svg></button>
+</div>
+</div>
+</div>
+<button class="wtap" onClick="{{tap}}" aria-label="{{a11y}}" style="flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 16px 18px; border: 0; border-radius: 28px; background: {{t.accent}}; color: {{t.onAccent}}; font-family: 'Readex Pro', 'Segoe UI', sans-serif; cursor: pointer">
+<span style="display: flex; align-items: baseline; justify-content: center; gap: 10px"><span style="font-size: 84px; line-height: 92px; font-weight: 600">{{count}}</span><span style="font-size: 18px; line-height: 28px; color: {{t.onAccentMuted}}">من {{target}}</span></span>
+<span aria-hidden="true" style="position: relative; width: 318px; height: 24px"><span style="position: absolute; left: 0; right: 0; top: 11.5px; height: 1px; background: {{t.onAccentMuted}}"></span><sc-for list="{{beads}}" as="b" hint-placeholder-count="0"><span class="wbead" style="position: absolute; left: {{b.x}}px; top: {{b.y}}px; width: {{b.s}}px; height: {{b.s}}px; border-radius: 50%; background: {{b.c}}"></span></sc-for></span>
+<span style="font-size: 13px; line-height: 20px; color: {{t.onAccentMuted}}">{{hint}}</span>
+</button>
+<div style="flex: none; display: flex; justify-content: center">
+<button onClick="{{reset}}" style="height: 44px; padding: 0 16px; border: 0; background: transparent; color: {{t.muted}}; font-family: 'Readex Pro', sans-serif; font-size: 14px; cursor: pointer">ابدأ من جديد</button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"mode":{"editor":"enum","options":["day","night"],"default":"day"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const TH = { day: { bg: '#F1F4F7', surface: '#FFFFFF', ink: '#13205A', muted: '#525E88', accent: '#1C3799', onAccent: '#F4F7FB', onAccentMuted: '#C5D0F2', line: '#D3DBE4', track: '#B4C0CF', bead: '#0E8C86', beadOn: '#62DBD2', teal: '#0A6B66' }, night: { bg: '#0C1434', surface: '#141F4C', ink: '#EEF2F8', muted: '#A6B1D3', accent: '#EEF2F8', onAccent: '#0C1434', onAccentMuted: '#46527E', line: '#25336C', track: '#34437F', bead: '#4FD1C7', beadOn: '#0E8C86', teal: '#6FE0D7' } };
+const mode = this.props.mode === 'night' ? 'night' : 'day';
+const t = TH[mode];
+const T = [33, 3, 10, 1];
+const s = Object.assign({ count: 12, pos: 8, ti: 0 }, this.state || {});
+const target = T[s.ti % T.length];
+const count = Math.min(s.count, target);
+const done = count >= target;
+const tap = () => { if (done) this.setState({ count: 0, ti: s.ti + 1, pos: s.pos >= 20 ? 1 : s.pos + 1 }); else this.setState({ count: count + 1, pos: s.pos, ti: s.ti }); };
+const reset = () => this.setState({ count: 0, pos: s.pos, ti: s.ti });
+const W = 318, GAP = 44;
+const p = Math.min(22, (W - GAP) / target), size = Math.min(18, p * 0.82);
+const beads = Array.from({ length: target }, (_, j) => ({ x: (j < count ? j * p : W - size - (target - 1 - j) * p).toFixed(1), y: ((24 - size) / 2).toFixed(1), s: size.toFixed(1), c: j < count ? t.beadOn : t.onAccent }));
+const listBeads = Array.from({ length: 20 }, (_, i) => ({ c: i < s.pos - 1 ? t.ink : (i === s.pos - 1 ? t.bead : t.track) }));
+return { t, mode, count, target, tap, reset, beads, listBeads, posText: s.pos + ' من 20', hint: done ? 'تمّ. اضغط للذكر التالي' : 'اضغط في أي مكان للعدّ', a11y: 'عُدّ ' + count + ' من ' + target + '. اضغط للعدّ.' };
+}
+}
+</script>
+</body>
+</html>

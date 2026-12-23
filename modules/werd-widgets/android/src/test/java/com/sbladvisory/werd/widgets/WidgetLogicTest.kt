@@ -95,6 +95,32 @@ class WidgetLogicTest {
   }
 
   @Test
+  fun progressStartsAgainWhenAPrayerBegins() {
+    // Maghrib (1020) began 10 minutes ago; Isha is at 1100.
+    assertEquals(0, WidgetLogic.stateAt(snapshot(), 1020 * MIN)!!.progress)
+    assertEquals(125, WidgetLogic.stateAt(snapshot(), 1030 * MIN)!!.progress)
+  }
+
+  @Test
+  fun progressPassesSunriseWithoutStartingAgain() {
+    // Fajr 300, Dhuhr 720: sunrise (400) is a time, not a prayer.
+    assertEquals(500, WidgetLogic.stateAt(snapshot(), 510 * MIN)!!.progress)
+  }
+
+  @Test
+  fun progressRunsThroughTheNightFromIshaToFajr() {
+    // Isha 1100, tomorrow's Fajr at 300: 640 minutes. Half gone before
+    // midnight, three quarters at 02:20.
+    assertEquals(500, WidgetLogic.stateAt(snapshot(), 1420 * MIN)!!.progress)
+    assertEquals(750, WidgetLogic.stateAt(snapshot(), DAY + 140 * MIN)!!.progress)
+  }
+
+  @Test
+  fun progressIsEmptyBeforeTheFirstStoredPrayer() {
+    assertEquals(0, WidgetLogic.stateAt(snapshot(), 100 * MIN)!!.progress)
+  }
+
+  @Test
   fun nothingWhenTheStoredDaysHaveRunOut() {
     assertNull(WidgetLogic.stateAt(snapshot(days = 1), 1200 * MIN))
     assertNull(WidgetLogic.stateAt(snapshot(), -5 * MIN))
@@ -164,63 +190,6 @@ class WidgetLogicTest {
     assertEquals("Sunday, March 8, 2026", old.gregorianShort)
     assertEquals(DATE_BOTH, snapshot().dateDisplay)
     assertEquals("unknown reads as both", "Sunday, March 8, 2026  |  Ramadan 19, 1447 AH", WidgetLogic.dateText(old, "x", WidgetSize.LARGE))
-  }
-
-  @Test
-  fun fillsThePartOfTheCurrentPrayerTime() {
-    // 800 minutes: Dhuhr's time (720 until Asr at 900) is running.
-    val snapshot = snapshot()
-    val now = DAY + 800 * MIN
-    val parts = WidgetLogic.segments(snapshot, now)
-    assertEquals(listOf(1f, 1f), parts.take(2).map { it.fraction })
-    assertTrue(parts.take(2).all { it.dim })
-    assertEquals(80f / 180f, parts[2].fraction, 0.001f)
-    assertFalse(parts[2].dim)
-    assertEquals(listOf(0f, 0f, 0f), parts.drop(3).map { it.fraction })
-  }
-
-  @Test
-  fun keepsTodaysBarAfterIshaUntilFajr() {
-    // After Isha (1100) the rows are tomorrow's, but the bar stays on today:
-    // Isha's time runs until tomorrow's Fajr, 300 minutes into it.
-    val snapshot = snapshot()
-    val now = 1200 * MIN
-    val state = WidgetLogic.stateAt(snapshot, now)!!
-    val parts = WidgetLogic.segments(snapshot, now)
-    assertEquals(DAY + 300 * MIN, state.rows[0].time.at)
-    assertEquals(listOf(1f, 1f, 1f, 1f, 1f), parts.take(5).map { it.fraction })
-    assertTrue(parts.take(5).all { it.dim })
-    assertEquals(100f / (DAY / MIN + 300 - 1100), parts[5].fraction, 0.001f)
-    assertFalse(parts[5].dim)
-  }
-
-  @Test
-  fun staysOnYesterdayBeforeFajr() {
-    // 200 minutes into the second day: yesterday's Isha is still running.
-    val snapshot = snapshot()
-    val now = DAY + 200 * MIN
-    val parts = WidgetLogic.segments(snapshot, now)
-    assertTrue(parts.take(5).all { it.fraction == 1f && it.dim })
-    assertEquals((DAY / MIN - 1100 + 200).toFloat() / (DAY / MIN - 1100 + 300), parts[5].fraction, 0.001f)
-  }
-
-  @Test
-  fun fillsNothingBeforeTheFirstTime() {
-    val parts = WidgetLogic.segments(snapshot(), 100 * MIN)
-    assertEquals(6, parts.size)
-    assertTrue(parts.all { it.fraction == 0f && !it.dim })
-  }
-
-  @Test
-  fun startsAPartBrightTheMomentItsTimeBegins() {
-    // Maghrib (1020) just began: its part starts filling, Asr's is done.
-    val snapshot = snapshot()
-    val now = 1030 * MIN
-    val parts = WidgetLogic.segments(snapshot, now)
-    assertTrue(parts[3].dim)
-    assertEquals(10f / 80f, parts[4].fraction, 0.001f)
-    assertFalse(parts[4].dim)
-    assertEquals(0f, parts[5].fraction, 0f)
   }
 
   @Test

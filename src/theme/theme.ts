@@ -1,7 +1,7 @@
 import { dark, light, type Palette } from './colors';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
-export const radius = { sm: 12, md: 16, pill: 24 } as const;
+export const radius = { sm: 12, md: 20, lg: 26, pill: 24 } as const;
 /** Minimum touch target, in density-independent pixels: Android's 48 dp, which also clears iOS's 44 pt. */
 export const touchTarget = 48;
 /**

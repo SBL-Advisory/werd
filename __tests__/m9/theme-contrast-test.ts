@@ -29,9 +29,30 @@ const TEXT_PAIRS: [Token, Token][] = [
   ['accent', 'bg'],
   ['accent', 'surface'],
   ['accent', 'surface2'],
+  ['teal', 'bg'],
+  ['teal', 'surface'],
+  ['teal', 'surface2'],
   ['onAccent', 'accent'],
+  ['onAccentMuted', 'accent'],
   ['danger', 'bg'],
   ['danger', 'surface'],
+];
+
+/**
+ * The beads and marks that carry meaning, with each ground they are drawn on:
+ * the live bead, the same bead on the accent, and the mark drawn inside the
+ * live bead in the ground colour. Beads drawn in ink or muted are covered by
+ * the text pairs above.
+ *
+ * A counted bead beside a bead at rest is not held to a ratio: a row of beads
+ * is decoration, and the count is always written next to it.
+ */
+const GRAPHIC_PAIRS: [Token, Token][] = [
+  ['bead', 'bg'],
+  ['bead', 'surface'],
+  ['bead', 'surface2'],
+  ['beadOnAccent', 'accent'],
+  ['bg', 'bead'],
 ];
 
 describe.each([
@@ -40,6 +61,10 @@ describe.each([
 ])('the %s palette', (_name, palette) => {
   it.each(TEXT_PAIRS)('keeps %s on %s at 4.5:1 or more', (text, ground) => {
     expect(contrast(palette[text], palette[ground])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it.each(GRAPHIC_PAIRS)('keeps %s on %s at 3:1 or more', (mark, ground) => {
+    expect(contrast(palette[mark], palette[ground])).toBeGreaterThanOrEqual(3);
   });
 
   it('uses six-digit hex colours', () => {

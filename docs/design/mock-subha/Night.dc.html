@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>Night (dark mode)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400;500;600;700&amp;family=Readex+Pro:wght@300;400;500;600&amp;family=Amiri:wght@400;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:inherit}
+@keyframes wpulse{from{transform:scale(.55);opacity:.95}to{transform:scale(1.2);opacity:.2}}
+.wpulse{animation:wpulse 1.8s ease-in-out infinite alternate}
+.wbead{transition:left .38s cubic-bezier(.3,.7,.2,1),background-color .2s}
+.wtap:active{transform:scale(.985)}
+@media (prefers-reduced-motion: reduce){.wpulse{animation:none}.wbead{transition:none}.wtap:active{transform:none}}
+</style>
+</helmet>
+<div dir="ltr" style="width: 2720px; height: 924px; box-sizing: border-box; padding: 40px; background: #060A1E; display: flex; gap: 60px">
+<div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden"><dc-import name="Main" mode="night" hint-size="390px,844px"></dc-import></div>
+<div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden"><dc-import name="Prayer" mode="night" hint-size="390px,844px"></dc-import></div>
+<div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden"><dc-import name="Azkar" mode="night" hint-size="390px,844px"></dc-import></div>
+<div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden"><dc-import name="Reader" mode="night" hint-size="390px,844px"></dc-import></div>
+<div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden"><dc-import name="Qibla" mode="night" hint-size="390px,844px"></dc-import></div>
+<div style="width: 390px; height: 844px; border-radius: 36px; overflow: hidden"><dc-import name="Settings" mode="night" hint-size="390px,844px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2720,"height":924}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
