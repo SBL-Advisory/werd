@@ -187,7 +187,7 @@ Issue #58, from `main`. The owner has an Apple Developer account, an iPhone, and
 - [x] Notification settings without Android wording on iOS; the default sound on iOS alerts
 - [x] Privacy policy and About screen: an iPhone section, and the device backup
 - [ ] Apple setup (owner): accept the agreements in App Store Connect, two-factor authentication on the Apple ID, TestFlight installed on the iPhone
-- [ ] First build and upload: `npx eas-cli@latest build -p ios --profile production`, then `npx eas-cli@latest submit -p ios --latest`. Put the app's Apple ID from App Store Connect into `eas.json` as `submit.production.ios.ascAppId`
+- [ ] First build and upload: `npx eas-cli@latest build -p ios --profile production`, then `npx eas-cli@latest submit -p ios --latest`. The app's Apple ID from App Store Connect is in `eas.json` as `submit.production.ios.ascAppId`
 - [ ] TestFlight internal group with the owner; install on the iPhone
 - [ ] Device test on the iPhone, in Arabic and English, light and dark:
   - onboarding, with the location prompt in the phone's language, refusing location and choosing a city
