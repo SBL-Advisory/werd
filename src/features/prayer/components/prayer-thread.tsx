@@ -1,6 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, type PropsWithChildren } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BeadRow } from '@/components/bead-row';
@@ -27,6 +27,8 @@ type Props = {
   timeZone: string;
   /** Which prayers alert, shown as a bell; omitted while notifications are off. */
   alerts?: Record<PrayerName, boolean>;
+  /** Opens the alerts' settings. While bells are shown, every prayer can be pressed. */
+  onAlertPress(): void;
 };
 
 /** The width of the column the beads and their thread run down. */
@@ -43,7 +45,15 @@ const WAY_BEADS = 18;
  * come, hollow while it is ahead. Now has its own live bead where it falls,
  * and the next prayer is the card set into the thread.
  */
-export function PrayerThread({ times, next, previous, now, timeZone, alerts }: Props) {
+export function PrayerThread({
+  times,
+  next,
+  previous,
+  now,
+  timeZone,
+  alerts,
+  onAlertPress,
+}: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
@@ -53,6 +63,8 @@ export function PrayerThread({ times, next, previous, now, timeZone, alerts }: P
     alerts
       ? `${separator}${t(alerts[prayer] ? 'notifications.alertOn' : 'notifications.alertOff')}`
       : '';
+  // Without a bell nothing on the row speaks of alerts, so it is not a button.
+  const onPress = alerts ? onAlertPress : undefined;
 
   return (
     <View>
@@ -93,6 +105,7 @@ export function PrayerThread({ times, next, previous, now, timeZone, alerts }: P
               timeZone={timeZone}
               alert={alerts ? alerts[row.prayer] : null}
               alertLabel={alertLabel(row.prayer)}
+              onPress={onPress}
             />
           );
         }
@@ -102,10 +115,10 @@ export function PrayerThread({ times, next, previous, now, timeZone, alerts }: P
         const size = row.prayer === 'sunrise' ? SUNRISE_BEAD : PRAYER_BEAD;
         const ink = row.passed ? 'muted' : 'ink';
         return (
-          <View
+          <PrayerBox
             key={row.prayer}
-            accessible
-            accessibilityLabel={`${name}${separator}${time}${alertLabel(row.prayer)}`}
+            label={`${name}${separator}${time}${alertLabel(row.prayer)}`}
+            onPress={onPress}
             style={styles.row}
           >
             <View style={styles.column}>
@@ -134,10 +147,38 @@ export function PrayerThread({ times, next, previous, now, timeZone, alerts }: P
                 color={alerts[row.prayer] && !row.passed ? colors.ink : colors.muted}
               />
             ) : null}
-          </View>
+          </PrayerBox>
         );
       })}
     </View>
+  );
+}
+
+/** One prayer, read out as a whole; a button when there is something to open. */
+function PrayerBox({
+  label,
+  onPress,
+  style,
+  children,
+}: PropsWithChildren<{ label: string; onPress?: () => void; style: ViewStyle[] | ViewStyle }>) {
+  const { t } = useTranslation();
+  if (!onPress) {
+    return (
+      <View accessible accessibilityLabel={label} style={style}>
+        {children}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityHint={t('notifications.openSettings')}
+      onPress={onPress}
+      style={({ pressed }) => [style, { opacity: pressed ? 0.7 : 1 }]}
+    >
+      {children}
+    </Pressable>
   );
 }
 
@@ -150,6 +191,7 @@ function NextCard({
   timeZone,
   alert,
   alertLabel,
+  onPress,
 }: {
   prayer: PrayerName;
   time: Date;
@@ -158,6 +200,7 @@ function NextCard({
   timeZone: string;
   alert: boolean | null;
   alertLabel: string;
+  onPress?: () => void;
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -172,9 +215,9 @@ function NextCard({
   const gone = from ? minutes(now, from) : 0;
 
   return (
-    <View
-      accessible
-      accessibilityLabel={`${t('prayer.nextAt', { prayer: name, time: clock, duration: countdown.words })}${alertLabel}`}
+    <PrayerBox
+      label={`${t('prayer.nextAt', { prayer: name, time: clock, duration: countdown.words })}${alertLabel}`}
+      onPress={onPress}
       style={[styles.card, { backgroundColor: colors.accent }]}
     >
       <View style={styles.cardTop}>
@@ -194,7 +237,7 @@ function NextCard({
         </AppText>
       </View>
       <BeadRow done={gone} total={whole} max={WAY_BEADS} size={8} onAccent />
-    </View>
+    </PrayerBox>
   );
 }
 

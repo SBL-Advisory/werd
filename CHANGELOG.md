@@ -6,6 +6,16 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-23
+
+### Added
+
+- Press a prayer on the Prayer tab, or its new Notifications row, to open the notification settings (#66)
+
+### Changed
+
+- The notification settings say which sound alerts play, and why sunrise's alert starts off (#66)
+
 ## [1.1.4] - 2026-12-23
 
 ### Added

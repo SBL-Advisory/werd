@@ -240,6 +240,13 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Seen on the emulator on 2026-12-22, a release build in Arabic: a widget colour chosen before the update (Teal) colours the app after it; Maroon in light and dark on Settings, Home and Prayer, and on the large prayer widget
 - [ ] On a phone: the other colours in light and dark, and a prayer alert in the chosen colour
 
+### Notification settings from the Prayer tab (#66)
+
+- [x] While bells are shown, each prayer and the next prayer's card open the notification settings
+- [x] A Notifications row on the Prayer tab, with its state: on, off or not allowed
+- [x] The settings say that alerts play the phone's default sound, and that sunrise is not a prayer
+- [x] Seen on the emulator on 2026-12-22, a release build in Arabic: a row, the card and the new row open the settings; the state for on, off and not allowed; a swipe across a row changes the tab and presses nothing
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

@@ -24,6 +24,7 @@ export function ToggleRow({ label, detail, value, disabled = false, onChange, ch
       <Pressable
         accessibilityRole="switch"
         accessibilityLabel={label}
+        accessibilityHint={detail}
         accessibilityState={{ checked: value, disabled }}
         disabled={disabled}
         onPress={() => onChange(!value)}

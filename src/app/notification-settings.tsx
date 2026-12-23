@@ -134,6 +134,7 @@ export default function NotificationSettings() {
                 <ToggleRow
                   key={prayer}
                   label={name}
+                  detail={prayer === 'sunrise' ? t('notifications.sunriseNote') : undefined}
                   value={alert.enabled}
                   onChange={(enabled) => setPrayer(prayer, { enabled })}
                 >
