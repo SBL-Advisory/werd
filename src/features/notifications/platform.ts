@@ -22,6 +22,9 @@ const SOUND = Platform.OS === 'ios' ? { sound: 'default' } : {};
  * expo-notifications on Android (checked in its source, version 58):
  * - a date trigger uses `setExactAndAllowWhileIdle` when exact alarms are
  *   allowed and `setAndAllowWhileIdle` otherwise, which idle mode may defer;
+ * - with `delivery: 'alarmClock'` it uses `setAlarmClock` when exact alarms are
+ *   allowed, which neither idle mode nor battery saving defers. The status bar
+ *   shows an alarm icon meanwhile, so only prayer alerts ask for it;
  * - one alarm per identifier, so scheduling an identifier again replaces it;
  * - requests are kept in the app's own storage and re-armed after a reboot.
  */
@@ -41,6 +44,7 @@ export const expoScheduler: NotificationScheduler = {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: request.fireAt,
         channelId: request.channelId,
+        delivery: request.channelId === CHANNELS.prayers ? 'alarmClock' : 'bestEffort',
       },
     });
   },

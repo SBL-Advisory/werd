@@ -6,6 +6,20 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-22
+
+### Added
+
+- A notice on the Prayer tab when exact timing is not allowed, with a button to allow it (#60)
+
+### Changed
+
+- Prayer alerts use Android's alarm-clock delivery, so battery saving does not delay them; the status bar shows an alarm icon (#60)
+
+### Fixed
+
+- The progress bar on the prayer widgets keeps moving without opening the app when exact timing is not allowed (#60)
+
 ## [0.1.2] - 2026-12-20
 
 ### Added

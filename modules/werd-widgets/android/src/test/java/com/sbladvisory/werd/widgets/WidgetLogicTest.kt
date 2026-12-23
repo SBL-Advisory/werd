@@ -113,6 +113,26 @@ class WidgetLogicTest {
     assertEquals(2 * MIN, WidgetLogic.nextMinute(MIN))
   }
 
+  @Test
+  fun redrawsEachMinuteWithExactAlarmsAndEveryFewMinutesWithout() {
+    val now = 800 * MIN
+    val change = 900 * MIN
+    assertEquals(801 * MIN, WidgetLogic.nextRedraw(now, change, countdown = true, exact = true))
+    assertEquals(805 * MIN, WidgetLogic.nextRedraw(now, change, countdown = true, exact = false))
+  }
+
+  @Test
+  fun redrawIsNeverLaterThanTheNextChange() {
+    val now = 898 * MIN
+    assertEquals(900 * MIN, WidgetLogic.nextRedraw(now, 900 * MIN, countdown = true, exact = false))
+  }
+
+  @Test
+  fun withoutACountdownOnlyChangesRedraw() {
+    assertEquals(900 * MIN, WidgetLogic.nextRedraw(800 * MIN, 900 * MIN, countdown = false, exact = true))
+    assertNull(WidgetLogic.nextRedraw(800 * MIN, null, countdown = false, exact = false))
+  }
+
   private val dated = Day(0, "Sunday, March 8, 2026", "Mar 8, 2026", "Ramadan 19, 1447 AH", emptyList())
 
   @Test
