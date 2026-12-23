@@ -6,6 +6,12 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.6] - 2026-12-23
+
+### Added
+
+- Choose the sound of prayer alerts on Android: any of the phone's notification sounds, your own file such as an azan, or silent. One choice covers all prayers, and each prayer can have its own (#70)
+
 ## [1.1.5] - 2026-12-23
 
 ### Added

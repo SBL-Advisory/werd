@@ -7,11 +7,14 @@ import { notificationColor, requestFor, type Translate } from './domain/content'
 import { planNotifications } from './domain/plan';
 import type { NotificationPreferences } from './domain/preferences';
 import { reconcile, type NotificationScheduler, type ReconcileResult } from './domain/reconcile';
+import { playedSound, soundsIn } from './domain/sounds';
 import {
   ensureChannels,
+  ensureSounds,
   exactTimingAllowed,
   expoScheduler,
   notificationPermission,
+  removeUnusedSounds,
 } from './platform';
 
 export type SyncInput = {
@@ -54,6 +57,17 @@ export function syncNotifications(
   return run;
 }
 
+/**
+ * Runs an action once the syncs already asked for are done, and holds back
+ * later ones meanwhile. A sync deletes the channels its settings do not use,
+ * which could be the one a sound was just chosen for.
+ */
+export function afterSyncs<T>(action: () => Promise<T>): Promise<T> {
+  const run = queue.then(action);
+  queue = run.catch(() => undefined);
+  return run;
+}
+
 async function runSync(
   { location, calculation, preferences, language, color, now = new Date() }: SyncInput,
   scheduler: NotificationScheduler,
@@ -64,6 +78,7 @@ async function runSync(
   // Keys are built at run time, so the typed i18next function is widened here.
   const t = (await readyI18n(language)).getFixedT(language) as unknown as Translate;
   await ensureChannels(t);
+  const playable = await ensureSounds(t, soundsIn(preferences));
   const planned = planNotifications({
     provider: adhanProvider,
     location,
@@ -74,11 +89,22 @@ async function runSync(
   const result = await reconcile(
     scheduler,
     planned.map((n) => ({
-      ...requestFor(n, t, language, location.timeZone),
+      ...requestFor(
+        n,
+        t,
+        language,
+        location.timeZone,
+        // A sound that is gone, or that the phone refuses, gives way to the default.
+        n.kind === 'prayer' ? playable(playedSound(preferences, n.prayer)) : undefined,
+      ),
       color: notificationColor(color),
     })),
     options,
   );
   rearmed = true;
+  // Only now that no alert uses them. At worst an unused channel stays in the system's list.
+  await removeUnusedSounds(soundsIn(preferences)).catch((error: unknown) =>
+    console.warn('Unused sounds could not be removed', error),
+  );
   return result;
 }

@@ -7,6 +7,7 @@ import { useSettings } from '@/state/settings-store';
 
 import { notificationColor, type Translate } from './domain/content';
 import { ID_PREFIXES } from './domain/plan';
+import type { AlertSound } from './domain/sounds';
 import {
   exactTimingAllowed,
   notificationPermission,
@@ -17,7 +18,7 @@ import {
   sendTestNotification,
   type PermissionState,
 } from './platform';
-import { onSynced } from './sync';
+import { afterSyncs, onSynced } from './sync';
 
 /** Runs `read` now and on every return to the foreground. */
 function useOnForeground(read: () => Promise<void>) {
@@ -117,9 +118,11 @@ export function useNotificationActions() {
   );
 
   const sendTest = useCallback(
-    () =>
+    (sound?: AlertSound) =>
       attempt(() =>
-        sendTestNotification(translate, notificationColor(useSettings.getState().color)),
+        afterSyncs(() =>
+          sendTestNotification(translate, notificationColor(useSettings.getState().color), sound),
+        ),
       ),
     [attempt, translate],
   );

@@ -5,8 +5,10 @@ import { appPalette } from '@/theme/palettes';
 
 import type { PlannedNotification } from './plan';
 import type { NotificationRequest } from './reconcile';
+import { channelOf, DEFAULT_PRAYER_CHANNEL, DEFAULT_SOUND, type AlertSound } from './sounds';
 
-export const CHANNELS = { prayers: 'prayers', reminders: 'reminders' } as const;
+/** The channels that are always there. Prayer alerts with a chosen sound have channels of their own. */
+export const CHANNELS = { prayers: DEFAULT_PRAYER_CHANNEL, reminders: 'reminders' } as const;
 
 export type Translate = (key: string, options?: Record<string, string>) => string;
 
@@ -22,12 +24,20 @@ function duration(minutes: number, language: Language): string {
   return durationWords(Math.floor(minutes / 60), minutes % 60, language);
 }
 
-/** The title, text and channel a planned notification is shown with. */
+/** What a sound is called on screen and in Android's settings. */
+export function soundName(sound: AlertSound, t: Translate): string {
+  if (sound.kind === 'default') return t('notifications.sounds.default');
+  if (sound.kind === 'silent') return t('notifications.sounds.silent');
+  return sound.name || t('notifications.sounds.unnamed');
+}
+
+/** The title, text and channel a planned notification is shown with. `sound` is for prayer alerts. */
 export function requestFor(
   n: PlannedNotification,
   t: Translate,
   language: Language,
   timeZone: string,
+  sound: AlertSound = DEFAULT_SOUND,
 ): Omit<NotificationRequest, 'color'> {
   if (n.kind === 'reminder') {
     return {
@@ -52,7 +62,7 @@ export function requestFor(
       time,
     });
   }
-  return { id: n.id, fireAt: n.fireAt, title: prayer, body, channelId: CHANNELS.prayers };
+  return { id: n.id, fireAt: n.fireAt, title: prayer, body, channelId: channelOf(sound) };
 }
 
 /**

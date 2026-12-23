@@ -1,6 +1,6 @@
 # Werd privacy policy
 
-Last updated: 20 December 2026. [النسخة العربية أدناه](#سياسة-الخصوصية-لتطبيق-ورد).
+Last updated: 22 December 2026. [النسخة العربية أدناه](#سياسة-الخصوصية-لتطبيق-ورد).
 
 Werd (ورد) is a free app for prayer times, azkar and the Qibla, made by SBL Advisory. Its code is open at https://github.com/SBL-Advisory/werd.
 
@@ -15,6 +15,8 @@ Everything below is stored only on your phone, inside the app:
 - **Your azkar.** This covers today's progress, your favorites and your My Werd list. Progress older than a week is removed the next time you open Werd.
 
 The home screen widgets show the same information, from a copy Werd keeps for them on the phone.
+
+One thing is kept outside the app, only if you ask for it: **your own prayer sound.** When you choose an audio file, such as an azan, as an alert's sound, Werd puts a copy of it in your phone's shared `Notifications/Werd` folder, because Android plays the sound itself and must be able to read it. Other apps on your phone may be able to read the copy. Werd reads only the file you choose, and deletes the copy when no alert uses it any more.
 
 ## What Werd does not do
 
@@ -49,6 +51,8 @@ What Werd keeps, and what it does not do, is the same as above. The differences:
 
 To remove everything Werd has kept, uninstall it, or clear its storage in your phone's settings under Apps, then Werd.
 
+A copy of your own prayer sound is not removed with the app. Choose another sound before you uninstall Werd, or delete the `Notifications/Werd` folder with your phone's files app.
+
 ## Children
 
 Werd is suitable for all ages and collects no data from anyone.
@@ -65,7 +69,7 @@ If this policy changes, the new version is published here with a new date. For q
 
 # سياسة الخصوصية لتطبيق ورد
 
-آخر تحديث: 20 ديسمبر 2026.
+آخر تحديث: 22 ديسمبر 2026.
 
 ورد تطبيق مجاني لمواقيت الصلاة والأذكار والقبلة، من إعداد SBL Advisory. شيفرته مفتوحة على https://github.com/SBL-Advisory/werd.
 
@@ -80,6 +84,8 @@ If this policy changes, the new version is published here with a new date. For q
 - **أذكارك:** ما أنجزته اليوم، ومفضلتك، وقائمة وردي. ويُحذف ما مضى عليه أكثر من أسبوع عند فتحك ورد في المرة التالية.
 
 وتعرض أدوات الشاشة الرئيسية المعلومات نفسها، من نسخة يحفظها ورد لها على الهاتف.
+
+وشيء واحد يُحفظ خارج التطبيق، إن طلبته أنت فقط: **ملفك الصوتي للتنبيه.** حين تختار ملفًا صوتيًا، كالأذان، ليكون صوت التنبيه، يضع ورد نسخة منه في المجلد المشترك `Notifications/Werd` في هاتفك، لأن Android هو الذي يشغّل الصوت ويجب أن يستطيع قراءته. وقد تستطيع التطبيقات الأخرى في هاتفك قراءة هذه النسخة. لا يقرأ ورد إلا الملف الذي تختاره، ويحذف النسخة حين لا يبقى تنبيه يستعملها.
 
 ## ما لا يفعله ورد
 
@@ -113,6 +119,8 @@ If this policy changes, the new version is published here with a new date. For q
 ## حذف بياناتك
 
 لحذف كل ما حفظه ورد، احذف التطبيق، أو امسح بياناته من إعدادات هاتفك في التطبيقات ثم ورد.
+
+ولا تُحذف نسخة ملفك الصوتي للتنبيه مع التطبيق. اختر صوتًا آخر قبل حذف ورد، أو احذف المجلد `Notifications/Werd` من تطبيق الملفات في هاتفك.
 
 ## الأطفال
 
