@@ -216,6 +216,7 @@ export const ar = {
     color: 'لون الأدوات',
     colorNote: 'للأدوات فقط، ويحتفظ التطبيق بألوانه.',
     colors: {
+      cobalt: 'كوبالتي',
       green: 'أخضر',
       teal: 'فيروزي',
       ocean: 'أزرق',

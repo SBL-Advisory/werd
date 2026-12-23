@@ -118,7 +118,7 @@
             android:layout_marginTop="6dp"
             android:scaleType="fitXY"
             android:src="@drawable/werd_preview_tile_0"
-            android:tint="@color/werd_accent" />
+            android:tint="@color/werd_progress" />
         </LinearLayout>
       </FrameLayout>
       <FrameLayout
@@ -177,7 +177,7 @@
             android:layout_marginTop="6dp"
             android:scaleType="fitXY"
             android:src="@drawable/werd_preview_tile_1"
-            android:tint="@color/werd_on_accent" />
+            android:tint="@color/werd_on_accent_progress" />
         </LinearLayout>
       </FrameLayout>
       <FrameLayout
@@ -236,7 +236,7 @@
             android:layout_marginTop="6dp"
             android:scaleType="fitXY"
             android:src="@drawable/werd_preview_tile_2"
-            android:tint="@color/werd_accent" />
+            android:tint="@color/werd_progress" />
         </LinearLayout>
       </FrameLayout>
       <FrameLayout
@@ -295,7 +295,7 @@
             android:layout_marginTop="6dp"
             android:scaleType="fitXY"
             android:src="@drawable/werd_preview_tile_3"
-            android:tint="@color/werd_accent" />
+            android:tint="@color/werd_progress" />
         </LinearLayout>
       </FrameLayout>
     </LinearLayout>

@@ -214,6 +214,7 @@ export const en: DeepStrings<Strings> = {
     color: 'Widget colour',
     colorNote: 'For the widgets only. The app keeps its own colours.',
     colors: {
+      cobalt: 'Cobalt',
       green: 'Green',
       teal: 'Teal',
       ocean: 'Ocean',

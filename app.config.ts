@@ -306,7 +306,8 @@ export function buildAppConfig(
         'expo-notifications',
         {
           icon: './assets/notification-icon.png',
-          color: '#0F5B45',
+          // The app's cobalt (src/theme/colors.ts).
+          color: '#1C3799',
           // Local notifications only: no push entitlement in the iOS app.
           enableRemoteNotifications: false,
         },

@@ -28,7 +28,7 @@
           android:importantForAccessibility="no"
           android:scaleType="fitXY"
           android:src="@drawable/werd_preview_ring"
-          android:tint="@color/werd_on_accent" />
+          android:tint="@color/werd_on_accent_progress" />
         <LinearLayout
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"

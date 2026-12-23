@@ -3,7 +3,7 @@ import {
   type NotificationPreferences,
 } from '@/features/notifications/domain/preferences';
 import type { CalculationMethodId, HighLatitudeRule } from '@/features/prayer/domain/methods';
-import type { WidgetColor } from '@/features/widgets/domain/appearance';
+import { DEFAULT_WIDGET_COLOR, type WidgetColor } from '@/features/widgets/domain/appearance';
 import type { ThemePreference } from '@/theme/theme';
 
 export type Language = 'ar' | 'en';
@@ -38,7 +38,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   notifications: DEFAULT_NOTIFICATIONS,
   azkarTextSize: 1,
   widgetDate: 'both',
-  widgetColor: 'green',
+  widgetColor: DEFAULT_WIDGET_COLOR,
   widgetTransparency: 0,
 };
 

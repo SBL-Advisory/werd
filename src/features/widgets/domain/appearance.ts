@@ -1,10 +1,13 @@
-// The colours a home screen widget can wear. They apply to the widgets only:
-// the app has its own palette (src/theme/colors.ts, docs/DECISIONS.md). Green,
-// the default, is the colour of the launcher icon and was the app's own before
-// the Subha design. __tests__/m10/widget-appearance-test.ts keeps every text
-// pair of every colour at 4.5:1 or more.
+// The colours a home screen widget can wear. Cobalt, the default, is the app's
+// own palette (src/theme/colors.ts): porcelain and cobalt, with progress in
+// turquoise. The other ten belong to the widgets only: each is a two-tone pair,
+// and draws its progress in its accent. Green was the app's own before the
+// Subha design and is still the colour of the launcher icon.
+// __tests__/m10/widget-appearance-test.ts keeps every text pair of every colour
+// at 4.5:1 or more, and every progress fill at 3:1 or more.
 
 export const WIDGET_COLORS = [
+  'cobalt',
   'green',
   'teal',
   'ocean',
@@ -19,7 +22,7 @@ export const WIDGET_COLORS = [
 
 export type WidgetColor = (typeof WIDGET_COLORS)[number];
 
-export const DEFAULT_WIDGET_COLOR: WidgetColor = 'green';
+export const DEFAULT_WIDGET_COLOR: WidgetColor = 'cobalt';
 
 /** Background transparency in percent: 0 is solid, 100 is clear. */
 export const WIDGET_TRANSPARENCY_MAX = 100;
@@ -42,12 +45,56 @@ export type WidgetTones = {
   soft: string;
   /** A daily list's tile. */
   tile: string;
+  /** The fill of a progress bar on the card or on a tile. */
+  progress: string;
+  /** The fill of a progress bar or ring on the accent. */
+  onAccentProgress: string;
 };
 
 export type WidgetPalette = { light: WidgetTones; dark: WidgetTones };
 
+type TwoTones = Omit<WidgetTones, 'progress' | 'onAccentProgress'>;
+
+/** A colour of two tones draws its progress in its accent. */
+function twoTone(palette: { light: TwoTones; dark: TwoTones }): WidgetPalette {
+  const whole = (tones: TwoTones): WidgetTones => ({
+    ...tones,
+    progress: tones.accent,
+    onAccentProgress: tones.onAccent,
+  });
+  return { light: whole(palette.light), dark: whole(palette.dark) };
+}
+
 export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
-  green: {
+  cobalt: {
+    light: {
+      card: '#FFFFFF',
+      border: '#D3DBE4',
+      ink: '#13205A',
+      muted: '#525E88',
+      accent: '#1C3799',
+      onAccent: '#F4F7FB',
+      onAccentMuted: '#C5D0F2',
+      soft: '#E3E9EF',
+      tile: '#E3E9EF',
+      progress: '#0E8C86',
+      onAccentProgress: '#62DBD2',
+    },
+    dark: {
+      card: '#141F4C',
+      border: '#25336C',
+      ink: '#EEF2F8',
+      muted: '#A6B1D3',
+      accent: '#EEF2F8',
+      onAccent: '#0C1434',
+      onAccentMuted: '#46527E',
+      soft: '#1D2B64',
+      tile: '#1D2B64',
+      progress: '#4FD1C7',
+      onAccentProgress: '#0E8C86',
+    },
+  },
+  green: twoTone({
     light: {
       card: '#FCF9F0',
       border: '#DDD5BF',
@@ -70,8 +117,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#1E4A38',
       tile: '#1B4635',
     },
-  },
-  teal: {
+  }),
+  teal: twoTone({
     light: {
       card: '#F4F9F8',
       border: '#CFE0E0',
@@ -94,8 +141,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#2F5155',
       tile: '#23464A',
     },
-  },
-  ocean: {
+  }),
+  ocean: twoTone({
     light: {
       card: '#F5F8FC',
       border: '#D2DDEA',
@@ -118,8 +165,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#324866',
       tile: '#263C5B',
     },
-  },
-  indigo: {
+  }),
+  indigo: twoTone({
     light: {
       card: '#F6F6FC',
       border: '#D8D9EB',
@@ -142,8 +189,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#3D3F6B',
       tile: '#313361',
     },
-  },
-  plum: {
+  }),
+  plum: twoTone({
     light: {
       card: '#FAF5FA',
       border: '#E3D5E4',
@@ -166,8 +213,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#57385A',
       tile: '#4C2C4F',
     },
-  },
-  maroon: {
+  }),
+  maroon: twoTone({
     light: {
       card: '#FCF5F5',
       border: '#E7D3D6',
@@ -190,8 +237,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#5F323C',
       tile: '#542631',
     },
-  },
-  terracotta: {
+  }),
+  terracotta: twoTone({
     light: {
       card: '#FCF6F1',
       border: '#EBD9D0',
@@ -214,8 +261,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#664131',
       tile: '#5B3525',
     },
-  },
-  bronze: {
+  }),
+  bronze: twoTone({
     light: {
       card: '#FBF8EE',
       border: '#E6DECA',
@@ -238,8 +285,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#5A4928',
       tile: '#4F3E1D',
     },
-  },
-  olive: {
+  }),
+  olive: twoTone({
     light: {
       card: '#F9FAEF',
       border: '#DFE1CD',
@@ -262,8 +309,8 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#494F2D',
       tile: '#3E4422',
     },
-  },
-  slate: {
+  }),
+  slate: twoTone({
     light: {
       card: '#F6F7F7',
       border: '#D6D9DA',
@@ -286,7 +333,7 @@ export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
       soft: '#3B4245',
       tile: '#2F363A',
     },
-  },
+  }),
 };
 
 /** What the widgets are told about their look: both modes, so they can follow the phone's theme. */
@@ -305,7 +352,7 @@ export function clampTransparency(value: unknown): number {
   return Math.max(0, Math.min(WIDGET_TRANSPARENCY_MAX, Math.round(value)));
 }
 
-/** The look for the saved settings. A colour this version does not know is drawn in green. */
+/** The look for the saved settings. A colour this version does not know is drawn in the default. */
 export function widgetAppearance(color: unknown, transparency: unknown): WidgetAppearance {
   const palette = WIDGET_PALETTES[isWidgetColor(color) ? color : DEFAULT_WIDGET_COLOR];
   return { ...palette, transparency: clampTransparency(transparency) };

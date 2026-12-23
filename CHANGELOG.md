@@ -21,6 +21,9 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 - Each azkar list shows its progress as a row of beads, and the counter in the reader moves a bead with every count (#62)
 - The Qibla compass is a ring of beads, with the Qibla as the turquoise bead (#62)
 - The widget settings have their own screen, opened from Settings (#62)
+- The home screen widgets take the app's new colours by default: Cobalt is a new widget colour, with its progress in turquoise. Green and the other colours stay as choices (#62)
+- Notifications are tinted in the app's cobalt (#62)
+- The wide prayer widget's progress bar is one line, from the previous prayer to the next, like the small and large widgets (#62)
 
 ## [0.1.3] - 2026-12-22
 

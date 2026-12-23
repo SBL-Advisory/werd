@@ -12,9 +12,34 @@ private const val AZKAR_VERSION = 1
 
 /** The snapshots the app last wrote, kept in the app's private preferences. */
 object SnapshotStore {
-  fun write(context: Context, json: String?) = put(context, KEY, json)
+  /**
+   * Stores the prayer widgets' snapshot, and gives its look to the azkar
+   * widgets' one. The daily background task writes only this snapshot, and a
+   * new look (a new default colour after an update, say) must not reach one
+   * kind of widget days before the other.
+   */
+  fun write(context: Context, json: String?) {
+    put(context, KEY, json)
+    if (json == null) return
+    val azkar = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(AZKAR_KEY, null) ?: return
+    withAppearanceOf(azkar, json)?.let { put(context, AZKAR_KEY, it) }
+  }
 
   fun writeAzkar(context: Context, json: String?) = put(context, AZKAR_KEY, json)
+
+  /** [azkar] with the appearance of [prayer]. Null when that changes nothing, or either cannot be read. */
+  internal fun withAppearanceOf(azkar: String, prayer: String): String? =
+    try {
+      val look = JSONObject(prayer).optJSONObject("appearance")
+      val root = JSONObject(azkar)
+      if (look == null || look.toString() == root.optJSONObject("appearance")?.toString()) {
+        null
+      } else {
+        root.put("appearance", look).toString()
+      }
+    } catch (error: Exception) {
+      null
+    }
 
   fun read(context: Context): Snapshot? = get(context, KEY, ::parse)
 
@@ -74,14 +99,15 @@ object SnapshotStore {
 
   /**
    * The chosen colour and transparency. Added later: an older app's snapshot
-   * has none and is drawn in green, solid. A colour that cannot be read falls
-   * back to green's, one by one.
+   * has none and is drawn in the default colour, solid. A colour that cannot
+   * be read falls back to the default's, one by one; the two progress colours
+   * fall back to the snapshot's own accent and the colour on it.
    */
   internal fun parseAppearance(root: JSONObject): Appearance {
-    val look = root.optJSONObject("appearance") ?: return GREEN
+    val look = root.optJSONObject("appearance") ?: return DEFAULT_APPEARANCE
     return Appearance(
-      light = parseTones(look.optJSONObject("light"), GREEN.light),
-      dark = parseTones(look.optJSONObject("dark"), GREEN.dark),
+      light = parseTones(look.optJSONObject("light"), DEFAULT_APPEARANCE.light),
+      dark = parseTones(look.optJSONObject("dark"), DEFAULT_APPEARANCE.dark),
       transparency = look.optInt("transparency", 0).coerceIn(0, 100),
     )
   }
@@ -89,16 +115,22 @@ object SnapshotStore {
   private fun parseTones(json: JSONObject?, fallback: Tones): Tones {
     if (json == null) return fallback
     fun color(name: String, otherwise: Int) = parseHexColor(json.optString(name)) ?: otherwise
+    val accent = color("accent", fallback.accent)
+    val onAccent = color("onAccent", fallback.onAccent)
     return Tones(
       card = color("card", fallback.card),
       border = color("border", fallback.border),
       ink = color("ink", fallback.ink),
       muted = color("muted", fallback.muted),
-      accent = color("accent", fallback.accent),
-      onAccent = color("onAccent", fallback.onAccent),
+      accent = accent,
+      onAccent = onAccent,
       onAccentMuted = color("onAccentMuted", fallback.onAccentMuted),
       soft = color("soft", fallback.soft),
       tile = color("tile", fallback.tile),
+      // Added later still: an older app's snapshot drew its progress in its
+      // accent, and keeps doing so until the app writes a new one.
+      progress = color("progress", accent),
+      onAccentProgress = color("onAccentProgress", onAccent),
     )
   }
 

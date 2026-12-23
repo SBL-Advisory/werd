@@ -217,11 +217,20 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Settings: language and appearance as pill selectors, rows on a thread, the widget settings on their own screen
 - [x] Splash in the new grounds, with the mark recoloured in `assets/brand/splash-*.svg` and the two pictures
 - [x] Contrast test over every text pair and every bead that carries meaning; tests for the ring, the thread and the bead rows (`__tests__/m11/`)
-- [ ] A new development build: the fonts and the pager are native. Nothing in this step has been seen on a device yet
-- [ ] On a device, in Arabic and English, light and dark: the swipe between tabs in both directions and that it does not fight vertical scrolling, the ring on a narrow phone and at large text, labels of close times such as Maghrib and Isha, the bead sliding on a count, the compass turning, TalkBack on the tab bar and the ring, no colour flash after the splash
-- [ ] In Arabic on Android and on iOS, after a swipe: the filled bead and the bold label are the same tab (the fill follows the pager's position, the label the selected tab), and a diagonal scroll or a sloppy tap does not change tab. Neither could be confirmed by reading the pager's code
+- [x] Seen running on an Android emulator (API 36, a release build) on 2026-12-22, in Arabic and English, in light mode: the five tabs, the reader, and the widget and notification settings. A swipe moves one tab in each direction in both languages, the filled bead and the bold label agree after it, a swipe along a row does not open the row, and a scroll up or down, straight or diagonal, stays on its tab
+- [x] A swipe that the phone delivers as only one or two movements no longer presses the row under the finger (`src/components/swipe-tap-guard.tsx`). Before it, such a swipe opened the row on the emulator
+- [ ] A new development build for the phones: the fonts and the pager are native
+- [ ] On a phone: the app in dark mode, the ring on a narrow phone and at large text, labels of close times such as Maghrib and Isha, the bead sliding on a count, the compass turning, TalkBack on the tab bar and the ring, no colour flash after the splash
+- [ ] On iOS, in Arabic, after a swipe: the filled bead and the bold label are the same tab (the fill follows the pager's position, the label the selected tab), a diagonal scroll does not change tab, and a swipe along a row does not open it. Seen on Android only
 - [ ] iOS: the font family names `Readex Pro` and `Reem Kufi` resolve at each weight
-- [ ] Owner to decide: whether the launcher icon, the notification colour and the widgets' default colour follow the new palette
+- [x] Owner's request on 2026-12-22: the notifications and the widgets follow the new palette. The launcher icon was not named and stays green
+- [x] Notifications tinted in cobalt (`app.config.ts`)
+- [x] Widgets: Cobalt, the app's own palette, is the first widget colour and the default, with its progress in turquoise. Green and the nine others stay as choices and draw their progress in their accent
+- [x] The wide prayer widget's bar is one line from the previous prayer to the next, as in the small and large widgets
+- [x] Widget previews rebuilt by `make_previews.py` in Cobalt, with the one bar
+- [ ] Retake the preview pictures for Android 11 and earlier with `capture_previews.py`, in English and Arabic: they still show green and the split bar
+- [x] Seen on the emulator on 2026-12-22: the five widgets in Cobalt, light and dark, with their progress in turquoise and one bar on the wide prayer widget; a colour chosen before the update (Teal, at 70% transparency) kept after it; a prayer alert posted with the cobalt colour
+- [ ] Owner's decision: Android 16 shows the launcher icon beside an alert in the shade, not the tinted small icon, so an alert there still reads as green until the launcher icon is redrawn
 
 ## Verification
 

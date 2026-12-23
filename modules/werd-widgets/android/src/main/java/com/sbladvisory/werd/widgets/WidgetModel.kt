@@ -11,7 +11,7 @@ data class Snapshot(
   val days: List<Day>,
   /** "hijri", "gregorian", "both" or "none": which date the widgets show. */
   val dateDisplay: String = DATE_BOTH,
-  val appearance: Appearance = GREEN,
+  val appearance: Appearance = DEFAULT_APPEARANCE,
 )
 
 data class Labels(
@@ -39,9 +39,6 @@ data class Day(
 data class Time(val prayer: String, val name: String, val at: Long, val time: String)
 
 enum class Status { PASSED, NOW, NEXT, LATER }
-
-/** A part of the six-part bar: how full it is, and whether its time has passed. */
-data class SegmentFill(val fraction: Float, val dim: Boolean)
 
 /** One prayer time as a widget row shows it. */
 data class Row(val time: Time, val status: Status)
@@ -186,28 +183,6 @@ object WidgetLogic {
   fun dateLines(day: Day, display: String): Pair<String?, String?> =
     if (display !in ONE_DATE && day.hijri != null) day.gregorian to day.hijri
     else dateText(day, display, WidgetSize.LARGE) to null
-
-  /**
-   * The six-part bar over the six times of the day whose time is running: each
-   * part covers its own time, from it until the time after it (Isha's, until
-   * the next day's Fajr), and fills as that time goes by. Parts whose time has
-   * ended are full and dim. After Isha the cells below show tomorrow, but the
-   * bar stays on today until Fajr, with Isha filling.
-   */
-  fun segments(snapshot: Snapshot, now: Long): List<SegmentFill> {
-    val all = snapshot.days.flatMap { it.times }.sortedBy { it.at }
-    val day =
-      snapshot.days.lastOrNull { d -> d.times.any { it.at <= now } } ?: snapshot.days.firstOrNull() ?: return emptyList()
-    return day.times.map { time ->
-      val end = all.firstOrNull { it.at > time.at }?.at
-      when {
-        now < time.at -> SegmentFill(0f, dim = false)
-        end == null -> SegmentFill(1f, dim = false)
-        now >= end -> SegmentFill(1f, dim = true)
-        else -> SegmentFill((now - time.at).toFloat() / (end - time.at), dim = false)
-      }
-    }
-  }
 
   /**
    * A time without its AM or PM, for the narrow cells of the wide widget:

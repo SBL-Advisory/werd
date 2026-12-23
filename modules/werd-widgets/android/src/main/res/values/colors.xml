@@ -1,12 +1,14 @@
 <resources>
-  <!-- Green and ivory (src/theme/colors.ts and the green widget colour), for the widget previews and for a widget before its first draw. The widgets set their own colours in code. -->
-  <color name="werd_card">#FCF9F0</color>
-  <color name="werd_border">#DDD5BF</color>
-  <color name="werd_ink">#10261E</color>
-  <color name="werd_muted">#55655C</color>
-  <color name="werd_accent">#0F5B45</color>
-  <color name="werd_on_accent">#F8F4E8</color>
-  <color name="werd_on_accent_muted">#C9D8CC</color>
-  <color name="werd_soft">#DFE9DD</color>
-  <color name="werd_tile">#EBE4D1</color>
+  <!-- Cobalt, the default widget colour (src/features/widgets/domain/appearance.ts), for the widget previews and for a widget before its first draw. The widgets set their own colours in code. -->
+  <color name="werd_card">#FFFFFF</color>
+  <color name="werd_border">#D3DBE4</color>
+  <color name="werd_ink">#13205A</color>
+  <color name="werd_muted">#525E88</color>
+  <color name="werd_accent">#1C3799</color>
+  <color name="werd_on_accent">#F4F7FB</color>
+  <color name="werd_on_accent_muted">#C5D0F2</color>
+  <color name="werd_soft">#E3E9EF</color>
+  <color name="werd_tile">#E3E9EF</color>
+  <color name="werd_progress">#0E8C86</color>
+  <color name="werd_on_accent_progress">#62DBD2</color>
 </resources>

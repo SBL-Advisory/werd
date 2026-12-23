@@ -6,6 +6,7 @@ import {
   UNUSED_COMPONENTS,
   UNUSED_PERMISSIONS,
 } from '../app.config';
+import { light } from '../src/theme/colors';
 
 const signed = () => ({ placeholder: false, signedOff: true });
 
@@ -45,6 +46,12 @@ describe('buildAppConfig', () => {
     expect(ios?.supportsTablet).toBe(false);
     expect(ios?.config?.usesNonExemptEncryption).toBe(false);
     expect(ios?.privacyManifests?.NSPrivacyTracking).toBe(false);
+  });
+
+  it("tints notifications in the app's cobalt", () => {
+    const plugins = buildAppConfig(undefined).plugins ?? [];
+    const notifications = plugins.find((p) => Array.isArray(p) && p[0] === 'expo-notifications');
+    expect((notifications as [string, { color: string }])[1].color).toBe(light.accent);
   });
 
   it('asks for no iOS push entitlement and only the when-in-use location prompt', () => {

@@ -67,7 +67,7 @@ private const val TILE_SIDES = 21
 object AzkarRenderer {
   fun render(context: Context, size: AzkarSize, snapshot: AzkarSnapshot?, now: Long, box: WidgetBox): RemoteViews {
     val views = RemoteViews(context.packageName, size.layout)
-    val paint = WidgetPaint(context, snapshot?.theme, snapshot?.appearance ?: GREEN)
+    val paint = WidgetPaint(context, snapshot?.theme, snapshot?.appearance ?: DEFAULT_APPEARANCE)
     val rtl = snapshot?.rtl ?: isRtl(context)
     // The small widget stands on the accent, until that is too clear: then on the card, like the wide one.
     val onAccent = size == AzkarSize.SMALL && !paint.look.clear
@@ -118,7 +118,7 @@ object AzkarRenderer {
         val finished = suggested?.finished ?: false
         val fraction = if (total == 0) 0f else done.toFloat() / total
         views.setImageViewBitmap(R.id.werd_a_ring, Masks.ring(box.px(RING), box.px(RING_STROKE).toFloat(), fraction))
-        paint.tint(views, R.id.werd_a_ring, bright)
+        paint.tint(views, R.id.werd_a_ring) { if (onAccent) it.onAccentProgress else it.progress }
         views.setViewVisibility(R.id.werd_a_count_box, if (finished) View.GONE else View.VISIBLE)
         views.setViewVisibility(R.id.werd_a_check, if (finished) View.VISIBLE else View.GONE)
         paint.tint(views, R.id.werd_a_check, bright)
@@ -173,7 +173,7 @@ object AzkarRenderer {
         cell.bar,
         Masks.bar(box.px(barWidth.toFloat()), box.px(3f), list.progress / 1000f, rtl),
       )
-      paint.tint(views, cell.bar, bright)
+      paint.tint(views, cell.bar) { if (highlighted) it.onAccentProgress else it.progress }
     }
   }
 

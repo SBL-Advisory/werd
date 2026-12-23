@@ -10,6 +10,7 @@ import { Section } from '@/components/section';
 import { Stepper } from '@/components/stepper';
 import {
   clampTransparency,
+  DEFAULT_WIDGET_COLOR,
   isWidgetColor,
   WIDGET_COLORS,
   WIDGET_PALETTES,
@@ -42,7 +43,7 @@ export default function WidgetSettingsScreen() {
   const setSetting = useSettings((s) => s.setSetting);
   const widgetDate = useSettings((s) => s.widgetDate);
   const savedColor = useSettings((s) => s.widgetColor);
-  const widgetColor = isWidgetColor(savedColor) ? savedColor : 'green';
+  const widgetColor = isWidgetColor(savedColor) ? savedColor : DEFAULT_WIDGET_COLOR;
   const widgetTransparency = clampTransparency(useSettings((s) => s.widgetTransparency));
   const { failed, run } = useAsyncAction();
 

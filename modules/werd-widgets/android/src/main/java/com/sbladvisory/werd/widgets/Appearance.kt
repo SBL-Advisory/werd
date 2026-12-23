@@ -2,7 +2,7 @@ package com.sbladvisory.werd.widgets
 
 /**
  * One mode of the widgets' colour, as ARGB colours: see
- * src/features/widgets/domain/appearance.ts, which holds the ten colours.
+ * src/features/widgets/domain/appearance.ts, which holds the colours.
  */
 data class Tones(
   /** The ground of the wide and large widgets. */
@@ -20,6 +20,10 @@ data class Tones(
   val soft: Int,
   /** A daily list's tile. */
   val tile: Int,
+  /** The fill of a progress bar on the card or on a tile. */
+  val progress: Int,
+  /** The fill of a progress bar or ring on the accent. */
+  val onAccentProgress: Int,
 )
 
 /** The look the user chose for every widget: a colour in both modes and how clear the background is. */
@@ -63,6 +67,8 @@ private fun tones(
   onAccentMuted: String,
   soft: String,
   tile: String,
+  progress: String,
+  onAccentProgress: String,
 ) =
   Tones(
     card = parseHexColor(card)!!,
@@ -74,37 +80,45 @@ private fun tones(
     onAccentMuted = parseHexColor(onAccentMuted)!!,
     soft = parseHexColor(soft)!!,
     tile = parseHexColor(tile)!!,
+    progress = parseHexColor(progress)!!,
+    onAccentProgress = parseHexColor(onAccentProgress)!!,
   )
 
 /**
- * Green and ivory, solid: the app's own colours (src/theme/colors.ts). Used
- * with no snapshot, and with one an older app wrote, which names no colour.
+ * Cobalt, solid: the default widget colour, which is the app's own palette
+ * (src/theme/colors.ts). Used with no snapshot, and with one an older app
+ * wrote, which names no colour. A Jest test keeps it the same as the palette
+ * in src/features/widgets/domain/appearance.ts.
  */
-val GREEN =
+val DEFAULT_APPEARANCE =
   Appearance(
     light =
       tones(
-        card = "#FCF9F0",
-        border = "#DDD5BF",
-        ink = "#10261E",
-        muted = "#55655C",
-        accent = "#0F5B45",
-        onAccent = "#F8F4E8",
-        onAccentMuted = "#C9D8CC",
-        soft = "#DFE9DD",
-        tile = "#EBE4D1",
+        card = "#FFFFFF",
+        border = "#D3DBE4",
+        ink = "#13205A",
+        muted = "#525E88",
+        accent = "#1C3799",
+        onAccent = "#F4F7FB",
+        onAccentMuted = "#C5D0F2",
+        soft = "#E3E9EF",
+        tile = "#E3E9EF",
+        progress = "#0E8C86",
+        onAccentProgress = "#62DBD2",
       ),
     dark =
       tones(
-        card = "#123628",
-        border = "#24503D",
-        ink = "#F1EBDA",
-        muted = "#A8B8A8",
-        accent = "#F1EAD6",
-        onAccent = "#0C2A20",
-        onAccentMuted = "#3F5348",
-        soft = "#1E4A38",
-        tile = "#1B4635",
+        card = "#141F4C",
+        border = "#25336C",
+        ink = "#EEF2F8",
+        muted = "#A6B1D3",
+        accent = "#EEF2F8",
+        onAccent = "#0C1434",
+        onAccentMuted = "#46527E",
+        soft = "#1D2B64",
+        tile = "#1D2B64",
+        progress = "#4FD1C7",
+        onAccentProgress = "#0E8C86",
       ),
   )
 
