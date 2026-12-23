@@ -6,6 +6,22 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-23
+
+### Added
+
+- Swipe left or right to move between the tabs (#62)
+- Settings is now a tab, next to Home, Prayer, Azkar and Qibla (#62)
+
+### Changed
+
+- A new look, Subha: the day as a string of prayer beads, in porcelain, cobalt and turquoise, with new fonts (#62)
+- Home shows the day as a ring of beads with the next prayer and its countdown in the middle (#62)
+- Prayer times run down a thread, with now and the next prayer set into it (#62)
+- Each azkar list shows its progress as a row of beads, and the counter in the reader moves a bead with every count (#62)
+- The Qibla compass is a ring of beads, with the Qibla as the turquoise bead (#62)
+- The widget settings have their own screen, opened from Settings (#62)
+
 ## [0.1.3] - 2026-12-22
 
 ### Added

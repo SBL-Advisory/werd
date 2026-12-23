@@ -7,6 +7,7 @@ dist/
 coverage/
 docs/design/mock-canvas/
 docs/design/mock-green-ivory/
+docs/design/mock-subha/
 docs/design/mock-widgets/
 # Prose is written by hand, tables aligned for reading
 *.md

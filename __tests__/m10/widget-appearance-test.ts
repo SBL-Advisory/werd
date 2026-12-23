@@ -13,7 +13,6 @@ import {
   type WidgetTones,
 } from '@/features/widgets/domain/appearance';
 import { DEFAULT_SETTINGS } from '@/state/settings-types';
-import { dark, light } from '@/theme/colors';
 
 /** One sRGB channel of a #RRGGBB colour, linearised as WCAG 2 defines. */
 function channel(hex: string, at: number): number {
@@ -90,21 +89,6 @@ describe('widget colours', () => {
         );
         expect(new RegExp(`\\b${tone} = "(#[0-9A-Fa-f]{6})"`).exec(block)?.[1]).toBe(tones[tone]);
       }
-    }
-  });
-
-  it('keeps green the same as the app', () => {
-    for (const [tones, app] of [
-      [WIDGET_PALETTES.green.light, light],
-      [WIDGET_PALETTES.green.dark, dark],
-    ] as const) {
-      expect(tones.card).toBe(app.surface);
-      expect(tones.border).toBe(app.line);
-      expect(tones.ink).toBe(app.ink);
-      expect(tones.muted).toBe(app.muted);
-      expect(tones.accent).toBe(app.accent);
-      expect(tones.onAccent).toBe(app.onAccent);
-      expect(tones.tile).toBe(app.surface2);
     }
   });
 

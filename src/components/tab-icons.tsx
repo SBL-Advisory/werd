@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import type { ColorValue } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-// The four tab icons, drawn as a set on a 24 grid (docs/design/mock-green-ivory).
+// The five tab icons, drawn as a set on a 24 grid (docs/design/mock-green-ivory and,
+// for the cog, docs/design/mock-subha).
 // Each has an outline for the resting tab and a solid form for the selected one.
 
-export type TabIconName = 'home' | 'prayer' | 'azkar' | 'qibla';
+export type TabIconName = 'home' | 'prayer' | 'azkar' | 'qibla' | 'settings';
 
 type Draw = (color: ColorValue, focused: boolean) => ReactNode;
 
@@ -38,6 +39,24 @@ const BEADS = [0, 30, 60, 90, 120, 150, 210, 240, 270, 300, 330].map((deg) => {
   const a = (deg * Math.PI) / 180;
   return { x: 12 + 6.4 * Math.sin(a), y: 9.9 - 6.4 * Math.cos(a) };
 });
+
+/** A cog of eight teeth: a point on the outer and inner radius by turns, each held for a short arc. */
+const COG = (() => {
+  const points: string[] = [];
+  for (let tooth = 0; tooth < 8; tooth++) {
+    for (const [offset, r] of [
+      [-17, 7.1],
+      [-10, 9.6],
+      [10, 9.6],
+      [17, 7.1],
+    ] as const) {
+      const a = ((tooth * 45 + offset) * Math.PI) / 180;
+      points.push(`${(12 + r * Math.sin(a)).toFixed(2)} ${(12 - r * Math.cos(a)).toFixed(2)}`);
+    }
+  }
+  return `M${points.join('L')}Z`;
+})();
+const COG_HOLE = 'M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6Z';
 
 const DRAW: Record<TabIconName, Draw> = {
   home: (color, focused) =>
@@ -101,6 +120,15 @@ const DRAW: Record<TabIconName, Draw> = {
           strokeWidth={STROKE}
           strokeLinejoin="round"
         />
+      </>
+    ),
+  settings: (color, focused) =>
+    focused ? (
+      <Path d={`${COG}${COG_HOLE}`} fill={color} fillRule="evenodd" />
+    ) : (
+      <>
+        <Path d={COG} stroke={color} strokeWidth={STROKE} strokeLinejoin="round" />
+        <Circle cx={12} cy={12} r={3} stroke={color} strokeWidth={STROKE} />
       </>
     ),
 };

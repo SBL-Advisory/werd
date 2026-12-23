@@ -10,15 +10,18 @@ export type PrayerDay = {
   date: CalendarDate;
   schedule: DailySchedule;
   next: UpcomingPrayer | null;
+  /** The prayer whose time began last, at or before `now`: the one the day is in. */
+  previous: UpcomingPrayer | null;
 };
 
 /** Sunrise is shown but is not a prayer, so it is never "next". */
 const PRAYERS_ONLY = (prayer: PrayerName) => prayer !== 'sunrise';
 
 /**
- * Today's schedule in the location's time zone and the first prayer after `now`.
- * The next prayer is looked for across yesterday, today and tomorrow, because
- * Isha can fall after midnight, and after Isha the next prayer is tomorrow's Fajr.
+ * Today's schedule in the location's time zone, the first prayer after `now`
+ * and the last one before it. Both are looked for across yesterday, today and
+ * tomorrow, because Isha can fall after midnight, after Isha the next prayer is
+ * tomorrow's Fajr, and before Fajr the last one is yesterday's Isha.
  */
 export function prayerDay(
   provider: PrayerCalculationProvider,
@@ -30,13 +33,18 @@ export function prayerDay(
 ): PrayerDay {
   const today = calendarDateIn(now, location.timeZone);
   let next: UpcomingPrayer | null = null;
+  let previous: UpcomingPrayer | null = null;
   for (const offset of [-1, 0, 1, 2]) {
     for (const { prayer, time } of schedules(addDays(today, offset)).times) {
-      if (!time || !PRAYERS_ONLY(prayer) || time.getTime() <= now.getTime()) continue;
-      if (!next || time.getTime() < next.time.getTime()) next = { prayer, time };
+      if (!time || !PRAYERS_ONLY(prayer)) continue;
+      if (time.getTime() <= now.getTime()) {
+        if (!previous || time.getTime() > previous.time.getTime()) previous = { prayer, time };
+      } else if (!next || time.getTime() < next.time.getTime()) {
+        next = { prayer, time };
+      }
     }
   }
-  return { date: today, schedule: schedules(today), next };
+  return { date: today, schedule: schedules(today), next, previous };
 }
 
 /** Whole seconds until an instant, never negative. */

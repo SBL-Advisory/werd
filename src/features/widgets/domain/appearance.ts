@@ -1,7 +1,8 @@
 // The colours a home screen widget can wear. They apply to the widgets only:
-// the app itself stays green and ivory (docs/DECISIONS.md). Green is the app's
-// own palette (src/theme/colors.ts). __tests__/m10/widget-appearance-test.ts
-// keeps every text pair of every colour at 4.5:1 or more.
+// the app has its own palette (src/theme/colors.ts, docs/DECISIONS.md). Green,
+// the default, is the colour of the launcher icon and was the app's own before
+// the Subha design. __tests__/m10/widget-appearance-test.ts keeps every text
+// pair of every colour at 4.5:1 or more.
 
 export const WIDGET_COLORS = [
   'green',

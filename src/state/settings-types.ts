@@ -23,7 +23,7 @@ export type AppSettings = {
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
   widgetDate: WidgetDate;
-  /** The colour of the home screen widgets; the app itself stays green and ivory. */
+  /** The colour of the home screen widgets; the app itself keeps its own colours. */
   widgetColor: WidgetColor;
   /** How clear the widgets' background is, in percent: 0 is solid, 100 is clear. */
   widgetTransparency: number;

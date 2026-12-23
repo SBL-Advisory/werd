@@ -32,6 +32,7 @@ Werd is a free, offline, Arabic-first Android app for prayer times, daily Azkar 
 | 13 | Widgets and launcher icon in green and ivory | S |
 | 14 | Widget redesign, widget colours and background transparency | L |
 | 15 | iOS and the App Store | L |
+| 16 | Subha design, a Settings tab and swiping between tabs | L |
 
 Notifications come before Azkar: they carry the most technical risk, and the content needs time for permission and sign-off.
 
@@ -191,7 +192,7 @@ Issue #58, from `main`. The owner has an Apple Developer account, an iPhone, and
 - [ ] Device test on the iPhone, in Arabic and English, light and dark:
   - onboarding, with the location prompt in the phone's language, refusing location and choosing a city
   - the language switch reloads and flips the layout
-  - fonts: Noto Kufi Arabic at regular, medium and bold; Amiri in the azkar
+  - fonts: Readex Pro at regular, medium and semibold; Reem Kufi in the titles and large figures; Amiri in the azkar
   - prayer times and the Hijri date match the Android app for the same city; the calendar opens
   - notifications: the prompt, the test notification, a prayer alert with sound on a locked phone, a reminder opening its list, alerts after a restart and after 3 days with the app closed
   - the Qibla compass agrees with the Android phone; the calibration and no-permission states
@@ -201,6 +202,26 @@ Issue #58, from `main`. The owner has an Apple Developer account, an iPhone, and
 - [ ] App Store listing from `store/APP_STORE_GUIDE.md` in the private content repo (owner): name, subtitle, description and keywords in both languages, 4+, free, privacy and support URLs, "Data not collected", the content rights answer, iPhone 6.9-inch screenshots, review notes
 - [ ] Submit for review with a manual release, release, tag the commit
 - [ ] Later: WidgetKit home and lock screen widgets (see Step 9)
+
+### Step 16 - Subha design, a Settings tab and swiping between tabs
+Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/` on 2026-12-22.
+
+- [x] Porcelain, cobalt and turquoise palettes in `src/theme/colors.ts`, with tokens for the beads and their thread; Reem Kufi and Readex Pro embedded in place of Noto Kufi Arabic
+- [x] Tab bar of five beads on a thread (`src/components/bead-tab-bar.tsx`); Settings is the fifth tab and its button left the Home header
+- [x] Swiping between the tabs, on Expo Router's top tabs with `react-native-tab-view` and `react-native-pager-view`
+- [x] Home: the ring of the day (`src/features/prayer/components/day-ring.tsx`), the list of the moment as the accent card, My Werd and all lists as tiles
+- [x] Prayer: the day's times down a thread with now and the next prayer set into it (`prayer-thread.tsx`)
+- [x] Azkar: My Werd on top, a row of beads for each list's progress, the list of the moment marked
+- [x] Reader: the counter as a string of beads (`bead-counter.tsx`)
+- [x] Qibla: the compass as a ring of beads with the Qibla as the turquoise bead
+- [x] Settings: language and appearance as pill selectors, rows on a thread, the widget settings on their own screen
+- [x] Splash in the new grounds, with the mark recoloured in `assets/brand/splash-*.svg` and the two pictures
+- [x] Contrast test over every text pair and every bead that carries meaning; tests for the ring, the thread and the bead rows (`__tests__/m11/`)
+- [ ] A new development build: the fonts and the pager are native. Nothing in this step has been seen on a device yet
+- [ ] On a device, in Arabic and English, light and dark: the swipe between tabs in both directions and that it does not fight vertical scrolling, the ring on a narrow phone and at large text, labels of close times such as Maghrib and Isha, the bead sliding on a count, the compass turning, TalkBack on the tab bar and the ring, no colour flash after the splash
+- [ ] In Arabic on Android and on iOS, after a swipe: the filled bead and the bold label are the same tab (the fill follows the pager's position, the label the selected tab), and a diagonal scroll or a sloppy tap does not change tab. Neither could be confirmed by reading the pager's code
+- [ ] iOS: the font family names `Readex Pro` and `Reem Kufi` resolve at each weight
+- [ ] Owner to decide: whether the launcher icon, the notification colour and the widgets' default colour follow the new palette
 
 ## Verification
 

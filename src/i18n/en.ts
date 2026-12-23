@@ -4,10 +4,9 @@ type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrin
 
 export const en: DeepStrings<Strings> = {
   app: { name: 'Werd' },
-  tabs: { home: 'Home', prayer: 'Prayer', azkar: 'Azkar', qibla: 'Qibla' },
+  tabs: { home: 'Home', prayer: 'Prayer', azkar: 'Azkar', qibla: 'Qibla', settings: 'Settings' },
   home: {
     greeting: 'Assalamu alaikum',
-    settings: 'Settings',
     comingSoon: 'Azkar suggested for this time of day will appear here.',
   },
   prayer: {
@@ -16,6 +15,7 @@ export const en: DeepStrings<Strings> = {
     nextAt: 'Next prayer {{prayer}} at {{time}}, in {{duration}}',
     inShort: 'in {{duration}}',
     lessThanMinute: 'less than a minute',
+    nowAt: 'Now {{time}}',
     location: 'Location: {{place}}',
     change: 'Change',
     unavailable: 'Not available',
@@ -137,8 +137,9 @@ export const en: DeepStrings<Strings> = {
     reset: 'Start again',
     resetConfirm: "Clear today's progress for this list?",
     cancel: 'Cancel',
-    count: 'Count',
     countA11y: 'Counted {{count}} of {{target}}. Tap to count.',
+    ofTarget: 'of {{target}}',
+    tapToCount: 'Tap to count',
     done: 'Done',
     times: '{{count}} times',
     favorite: 'Add to favorites',
@@ -201,6 +202,7 @@ export const en: DeepStrings<Strings> = {
     stale: 'Open Werd to update the times',
     listsDone: '{{done}} of {{total}} lists done',
     title: 'Home screen widgets',
+    detail: 'Widget colour and background transparency',
     body: 'See the prayer times with a live countdown, and the azkar for the time of day, without opening the app.',
     addPrayer: 'Add the prayer widget',
     addAzkar: 'Add the azkar widget',
@@ -231,7 +233,7 @@ export const en: DeepStrings<Strings> = {
   },
   about: {
     title: 'About Werd',
-    open: 'About Werd, privacy and sources',
+    detail: 'Privacy and sources',
     privacyTitle: 'Privacy',
     privacyData:
       'Werd collects no personal data. Your location, settings and azkar progress stay on your phone.',
@@ -276,6 +278,7 @@ export const en: DeepStrings<Strings> = {
   qibla: {
     title: 'Qibla',
     bearing: '{{degrees}}° from north',
+    fromNorth: 'from north',
     distance: '{{km}} km to Makkah',
     facing: 'You are facing the Qibla',
     turnRight: 'Turn right {{degrees}}°',

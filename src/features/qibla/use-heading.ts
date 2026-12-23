@@ -112,6 +112,11 @@ export function useHeading() {
         if (ease) clearInterval(ease);
         if (timer) clearTimeout(timer);
         subscription?.remove();
+        // The tab stays mounted and slides back in before it has focus again:
+        // it must not show the last reading as if it were live.
+        setStatus('checking');
+        setHeading(null);
+        setCalibrate(false);
       };
       // attempt restarts the compass after location access is given.
       // eslint-disable-next-line react-hooks/exhaustive-deps
