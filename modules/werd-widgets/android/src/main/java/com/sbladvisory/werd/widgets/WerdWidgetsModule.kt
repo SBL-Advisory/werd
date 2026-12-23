@@ -24,13 +24,14 @@ class WerdWidgetsModule : Module() {
       WidgetUpdater.updateAll(context)
     }
 
-    /** Asks the launcher to place a widget ("prayer" or "azkar", wide size); false if it cannot. */
+    /** Asks the launcher to place a widget ("prayer" or "azkar" in the wide size, or "prayerRow"); false if it cannot. */
     Function("requestPinWidget") { kind: String ->
       val context = appContext.reactContext ?: return@Function false
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return@Function false
       val provider =
         when (kind) {
           "prayer" -> PrayerWidgetWide::class.java
+          "prayerRow" -> PrayerWidgetRow::class.java
           "azkar" -> AzkarWidgetWide::class.java
           else -> return@Function false
         }

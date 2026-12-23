@@ -29,6 +29,7 @@ export function useWidgetSync(): void {
   const theme = useSettings((s) => s.theme);
   const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
   const widgetDate = useSettings((s) => s.widgetDate);
+  const widgetSunrise = useSettings((s) => s.widgetSunrise);
   const color = useSettings((s) => s.color);
   const widgetTransparency = useSettings((s) => s.widgetTransparency);
   const calculation = useCalculationSettings();
@@ -43,6 +44,7 @@ export function useWidgetSync(): void {
         language,
         theme,
         widgetDate,
+        widgetSunrise,
         color,
         widgetTransparency,
       }).catch((error: unknown) => console.warn('Widget sync failed', error));
@@ -60,6 +62,7 @@ export function useWidgetSync(): void {
     language,
     theme,
     widgetDate,
+    widgetSunrise,
     color,
     widgetTransparency,
   ]);

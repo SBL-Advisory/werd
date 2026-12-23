@@ -25,6 +25,8 @@ export type AppSettings = {
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
   widgetDate: WidgetDate;
+  /** Whether the prayer widgets that list the day's times include sunrise. */
+  widgetSunrise: boolean;
   /** How clear the widgets' background is, in percent: 0 is solid, 100 is clear. */
   widgetTransparency: number;
 };
@@ -39,6 +41,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   notifications: DEFAULT_NOTIFICATIONS,
   azkarTextSize: 1,
   widgetDate: 'both',
+  widgetSunrise: true,
   widgetTransparency: 0,
 };
 

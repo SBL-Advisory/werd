@@ -134,7 +134,7 @@ object SnapshotStore {
     )
   }
 
-  private fun parse(root: JSONObject): Snapshot? {
+  internal fun parse(root: JSONObject): Snapshot? {
     if (root.optInt("version") != VERSION) return null
     val l = root.getJSONObject("labels")
     val labels =
@@ -157,6 +157,8 @@ object SnapshotStore {
       // Added later: an older app's snapshot has no such field.
       dateDisplay = root.optString("dateDisplay", DATE_BOTH),
       appearance = parseAppearance(root),
+      // Added later too: an older app's widgets always showed sunrise.
+      showSunrise = root.optBoolean("showSunrise", true),
       labels = labels,
       days =
         (0 until days.length()).map { i ->

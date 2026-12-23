@@ -1,7 +1,7 @@
 import { requireOptionalNativeModule } from 'expo';
 
 /** The widgets the app can ask the launcher to place. */
-export type WidgetKind = 'prayer' | 'azkar';
+export type WidgetKind = 'prayer' | 'prayerRow' | 'azkar';
 
 type WerdWidgetsModule = {
   /** Stores what the prayer widgets show (a JSON WidgetSnapshot, or null to clear) and redraws them. */

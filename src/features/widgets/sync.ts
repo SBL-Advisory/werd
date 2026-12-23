@@ -34,6 +34,7 @@ export type WidgetSyncInput = {
   color: AppColor;
   widgetTransparency: number;
   widgetDate: WidgetDate;
+  widgetSunrise: boolean;
   now?: Date;
 };
 
@@ -75,6 +76,7 @@ export async function syncWidgets(input: WidgetSyncInput): Promise<void> {
     appearance: widgetAppearance(input.color, input.widgetTransparency),
     place: placeLabel(location, language),
     dateDisplay: input.widgetDate,
+    showSunrise: input.widgetSunrise,
     names,
     labels,
     now: input.now ?? new Date(),

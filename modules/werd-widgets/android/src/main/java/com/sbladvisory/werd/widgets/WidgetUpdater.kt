@@ -16,6 +16,7 @@ object WidgetUpdater {
     listOf(
       PrayerWidgetSmall::class.java to WidgetSize.SMALL,
       PrayerWidgetWide::class.java to WidgetSize.WIDE,
+      PrayerWidgetRow::class.java to WidgetSize.ROW,
       PrayerWidgetLarge::class.java to WidgetSize.LARGE,
     )
 
@@ -32,10 +33,12 @@ object WidgetUpdater {
 
     val snapshot = SnapshotStore.read(context)
     var prayerPlaced = false
+    var countdownPlaced = false
     for ((provider, size) in prayerProviders) {
       val ids = manager.getAppWidgetIds(ComponentName(context, provider))
       if (ids.isEmpty()) continue
       prayerPlaced = true
+      if (size.countsDown) countdownPlaced = true
       // One by one: each placed widget is drawn for its own size.
       for (id in ids) {
         manager.updateAppWidget(id, WidgetRenderer.render(context, size, snapshot, now, exact, box(context, manager, id)))
@@ -57,9 +60,10 @@ object WidgetUpdater {
       cancel(context)
       return
     }
-    // Regular redraws only while a prayer widget has a countdown to show: a
-    // widget asking to open the app has nothing that changes in between.
-    val countdown = prayerPlaced && snapshot?.let { WidgetLogic.stateAt(it, now) } != null
+    // Regular redraws only while a prayer widget has a countdown to show: the
+    // one-row widget, or one asking to open the app, has nothing that changes
+    // in between.
+    val countdown = countdownPlaced && snapshot?.let { WidgetLogic.stateAt(it, now) } != null
     val nextChange =
       listOfNotNull(
           if (prayerPlaced) snapshot?.let { WidgetLogic.nextChange(it, now) } else null,

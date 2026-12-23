@@ -6,6 +6,17 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.5] - 2026-12-23
+
+### Added
+
+- A prayer widget one row high, with only the names and times (#67)
+- Choose whether the prayer widgets show sunrise (#67)
+
+### Changed
+
+- The widget pictures on Android 11 and earlier show the current design (#67)
+
 ## [1.1.4] - 2026-12-23
 
 ### Added

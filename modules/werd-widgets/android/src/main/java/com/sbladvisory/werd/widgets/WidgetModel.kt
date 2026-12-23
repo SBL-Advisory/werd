@@ -12,6 +12,8 @@ data class Snapshot(
   /** "hijri", "gregorian", "both" or "none": which date the widgets show. */
   val dateDisplay: String = DATE_BOTH,
   val appearance: Appearance = DEFAULT_APPEARANCE,
+  /** Whether the widgets that list the day show sunrise. */
+  val showSunrise: Boolean = true,
 )
 
 data class Labels(
@@ -61,7 +63,7 @@ data class WidgetState(
   val countdownTarget: Long,
   /** How far the time from the previous prayer to the next has gone, 0 to 1000. */
   val progress: Int,
-  /** The focused prayer's day, all six times. */
+  /** The focused prayer's day: its six times, or five with sunrise left out. */
   val rows: List<Row>,
 )
 
@@ -105,7 +107,7 @@ object WidgetLogic {
       else (((now - previous.at).toDouble() / (next.at - previous.at)) * 1000).toInt().coerceIn(0, 1000)
     val focusDay = snapshot.days.firstOrNull { day -> day.times.any { it.at == focus.at } } ?: today
     val rows =
-      focusDay.times.map { time ->
+      focusDay.times.filter { snapshot.showSunrise || it.prayer != SUNRISE }.map { time ->
         val status =
           when {
             began && time.at == focus.at -> Status.NOW
