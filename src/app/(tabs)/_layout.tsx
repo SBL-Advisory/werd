@@ -3,6 +3,7 @@ import { TopTabs } from 'expo-router/js-top-tabs';
 import { useTranslation } from 'react-i18next';
 
 import { BeadTabBar } from '@/components/bead-tab-bar';
+import { SwipeTapGuard } from '@/components/swipe-tap-guard';
 import { useSettings } from '@/state/settings-store';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -26,6 +27,7 @@ export default function TabLayout() {
       tabBarPosition="bottom"
       tabBar={(props) => <BeadTabBar {...props} />}
       screenOptions={{ sceneStyle: { backgroundColor: colors.bg } }}
+      screenLayout={({ children }) => <SwipeTapGuard>{children}</SwipeTapGuard>}
     >
       <TopTabs.Screen name="index" options={{ title: t('tabs.home') }} />
       <TopTabs.Screen name="prayer" options={{ title: t('tabs.prayer') }} />
