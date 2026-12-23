@@ -6,6 +6,8 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.7] - 2026-12-23
+
 ### Added
 
 - A prayer widget one row high, with only the names and times (#67)
