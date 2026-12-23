@@ -5,7 +5,7 @@ import { AppState } from 'react-native';
 
 import { useSettings } from '@/state/settings-store';
 
-import type { Translate } from './domain/content';
+import { notificationColor, type Translate } from './domain/content';
 import { ID_PREFIXES } from './domain/plan';
 import {
   exactTimingAllowed,
@@ -117,7 +117,10 @@ export function useNotificationActions() {
   );
 
   const sendTest = useCallback(
-    () => attempt(() => sendTestNotification(translate)),
+    () =>
+      attempt(() =>
+        sendTestNotification(translate, notificationColor(useSettings.getState().color)),
+      ),
     [attempt, translate],
   );
 

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
+import { ColorPicker } from '@/components/color-picker';
 import { NavGroup, type NavRow } from '@/components/nav-group';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { Section } from '@/components/section';
@@ -14,8 +15,10 @@ import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { applyDirection, directionMismatch } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
+import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
 import type { Language } from '@/state/settings-types';
+import { knownAppColor } from '@/theme/app-color';
 import { radius, space, type ThemePreference } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -35,6 +38,7 @@ export default function SettingsScreen() {
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
   const theme = useSettings((s) => s.theme);
+  const color = knownAppColor(useSettings((s) => s.color));
   const location = useSettings((s) => s.location);
   const setSetting = useSettings((s) => s.setSetting);
   const calculation = useCalculationSettings();
@@ -114,6 +118,21 @@ export default function SettingsScreen() {
             value={theme}
             onChange={(value) => void run(() => setSetting('theme', value))}
           />
+        </View>
+        <View style={styles.choice}>
+          <AppText variant="small" color="muted" accessibilityRole="header">
+            {`${t('settings.color')}${listSeparator(language)}${t(`settings.colors.${color}`)}`}
+          </AppText>
+          <ColorPicker
+            label={t('settings.color')}
+            value={color}
+            onChange={(value) => void run(() => setSetting('color', value))}
+          />
+          {WerdWidgets ? (
+            <AppText variant="label" color="muted">
+              {t('settings.colorNote')}
+            </AppText>
+          ) : null}
         </View>
       </View>
 

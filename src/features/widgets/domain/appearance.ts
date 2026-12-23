@@ -1,28 +1,13 @@
-// The colours a home screen widget can wear. Cobalt, the default, is the app's
-// own palette (src/theme/colors.ts): porcelain and cobalt, with progress in
-// turquoise. The other ten belong to the widgets only: each is a two-tone pair,
-// and draws its progress in its accent. Green was the app's own before the
-// Subha design and is still the colour of the launcher icon.
+import { knownAppColor, type AppColor } from '@/theme/app-color';
+
+// The look of the home screen widgets in each of the app's colours. Cobalt, the
+// default, has the tones of src/theme/colors.ts and draws its progress in
+// turquoise. Each of the ten others is a two-tone pair and draws its progress in
+// its accent; src/theme/palettes.ts builds the app's palette from the same pair.
+// Green was the app's own before the Subha design and is still the colour of the
+// launcher icon.
 // __tests__/m10/widget-appearance-test.ts keeps every text pair of every colour
 // at 4.5:1 or more, and every progress fill at 3:1 or more.
-
-export const WIDGET_COLORS = [
-  'cobalt',
-  'green',
-  'teal',
-  'ocean',
-  'indigo',
-  'plum',
-  'maroon',
-  'terracotta',
-  'bronze',
-  'olive',
-  'slate',
-] as const;
-
-export type WidgetColor = (typeof WIDGET_COLORS)[number];
-
-export const DEFAULT_WIDGET_COLOR: WidgetColor = 'cobalt';
 
 /** Background transparency in percent: 0 is solid, 100 is clear. */
 export const WIDGET_TRANSPARENCY_MAX = 100;
@@ -65,7 +50,7 @@ function twoTone(palette: { light: TwoTones; dark: TwoTones }): WidgetPalette {
   return { light: whole(palette.light), dark: whole(palette.dark) };
 }
 
-export const WIDGET_PALETTES: Record<WidgetColor, WidgetPalette> = {
+export const WIDGET_PALETTES: Record<AppColor, WidgetPalette> = {
   cobalt: {
     light: {
       card: '#FFFFFF',
@@ -342,10 +327,6 @@ export type WidgetAppearance = WidgetPalette & {
   transparency: number;
 };
 
-export function isWidgetColor(value: unknown): value is WidgetColor {
-  return typeof value === 'string' && (WIDGET_COLORS as readonly string[]).includes(value);
-}
-
 /** A whole percentage from 0 to 100; anything unreadable is solid. */
 export function clampTransparency(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value)) return 0;
@@ -354,6 +335,6 @@ export function clampTransparency(value: unknown): number {
 
 /** The look for the saved settings. A colour this version does not know is drawn in the default. */
 export function widgetAppearance(color: unknown, transparency: unknown): WidgetAppearance {
-  const palette = WIDGET_PALETTES[isWidgetColor(color) ? color : DEFAULT_WIDGET_COLOR];
+  const palette = WIDGET_PALETTES[knownAppColor(color)];
   return { ...palette, transparency: clampTransparency(transparency) };
 }

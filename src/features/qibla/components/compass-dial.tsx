@@ -33,7 +33,7 @@ const CLEAR_DEGREES = 17;
 
 /**
  * A compass as a ring of beads that turns with the phone, so its north stays
- * on true north, with the Qibla as the turquoise bead on it. The pointer at
+ * on true north, with the Qibla as the live bead on it. The pointer at
  * the top is the phone's direction: the Qibla bead under the pointer means
  * the phone faces the Qibla.
  *
@@ -160,7 +160,7 @@ const Card = memo(function Card({
             stroke={colors.bg}
             strokeWidth={2}
           />
-          {/* The Kaaba, drawn in the ground colour with its band left in turquoise. */}
+          {/* The Kaaba, drawn in the ground colour with its band left in the live colour. */}
           <Rect x={C - 8} y={C - RING - 8} width={16} height={16} rx={2} fill={colors.bg} />
           <Rect x={C - 8} y={C - RING - 4} width={16} height={2.6} fill={colors.bead} />
         </G>

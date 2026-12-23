@@ -17,4 +17,4 @@ Three directions were mocked on 2026-12-12. The owner chose **A, Rosette**. On 2
 
 `mock-widgets/` is the source of the widget redesign the owner approved on 2026-12-14: the five widgets in light and dark, in English and Arabic, the ten widget colours in both modes, and a board to try the colour and the background transparency over a wallpaper. Its text is sample interface text only, the same as the launcher previews use.
 
-The full token set is in code, in `src/theme/colors.ts`. The widget colours are in `src/features/widgets/domain/appearance.ts`: the ten of the widget mock, and Cobalt, the app's own palette, added with the Subha design.
+The full token set is in code, in `src/theme/colors.ts`. The widget tones of the eleven colours are in `src/features/widgets/domain/appearance.ts`, and `src/theme/palettes.ts` builds the app's palette in each of the ten others from them. Cobalt's palette is in `src/theme/colors.ts`.

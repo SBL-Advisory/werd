@@ -3,7 +3,7 @@ import {
   type NotificationPreferences,
 } from '@/features/notifications/domain/preferences';
 import type { CalculationMethodId, HighLatitudeRule } from '@/features/prayer/domain/methods';
-import { DEFAULT_WIDGET_COLOR, type WidgetColor } from '@/features/widgets/domain/appearance';
+import { DEFAULT_APP_COLOR, type AppColor } from '@/theme/app-color';
 import type { ThemePreference } from '@/theme/theme';
 
 export type Language = 'ar' | 'en';
@@ -14,6 +14,8 @@ export type WidgetDate = 'hijri' | 'gregorian' | 'both' | 'none';
 export type AppSettings = {
   language: Language;
   theme: ThemePreference;
+  /** The colour of the app, the home screen widgets and the notification icon. */
+  color: AppColor;
   /** The language step of onboarding is done; after a direction reload it resumes at location. */
   languageConfirmed: boolean;
   onboarded: boolean;
@@ -23,8 +25,6 @@ export type AppSettings = {
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
   widgetDate: WidgetDate;
-  /** The colour of the home screen widgets; the app itself keeps its own colours. */
-  widgetColor: WidgetColor;
   /** How clear the widgets' background is, in percent: 0 is solid, 100 is clear. */
   widgetTransparency: number;
 };
@@ -32,13 +32,13 @@ export type AppSettings = {
 export const DEFAULT_SETTINGS: AppSettings = {
   language: 'ar',
   theme: 'system',
+  color: DEFAULT_APP_COLOR,
   languageConfirmed: false,
   onboarded: false,
   hijriAdjustment: 0,
   notifications: DEFAULT_NOTIFICATIONS,
   azkarTextSize: 1,
   widgetDate: 'both',
-  widgetColor: DEFAULT_WIDGET_COLOR,
   widgetTransparency: 0,
 };
 

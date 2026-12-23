@@ -161,7 +161,7 @@ export function DayRing({ day, now, timeZone }: Props) {
         const name = t(`prayers.${marker.prayer}`);
         const time = formatTime(marker.time, timeZone, language);
         const color =
-          marker.state === 'next' ? 'teal' : marker.state === 'passed' ? 'muted' : 'ink';
+          marker.state === 'next' ? 'liveText' : marker.state === 'passed' ? 'muted' : 'ink';
         return (
           <View key={marker.prayer} style={styles.slot}>
             <View
@@ -272,7 +272,7 @@ function NextInCentre({
       >
         {name}
       </AppText>
-      <AppText color="teal" maxFontSizeMultiplier={maxScale} style={styles.strong}>
+      <AppText color="liveText" maxFontSizeMultiplier={maxScale} style={styles.strong}>
         {t('prayer.inShort', { duration: countdown.short })}
       </AppText>
       <AppText variant="label" color="muted" maxFontSizeMultiplier={maxScale}>

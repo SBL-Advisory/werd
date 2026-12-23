@@ -1,4 +1,6 @@
-import { dark, light, type Palette } from './colors';
+import type { AppColor } from './app-color';
+import type { Palette } from './colors';
+import { appPalette } from './palettes';
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 export const radius = { sm: 12, md: 20, lg: 26, pill: 24 } as const;
@@ -33,6 +35,6 @@ export function resolveScheme(
   return system === 'dark' ? 'dark' : 'light';
 }
 
-export function makeTheme(scheme: ColorScheme): Theme {
-  return { scheme, colors: scheme === 'dark' ? dark : light };
+export function makeTheme(scheme: ColorScheme, color: AppColor): Theme {
+  return { scheme, colors: appPalette(color)[scheme] };
 }

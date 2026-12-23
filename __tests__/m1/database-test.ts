@@ -58,6 +58,14 @@ describe('migrations', () => {
     });
   });
 
+  it("make a widget colour saved before version 4 the app's colour", async () => {
+    const db = memoryDatabase();
+    await migrate(db, MIGRATIONS.slice(0, 3));
+    await db.runAsync(`INSERT INTO app_settings (key, value) VALUES ('widgetColor', '"plum"')`);
+    await migrate(db);
+    expect((await loadAppSettings(db)).color).toBe('plum');
+  });
+
   it('are numbered 1, 2, 3 without gaps', () => {
     expect(MIGRATIONS.map((m) => m.version)).toEqual(MIGRATIONS.map((_, i) => i + 1));
   });

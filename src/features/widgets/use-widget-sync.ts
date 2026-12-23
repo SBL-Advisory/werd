@@ -9,9 +9,9 @@ import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
 import { calendarDateIn, dateKey } from '@/features/prayer/domain/zoned-date';
 import { useSettings } from '@/state/settings-store';
 import type { CalculationSettings, Language, UserLocation } from '@/state/settings-types';
+import type { AppColor } from '@/theme/app-color';
 import type { ThemePreference } from '@/theme/theme';
 
-import type { WidgetColor } from './domain/appearance';
 import { syncAzkarWidgets, syncWidgets } from './sync';
 
 /** Counting taps come quickly; the azkar widget is redrawn once they pause. */
@@ -29,7 +29,7 @@ export function useWidgetSync(): void {
   const theme = useSettings((s) => s.theme);
   const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
   const widgetDate = useSettings((s) => s.widgetDate);
-  const widgetColor = useSettings((s) => s.widgetColor);
+  const color = useSettings((s) => s.color);
   const widgetTransparency = useSettings((s) => s.widgetTransparency);
   const calculation = useCalculationSettings();
 
@@ -43,7 +43,7 @@ export function useWidgetSync(): void {
         language,
         theme,
         widgetDate,
-        widgetColor,
+        color,
         widgetTransparency,
       }).catch((error: unknown) => console.warn('Widget sync failed', error));
     };
@@ -60,7 +60,7 @@ export function useWidgetSync(): void {
     language,
     theme,
     widgetDate,
-    widgetColor,
+    color,
     widgetTransparency,
   ]);
 
@@ -70,7 +70,7 @@ export function useWidgetSync(): void {
     calculation,
     language,
     theme,
-    widgetColor,
+    color,
     widgetTransparency,
   });
 }
@@ -81,7 +81,7 @@ function useAzkarWidgetSync({
   calculation,
   language,
   theme,
-  widgetColor,
+  color,
   widgetTransparency,
 }: {
   onboarded: boolean;
@@ -89,7 +89,7 @@ function useAzkarWidgetSync({
   calculation: CalculationSettings;
   language: Language;
   theme: ThemePreference;
-  widgetColor: WidgetColor;
+  color: AppColor;
   widgetTransparency: number;
 }): void {
   const loadedDay = useAzkar((s) => s.day);
@@ -118,7 +118,7 @@ function useAzkarWidgetSync({
         calculation,
         language,
         theme,
-        widgetColor,
+        color,
         widgetTransparency,
         progress: progressRef.current,
         now,
@@ -151,7 +151,7 @@ function useAzkarWidgetSync({
     calculation,
     language,
     theme,
-    widgetColor,
+    color,
     widgetTransparency,
   ]);
 }

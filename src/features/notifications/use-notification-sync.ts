@@ -10,20 +10,21 @@ import { syncNotifications } from './sync';
 /**
  * Reschedules on launch, on every return to the foreground and whenever a
  * setting that changes the notifications changes: location, calculation,
- * notification preferences or language. Mounted once, at the root.
+ * notification preferences, language or colour. Mounted once, at the root.
  */
 export function useNotificationSync(): void {
   const onboarded = useSettings((s) => s.onboarded);
   const location = useSettings((s) => s.location);
   const language = useSettings((s) => s.language);
+  const color = useSettings((s) => s.color);
   const preferences = useSettings((s) => s.notifications);
   const calculation = useCalculationSettings();
 
   useEffect(() => {
     if (!onboarded) return;
     const sync = () => {
-      syncNotifications({ location, calculation, preferences, language }).catch((error: unknown) =>
-        console.warn('Notification sync failed', error),
+      syncNotifications({ location, calculation, preferences, language, color }).catch(
+        (error: unknown) => console.warn('Notification sync failed', error),
       );
     };
     sync();
@@ -31,7 +32,7 @@ export function useNotificationSync(): void {
       if (state === 'active') sync();
     });
     return () => subscription.remove();
-  }, [onboarded, location, calculation, preferences, language]);
+  }, [onboarded, location, calculation, preferences, language, color]);
 
   useEffect(() => {
     if (!onboarded) return;

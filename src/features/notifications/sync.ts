@@ -1,8 +1,9 @@
 import { adhanProvider } from '@/features/prayer/domain/prayer-calculation';
 import { readyI18n } from '@/i18n';
 import type { CalculationSettings, Language, UserLocation } from '@/state/settings-types';
+import type { AppColor } from '@/theme/app-color';
 
-import { requestFor, type Translate } from './domain/content';
+import { notificationColor, requestFor, type Translate } from './domain/content';
 import { planNotifications } from './domain/plan';
 import type { NotificationPreferences } from './domain/preferences';
 import { reconcile, type NotificationScheduler, type ReconcileResult } from './domain/reconcile';
@@ -18,6 +19,7 @@ export type SyncInput = {
   calculation: CalculationSettings;
   preferences: NotificationPreferences;
   language: Language;
+  color: AppColor;
   now?: Date;
 };
 
@@ -53,7 +55,7 @@ export function syncNotifications(
 }
 
 async function runSync(
-  { location, calculation, preferences, language, now = new Date() }: SyncInput,
+  { location, calculation, preferences, language, color, now = new Date() }: SyncInput,
   scheduler: NotificationScheduler,
 ): Promise<ReconcileResult> {
   const allowed = (await notificationPermission()) === 'granted';
@@ -71,7 +73,10 @@ async function runSync(
   });
   const result = await reconcile(
     scheduler,
-    planned.map((n) => requestFor(n, t, language, location.timeZone)),
+    planned.map((n) => ({
+      ...requestFor(n, t, language, location.timeZone),
+      color: notificationColor(color),
+    })),
     options,
   );
   rearmed = true;
