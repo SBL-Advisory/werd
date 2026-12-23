@@ -12,11 +12,12 @@ import type {
   UserLocation,
   WidgetDate,
 } from '@/state/settings-types';
+import type { AppColor } from '@/theme/app-color';
 import type { ThemePreference } from '@/theme/theme';
 
 import { WerdWidgets } from '../../../modules/werd-widgets';
 
-import { widgetAppearance, type WidgetColor } from './domain/appearance';
+import { widgetAppearance } from './domain/appearance';
 import {
   buildAzkarSnapshot,
   type AzkarWidgetLabels,
@@ -30,7 +31,7 @@ export type WidgetSyncInput = {
   hijriAdjustment: number;
   language: Language;
   theme: ThemePreference;
-  widgetColor: WidgetColor;
+  color: AppColor;
   widgetTransparency: number;
   widgetDate: WidgetDate;
   now?: Date;
@@ -71,7 +72,7 @@ export async function syncWidgets(input: WidgetSyncInput): Promise<void> {
     hijriAdjustment: input.hijriAdjustment,
     language,
     theme: input.theme,
-    appearance: widgetAppearance(input.widgetColor, input.widgetTransparency),
+    appearance: widgetAppearance(input.color, input.widgetTransparency),
     place: placeLabel(location, language),
     dateDisplay: input.widgetDate,
     names,
@@ -86,7 +87,7 @@ export type AzkarWidgetSyncInput = {
   calculation: CalculationSettings;
   language: Language;
   theme: ThemePreference;
-  widgetColor: WidgetColor;
+  color: AppColor;
   widgetTransparency: number;
   /** Today's progress through each daily list. */
   progress: Record<CollectionId, { done: number; total: number }>;
@@ -121,7 +122,7 @@ export async function syncAzkarWidgets(input: AzkarWidgetSyncInput): Promise<voi
     calculation: input.calculation,
     language,
     theme: input.theme,
-    appearance: widgetAppearance(input.widgetColor, input.widgetTransparency),
+    appearance: widgetAppearance(input.color, input.widgetTransparency),
     labels,
     titles: {
       waking: t('homeAzkar.now.waking'),

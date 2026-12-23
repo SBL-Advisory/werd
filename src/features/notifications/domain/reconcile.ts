@@ -7,6 +7,8 @@ export type NotificationRequest = {
   title: string;
   body: string;
   channelId: string;
+  /** The tint of the small icon, #RRGGBB. Android only. */
+  color: string;
 };
 
 export type ScheduledNotification = { id: string; signature: string | null };
@@ -30,6 +32,7 @@ export function signatureOf(request: NotificationRequest, exact: boolean): strin
     request.channelId,
     request.title,
     request.body,
+    request.color,
     exact ? 'exact' : 'inexact',
   ].join('|');
 }

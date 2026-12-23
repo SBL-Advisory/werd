@@ -9,7 +9,7 @@ import { useTheme } from '@/theme/theme-provider';
 export const nowBeadHalo = (size: number) => Math.round(size * 2.6);
 
 /**
- * The bead that marks now: turquoise, with a halo that breathes out from it.
+ * The bead that marks now, in the live colour, with a halo that breathes out from it.
  * The halo keeps still when the phone asks for less motion, and while its tab
  * is not the one in view: the tabs stay mounted, and an endless animation
  * would keep the phone drawing frames nobody sees.

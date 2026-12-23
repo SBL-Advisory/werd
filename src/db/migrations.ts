@@ -64,6 +64,13 @@ export const MIGRATIONS: Migration[] = [
       );
     `,
   },
+  {
+    version: 4,
+    description: "The widgets' colour becomes the colour of the whole app",
+    sql: `
+      UPDATE app_settings SET key = 'color' WHERE key = 'widgetColor';
+    `,
+  },
 ];
 
 export const LATEST_VERSION = MIGRATIONS.at(-1)?.version ?? 0;

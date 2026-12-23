@@ -1,4 +1,6 @@
+import { APP_COLORS } from '@/theme/app-color';
 import { dark, light, type Palette } from '@/theme/colors';
+import { APP_PALETTES, appPalette } from '@/theme/palettes';
 
 /** One sRGB channel of a #RRGGBB colour, linearised as WCAG 2 defines. */
 function channel(hex: string, at: number): number {
@@ -29,9 +31,9 @@ const TEXT_PAIRS: [Token, Token][] = [
   ['accent', 'bg'],
   ['accent', 'surface'],
   ['accent', 'surface2'],
-  ['teal', 'bg'],
-  ['teal', 'surface'],
-  ['teal', 'surface2'],
+  ['liveText', 'bg'],
+  ['liveText', 'surface'],
+  ['liveText', 'surface2'],
   ['onAccent', 'accent'],
   ['onAccentMuted', 'accent'],
   ['danger', 'bg'],
@@ -55,10 +57,29 @@ const GRAPHIC_PAIRS: [Token, Token][] = [
   ['bg', 'bead'],
 ];
 
-describe.each([
-  ['light', light],
-  ['dark', dark],
-])('the %s palette', (_name, palette) => {
+describe('the palette of a colour', () => {
+  it('is the Subha palette in Cobalt', () => {
+    expect(APP_PALETTES.cobalt).toEqual({ light, dark });
+  });
+
+  it('is the default one for a colour this version does not know', () => {
+    expect(appPalette('gold')).toBe(APP_PALETTES.cobalt);
+    expect(appPalette(undefined)).toBe(APP_PALETTES.cobalt);
+  });
+});
+
+const MODES = APP_COLORS.flatMap((color) => [
+  [color, 'light', APP_PALETTES[color].light] as const,
+  [color, 'dark', APP_PALETTES[color].dark] as const,
+]);
+
+describe.each(MODES)('the %s palette, %s', (_color, _mode, palette) => {
+  it('keeps the live bead apart from the ink and the accent', () => {
+    // 1.15:1 is a visible step; the ink and the accent themselves may be the same.
+    expect(contrast(palette.bead, palette.ink)).toBeGreaterThanOrEqual(1.15);
+    expect(contrast(palette.bead, palette.accent)).toBeGreaterThanOrEqual(1.15);
+  });
+
   it.each(TEXT_PAIRS)('keeps %s on %s at 4.5:1 or more', (text, ground) => {
     expect(contrast(palette[text], palette[ground])).toBeGreaterThanOrEqual(4.5);
   });

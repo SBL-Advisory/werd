@@ -55,6 +55,7 @@ function input(overrides: Partial<SyncInput> = {}): SyncInput {
     },
     preferences: { ...DEFAULT_NOTIFICATIONS, enabled: true },
     language: 'ar',
+    color: 'cobalt',
     now: new Date('2026-03-10T10:00:00Z'),
     ...overrides,
   };
@@ -88,6 +89,17 @@ describe('syncNotifications', () => {
     Object.assign(mockPlatform, state);
     await syncNotifications(input(overrides), scheduler);
     expect([...scheduler.store.keys()]).toEqual(['test']);
+  });
+
+  it('schedules again in the new colour when the colour changes', async () => {
+    const { syncNotifications } = freshSync();
+    const scheduler = new FakeScheduler();
+    const first = await syncNotifications(input(), scheduler);
+    const changed = await syncNotifications(input({ color: 'maroon' }), scheduler);
+    expect(changed.scheduled).toEqual(first.scheduled);
+    expect(new Set([...scheduler.requests.values()].map((r) => r.color))).toEqual(
+      new Set(['#7A1F33']),
+    );
   });
 
   it('sets every alarm again on the first sync of a process, then only changes', async () => {

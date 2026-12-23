@@ -14,7 +14,7 @@ type Props = {
   icon?: IconName;
   /** Items finished out of all items, shown as a row of beads under the title. */
   progress?: { done: number; total: number };
-  /** Why this is the row of the moment. It gets a turquoise edge and this line above its title. */
+  /** Why this is the row of the moment. It gets an edge in the live colour and this line above its title. */
   note?: string;
   /** A row that leaves the app is a link, with a hint saying where it goes. */
   role?: 'button' | 'link';
@@ -55,15 +55,15 @@ export function ListRow({
       {icon ? <Icon name={icon} color={colors.accent} size={22} /> : null}
       <View style={styles.text}>
         {note ? (
-          <AppText variant="label" color="teal" style={styles.strong}>
+          <AppText variant="label" color="liveText" style={styles.strong}>
             {note}
           </AppText>
         ) : null}
         <AppText variant="body">{title}</AppText>
         {detail ? (
           <View style={styles.detail}>
-            {finished ? <Icon name="check" color={colors.teal} size={16} /> : null}
-            <AppText variant="small" color={finished ? 'teal' : 'muted'}>
+            {finished ? <Icon name="check" color={colors.liveText} size={16} /> : null}
+            <AppText variant="small" color={finished ? 'liveText' : 'muted'}>
               {detail}
             </AppText>
           </View>

@@ -1,6 +1,7 @@
 import { formatTime } from '@/features/prayer/domain/format';
 import { durationWords } from '@/i18n/numbers';
 import type { Language } from '@/state/settings-types';
+import { appPalette } from '@/theme/palettes';
 
 import type { PlannedNotification } from './plan';
 import type { NotificationRequest } from './reconcile';
@@ -8,6 +9,14 @@ import type { NotificationRequest } from './reconcile';
 export const CHANNELS = { prayers: 'prayers', reminders: 'reminders' } as const;
 
 export type Translate = (key: string, options?: Record<string, string>) => string;
+
+/**
+ * The tint of the small icon, on Android. The shade adapts it to its own light or
+ * dark ground, so it is the light accent in both modes.
+ */
+export function notificationColor(color: unknown): string {
+  return appPalette(color).light.accent;
+}
 
 function duration(minutes: number, language: Language): string {
   return durationWords(Math.floor(minutes / 60), minutes % 60, language);
@@ -19,7 +28,7 @@ export function requestFor(
   t: Translate,
   language: Language,
   timeZone: string,
-): NotificationRequest {
+): Omit<NotificationRequest, 'color'> {
   if (n.kind === 'reminder') {
     return {
       id: n.id,

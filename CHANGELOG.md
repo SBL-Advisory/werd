@@ -6,6 +6,16 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.4] - 2026-12-23
+
+### Added
+
+- Choose the colour of the whole app in Settings, from the eleven colours the widgets had (#64)
+
+### Changed
+
+- The app, the home screen widgets and the notification icon share one colour. A colour already chosen for the widgets now colours the app too (#64)
+
 ## [0.1.4] - 2026-12-23
 
 ### Added

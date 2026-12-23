@@ -3,9 +3,6 @@ import { join } from 'node:path';
 
 import {
   clampTransparency,
-  DEFAULT_WIDGET_COLOR,
-  isWidgetColor,
-  WIDGET_COLORS,
   WIDGET_PALETTES,
   WIDGET_TRANSPARENCY_MAX,
   WIDGET_TRANSPARENCY_STEP,
@@ -13,6 +10,7 @@ import {
   type WidgetTones,
 } from '@/features/widgets/domain/appearance';
 import { DEFAULT_SETTINGS } from '@/state/settings-types';
+import { APP_COLORS, DEFAULT_APP_COLOR, isAppColor } from '@/theme/app-color';
 import { dark, light } from '@/theme/colors';
 
 /** One sRGB channel of a #RRGGBB colour, linearised as WCAG 2 defines. */
@@ -52,18 +50,18 @@ const PROGRESS_PAIRS: [Tone, Tone][] = [
   ['onAccentProgress', 'accent'],
 ];
 
-const MODES = WIDGET_COLORS.flatMap((color) => [
+const MODES = APP_COLORS.flatMap((color) => [
   [color, 'light', WIDGET_PALETTES[color].light] as const,
   [color, 'dark', WIDGET_PALETTES[color].dark] as const,
 ]);
 
 describe('widget colours', () => {
   it('offers eleven, cobalt first and by default', () => {
-    expect(WIDGET_COLORS).toHaveLength(11);
-    expect(new Set(WIDGET_COLORS).size).toBe(11);
-    expect(WIDGET_COLORS[0]).toBe('cobalt');
-    expect(DEFAULT_WIDGET_COLOR).toBe('cobalt');
-    expect(DEFAULT_SETTINGS.widgetColor).toBe('cobalt');
+    expect(APP_COLORS).toHaveLength(11);
+    expect(new Set(APP_COLORS).size).toBe(11);
+    expect(APP_COLORS[0]).toBe('cobalt');
+    expect(DEFAULT_APP_COLOR).toBe('cobalt');
+    expect(DEFAULT_SETTINGS.color).toBe('cobalt');
     expect(DEFAULT_SETTINGS.widgetTransparency).toBe(0);
   });
 
@@ -89,7 +87,7 @@ describe('widget colours', () => {
   });
 
   it('draws the progress of every other colour in its accent', () => {
-    for (const color of WIDGET_COLORS.filter((c) => c !== 'cobalt')) {
+    for (const color of APP_COLORS.filter((c) => c !== 'cobalt')) {
       for (const tones of [WIDGET_PALETTES[color].light, WIDGET_PALETTES[color].dark]) {
         expect(tones.progress).toBe(tones.accent);
         expect(tones.onAccentProgress).toBe(tones.onAccent);
@@ -120,7 +118,7 @@ describe('widget colours', () => {
       ['light', 'values'],
       ['dark', 'values-night'],
     ] as const) {
-      const tones = WIDGET_PALETTES[DEFAULT_WIDGET_COLOR][mode];
+      const tones = WIDGET_PALETTES[DEFAULT_APP_COLOR][mode];
       const xml = read(`res/${folder}/colors.xml`);
       const block = new RegExp(`${mode} =\\s*tones\\(([^)]*)\\)`).exec(kotlin)?.[1] ?? '';
       for (const [tone, resource] of names) {
@@ -147,8 +145,8 @@ describe('widget colours', () => {
   });
 
   it('gives each colour its own accents', () => {
-    expect(new Set(WIDGET_COLORS.map((c) => WIDGET_PALETTES[c].light.accent)).size).toBe(11);
-    expect(new Set(WIDGET_COLORS.map((c) => WIDGET_PALETTES[c].dark.accent)).size).toBe(11);
+    expect(new Set(APP_COLORS.map((c) => WIDGET_PALETTES[c].light.accent)).size).toBe(11);
+    expect(new Set(APP_COLORS.map((c) => WIDGET_PALETTES[c].dark.accent)).size).toBe(11);
   });
 });
 
@@ -158,9 +156,9 @@ describe('widget appearance', () => {
   });
 
   it('draws a colour it does not know in the default', () => {
-    expect(isWidgetColor('slate')).toBe(true);
-    expect(isWidgetColor('gold')).toBe(false);
-    expect(isWidgetColor(3)).toBe(false);
+    expect(isAppColor('slate')).toBe(true);
+    expect(isAppColor('gold')).toBe(false);
+    expect(isAppColor(3)).toBe(false);
     expect(widgetAppearance('gold', 0)).toEqual({ ...WIDGET_PALETTES.cobalt, transparency: 0 });
     expect(widgetAppearance(undefined, 0).light).toBe(WIDGET_PALETTES.cobalt.light);
   });

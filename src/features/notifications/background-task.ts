@@ -45,6 +45,7 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
           calculation,
           preferences: settings.notifications,
           language: settings.language,
+          color: settings.color,
         }),
         // The widgets hold a week of times; topping them up here keeps them right.
         syncWidgets({
@@ -54,7 +55,7 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
           language: settings.language,
           theme: settings.theme,
           widgetDate: settings.widgetDate,
-          widgetColor: settings.widgetColor,
+          color: settings.color,
           widgetTransparency: settings.widgetTransparency,
         }),
       ]);

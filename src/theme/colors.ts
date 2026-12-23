@@ -1,4 +1,5 @@
-// Subha: porcelain, cobalt and turquoise (docs/design/README.md). The modes are
+// Cobalt, the default colour, and the tokens every colour has (palettes.ts builds
+// the others). Subha: porcelain, cobalt and turquoise (docs/design/README.md). The modes are
 // inverses: porcelain with cobalt set into it, and deep cobalt with porcelain
 // set into it. Turquoise marks what is live: now, the next prayer, what is counted.
 // __tests__/m9/theme-contrast-test.ts keeps every text pair at 4.5:1 or more
@@ -26,8 +27,8 @@ export type Palette = {
   beadOnAccent: string;
   /** The thread and the beads at rest when they sit on the accent. Decoration, never text. */
   threadOnAccent: string;
-  /** Turquoise as text. */
-  teal: string;
+  /** The live colour as text: turquoise in Cobalt. */
+  liveText: string;
   /** Errors only. */
   danger: string;
 };
@@ -47,7 +48,7 @@ export const light: Palette = {
   beadSoft: '#7CCBC6',
   beadOnAccent: '#62DBD2',
   threadOnAccent: '#586DB4',
-  teal: '#0A6B66',
+  liveText: '#0A6B66',
   danger: '#A3322B',
 };
 
@@ -66,6 +67,6 @@ export const dark: Palette = {
   beadSoft: '#2B8089',
   beadOnAccent: '#0E8C86',
   threadOnAccent: '#C1C6D1',
-  teal: '#6FE0D7',
+  liveText: '#6FE0D7',
   danger: '#F0A39A',
 };

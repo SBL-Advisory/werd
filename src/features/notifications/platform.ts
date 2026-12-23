@@ -39,7 +39,13 @@ export const expoScheduler: NotificationScheduler = {
   async schedule(request, signature) {
     await Notifications.scheduleNotificationAsync({
       identifier: request.id,
-      content: { title: request.title, body: request.body, data: { signature }, ...SOUND },
+      content: {
+        title: request.title,
+        body: request.body,
+        color: request.color,
+        data: { signature },
+        ...SOUND,
+      },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
         date: request.fireAt,
@@ -127,11 +133,16 @@ export async function openBatterySettings(): Promise<void> {
   await Linking.sendIntent('android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS');
 }
 
-export async function sendTestNotification(t: Translate): Promise<void> {
+export async function sendTestNotification(t: Translate, color: string): Promise<void> {
   await ensureChannels(t);
   await Notifications.scheduleNotificationAsync({
     identifier: 'test',
-    content: { title: t('notifications.testTitle'), body: t('notifications.testBody'), ...SOUND },
+    content: {
+      title: t('notifications.testTitle'),
+      body: t('notifications.testBody'),
+      color,
+      ...SOUND,
+    },
     trigger: { channelId: CHANNELS.prayers },
   });
 }

@@ -232,6 +232,14 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Seen on the emulator on 2026-12-22: the five widgets in Cobalt, light and dark, with their progress in turquoise and one bar on the wide prayer widget; a colour chosen before the update (Teal, at 70% transparency) kept after it; a prayer alert posted with the cobalt colour
 - [ ] Owner's decision: Android 16 shows the launcher icon beside an alert in the shade, not the tinted small icon, so an alert there still reads as green until the launcher icon is redrawn
 
+### A colour for the whole app (#64)
+
+- [x] One colour choice in the Settings tab, for the app, the widgets and the notification icon; the picker left the widget settings
+- [x] A colour saved for the widgets becomes the app's (migration 4)
+- [x] The contrast test covers all eleven colours in both modes
+- [x] Seen on the emulator on 2026-12-22, a release build in Arabic: a widget colour chosen before the update (Teal) colours the app after it; Maroon in light and dark on Settings, Home and Prayer, and on the large prayer widget
+- [ ] On a phone: the other colours in light and dark, and a prayer alert in the chosen colour
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

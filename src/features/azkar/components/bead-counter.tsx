@@ -73,7 +73,7 @@ export function BeadCounter({ count, target, onCount }: Props) {
 
   const on = done ? colors.bead : colors.beadOnAccent;
   const off = done ? colors.thread : colors.threadOnAccent;
-  const text = done ? 'teal' : 'onAccent';
+  const text = done ? 'liveText' : 'onAccent';
   const soft = done ? 'muted' : 'onAccentMuted';
   // With one count to make, the hint is the panel's only line.
   const quietHint = target > 1 && !done;
@@ -102,7 +102,7 @@ export function BeadCounter({ count, target, onCount }: Props) {
           </View>
         ) : null}
         <View style={styles.hint}>
-          {done ? <Icon name="check" color={colors.teal} size={20} /> : null}
+          {done ? <Icon name="check" color={colors.liveText} size={20} /> : null}
           <AppText variant={quietHint ? 'small' : 'heading'} color={quietHint ? soft : text}>
             {done ? t('azkar.done') : t('azkar.tapToCount')}
           </AppText>

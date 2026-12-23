@@ -75,7 +75,7 @@ export function PrayerThread({ times, next, previous, now, timeZone, alerts }: P
                 {thread}
                 <NowBead size={NOW_BEAD} />
               </View>
-              <AppText variant="small" color="teal" style={styles.strong}>
+              <AppText variant="small" color="liveText" style={styles.strong}>
                 {t('prayer.nowAt', { time: formatTime(now, timeZone, language) })}
               </AppText>
             </View>

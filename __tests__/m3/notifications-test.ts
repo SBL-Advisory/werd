@@ -306,6 +306,7 @@ describe('reconcile', () => {
       title: 'title',
       body,
       channelId: CHANNELS.prayers,
+      color: '#1C3799',
     };
   }
 
