@@ -7,6 +7,7 @@ import { OptionRow } from '@/components/option-row';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Stepper } from '@/components/stepper';
+import { hijriSupported } from '@/features/calendar/domain/month';
 import { HIJRI_ADJUSTMENT_LIMIT } from '@/features/prayer/domain/format';
 import { HIGH_LATITUDE_RULES } from '@/features/prayer/domain/methods';
 import { MAX_ADJUSTMENT_MINUTES, PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
@@ -70,7 +71,14 @@ export default function PrayerSettings() {
         ))}
       </Section>
 
-      <Section title={t('prayerSettings.adjustments')} body={t('prayerSettings.adjustmentsBody')}>
+      <Section
+        title={t('prayerSettings.adjustments')}
+        body={
+          current.methodId === 'UmmAlQura' && hijriSupported()
+            ? `${t('prayerSettings.adjustmentsBody')} ${t('prayerSettings.ramadanIsha')}`
+            : t('prayerSettings.adjustmentsBody')
+        }
+      >
         {PRAYER_NAMES.map((prayer) => {
           const value = current.adjustmentsMinutes[prayer] ?? 0;
           return (

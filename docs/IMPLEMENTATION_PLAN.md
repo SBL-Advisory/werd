@@ -277,6 +277,18 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Seen on the emulator (API 36, a release build) on 2026-12-30, in Arabic, light mode: both closed when a list opens, each opening and closing on its own without adding a count; the whole sleep list counted through, with the next zikr at the top each time, a drag in the pause that kept the list where it was, and the last zikr staying put
 - [ ] On a phone: the two toggles in English, in dark mode and at large text; moving on to the next zikr with TalkBack, and with less motion asked for
 
+### Correct prayer times in Ramadan, in the Arctic and in the far south (#76)
+
+- [x] Umm al-Qura: Isha 120 minutes after Maghrib on the days its calendar gives as Ramadan
+- [x] Where `adhan` 4.4.6 overshoots, the app finds the time itself from the sun's altitude (`src/features/prayer/domain/sun-altitude.ts`), until `adhan` releases its fix: Asr past 60 degrees of latitude, and Isha, Fajr and Tehran's Maghrib on nights the sun only just reaches their angle
+- [x] The automatic high latitude rule treats the south as the north
+- [x] Times without seconds, so a prayer stops being "next" at its minute
+- [x] A timetable for Singapore, and the Fajr and Isha angles pinned for the methods without one
+- [x] Compared with the old code and with an independent solar calculation for every day of 2026 to 2028, all methods and rules: no change that the points above do not explain, and no night with a wrong Isha left in the bundled cities
+- [ ] Sunrise and Maghrib have the same fault on a night or so a year in 34 Arctic cities, 3 to 42 minutes; the night limits of Isha and Fajr depend on them
+- [ ] Owner: the printed Umm al-Qura timetable for the evening before 1 Ramadan (90 minutes in the app) and the evening of its last day (120)
+- [ ] On a phone, Android and iPhone: Isha on a day in Ramadan with the Umm al-Qura method, with the phone's date moved
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.
