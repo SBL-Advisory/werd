@@ -23,8 +23,8 @@ type AzkarState = {
   myWerd: string[];
   /** Loads the personal lists and the day's progress; called again when the day changes. */
   load(day: CalendarDate): Promise<void>;
-  /** Counts one repetition, up to the target. */
-  count(listId: string, itemId: string, target: number): void;
+  /** Counts one repetition, up to the target. True when this one reached it. */
+  count(listId: string, itemId: string, target: number): boolean;
   reset(listId: string): Promise<void>;
   toggleFavorite(itemId: string): Promise<void>;
   /** Replaces My Werd's order, for adding, removing and moving items. */
@@ -70,15 +70,16 @@ export const useAzkar = create<AzkarState>((set, get) => ({
 
   count: (listId, itemId, target) => {
     const { day, progress } = get();
-    if (!day) return;
+    if (!day) return false;
     const current = progress[listId]?.[itemId] ?? 0;
-    if (current >= target) return;
+    if (current >= target) return false;
     const next = current + 1;
     // Shown at once; a lost save only loses a count, which the reader can redo.
     set({ progress: { ...progress, [listId]: { ...progress[listId], [itemId]: next } } });
     saveCount(db(), day, listId, itemId, next).catch((error: unknown) =>
       console.warn('Azkar progress could not be saved', error),
     );
+    return next === target;
   },
 
   reset: async (listId) => {

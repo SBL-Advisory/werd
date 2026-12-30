@@ -269,12 +269,13 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] On a phone: a long azan at a real prayer time after a night locked, Samsung's sound picker, and a phone with aggressive battery saving
 - [ ] Azan recordings that come with the app (#51)
 
-### Evidence and references closed by default (#74)
+### Evidence and references closed by default, and moving on to the next zikr (#74)
 
 - [x] In the reader, the evidence and the references of each zikr start closed, behind two toggles on one line
-- [x] Tests that render the card, in Arabic and English (`__tests__/m12/`)
-- [x] Seen on the emulator (API 36, a release build) on 2026-12-30, in Arabic, light mode: both closed when a list opens, each opening and closing on its own without adding a count
-- [ ] On a phone: the two toggles in English, in dark mode and at large text
+- [x] Finishing a zikr's count scrolls the list to the next one, unless the reader drags it first (`src/features/azkar/use-scroll-to-next.ts`)
+- [x] Tests that render the card, in Arabic and English, and the reader (`__tests__/m12/`)
+- [x] Seen on the emulator (API 36, a release build) on 2026-12-30, in Arabic, light mode: both closed when a list opens, each opening and closing on its own without adding a count; the whole sleep list counted through, with the next zikr at the top each time, a drag in the pause that kept the list where it was, and the last zikr staying put
+- [ ] On a phone: the two toggles in English, in dark mode and at large text; moving on to the next zikr with TalkBack, and with less motion asked for
 
 ## Verification
 

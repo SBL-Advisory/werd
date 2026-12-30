@@ -75,7 +75,9 @@ describe('azkar store', () => {
     const db = await freshDatabase();
     attachAzkarDatabase(db);
     await useAzkar.getState().load(day);
-    for (let i = 0; i < 5; i++) useAzkar.getState().count('sleep', 'dorar-1', 3);
+    const finished = [1, 2, 3, 4, 5].map(() => useAzkar.getState().count('sleep', 'dorar-1', 3));
+    // Only the count that reaches the target says so, which is when the reader moves on.
+    expect(finished).toEqual([false, false, true, false, false]);
     expect(useAzkar.getState().progress.sleep?.['dorar-1']).toBe(3);
     await new Promise((resolve) => setImmediate(resolve));
     useAzkar.setState({ progress: {} });

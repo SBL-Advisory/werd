@@ -11,6 +11,7 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 ### Changed
 
 - In the azkar lists, the evidence and the references of each zikr start closed, side by side under its card, so the list is easier to follow (#74)
+- When the count of a zikr is finished, the list moves on to the next zikr (#74)
 
 ## [1.1.8] - 2026-12-23
 

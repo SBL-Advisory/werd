@@ -15,6 +15,7 @@ import { FAVORITES, findNode, MY_WERD, nodeTitle } from '@/features/azkar/domain
 import type { Zikr } from '@/features/azkar/domain/schema';
 import { targetCount } from '@/features/azkar/domain/text';
 import { useAzkarList, useZikrActions } from '@/features/azkar/use-azkar';
+import { useScrollToNext } from '@/features/azkar/use-scroll-to-next';
 import { useSettings } from '@/state/settings-store';
 import { contentColumn, radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
@@ -38,6 +39,7 @@ export default function AzkarReader() {
   const title = useListTitle(listId);
   const { items, done, total } = useAzkarList(listId);
   const actions = useZikrActions(listId);
+  const { list: listRef, scrollPast, ...scrolling } = useScrollToNext(items);
   const reset = useAzkar((s) => s.reset);
   const textStep = useSettings((s) => s.azkarTextSize);
   const setSetting = useSettings((s) => s.setSetting);
@@ -65,9 +67,15 @@ export default function AzkarReader() {
   // Each card reads its own state, so counting re-renders only the card tapped.
   const renderItem = useCallback(
     ({ item }: { item: Zikr }) => (
-      <ReaderItem zikr={item} listId={listId} fontSize={fontSize} actions={actions} />
+      <ReaderItem
+        zikr={item}
+        listId={listId}
+        fontSize={fontSize}
+        actions={actions}
+        onDone={scrollPast}
+      />
     ),
-    [listId, fontSize, actions],
+    [listId, fontSize, actions, scrollPast],
   );
 
   const empty =
@@ -81,6 +89,8 @@ export default function AzkarReader() {
     <>
       <Stack.Screen options={{ title }} />
       <FlatList
+        ref={listRef}
+        {...scrolling}
         data={items}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
@@ -135,11 +145,14 @@ const ReaderItem = memo(function ReaderItem({
   listId,
   fontSize,
   actions,
+  onDone,
 }: {
   zikr: Zikr;
   listId: string;
   fontSize: number;
   actions: ReturnType<typeof useZikrActions>;
+  /** The count that finishes the zikr was made. */
+  onDone(id: string): void;
 }) {
   const count = useAzkar((s) => s.progress[listId]?.[zikr.id] ?? 0);
   const favorite = useAzkar((s) => s.favorites.includes(zikr.id));
@@ -152,7 +165,9 @@ const ReaderItem = memo(function ReaderItem({
       fontSize={fontSize}
       favorite={favorite}
       inWerd={inWerd}
-      onCount={() => actions.count(zikr)}
+      onCount={() => {
+        if (actions.count(zikr)) onDone(zikr.id);
+      }}
       onFavorite={() => actions.favorite(zikr)}
       onWerd={() => actions.werd(zikr)}
       onCopy={() => actions.copy(zikr)}
