@@ -273,6 +273,8 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 
 - [x] In the reader, the evidence and the references of each zikr start closed, behind two toggles on one line
 - [x] Tests that render the card, in Arabic and English (`__tests__/m12/`)
+- [x] Seen on the emulator (API 36, a release build) on 2026-12-30, in Arabic, light mode: both closed when a list opens, each opening and closing on its own without adding a count
+- [ ] On a phone: the two toggles in English, in dark mode and at large text
 
 ## Verification
 

@@ -172,7 +172,7 @@ function Toggle({
       onPress={onPress}
       style={styles.toggle}
     >
-      <AppText variant="small" color="accent">
+      <AppText variant="small" color="accent" style={styles.toggleLabel}>
         {label}
       </AppText>
       <Icon name={expanded ? 'chevronUp' : 'chevronDown'} color={colors.accent} size={18} />
@@ -228,4 +228,6 @@ const styles = StyleSheet.create({
   sources: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.xs, gap: space.sm },
   toggles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xl },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: touchTarget },
+  // Taller than the variant's own line, which cuts the tail of the last letter of المراجع.
+  toggleLabel: { lineHeight: 28 },
 });
