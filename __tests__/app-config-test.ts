@@ -13,6 +13,9 @@ import {
   UNUSED_COMPONENTS,
   UNUSED_PERMISSIONS,
 } from '../app.config';
+import { Card } from '../src/components/card';
+import { ar } from '../src/i18n/ar';
+import { en } from '../src/i18n/en';
 import { light } from '../src/theme/colors';
 
 const signed = () => ({ placeholder: false, signedOff: true, current: true, intact: true });
@@ -92,19 +95,34 @@ describe('buildAppConfig', () => {
     }
   });
 
-  it('shows the location prompt in Arabic on Arabic iPhones', () => {
-    expect(buildAppConfig(undefined).locales).toEqual({
-      ar: { ios: { NSLocationWhenInUseUsageDescription: LOCATION_PURPOSE.ar } },
+  it('shows the name and the location prompt in Arabic on Arabic phones', () => {
+    const config = buildAppConfig(undefined);
+    expect(config.name).toBe(en.app.name);
+    expect(config.locales).toEqual({
+      ar: {
+        ios: {
+          CFBundleDisplayName: ar.app.name,
+          NSLocationWhenInUseUsageDescription: LOCATION_PURPOSE.ar,
+        },
+        android: { app_name: ar.app.name },
+      },
     });
   });
 
-  it('keeps what a release build needs to start through R8', () => {
-    const plugins = buildAppConfig(undefined).plugins ?? [];
-    const build = plugins.find((p) => Array.isArray(p) && p[0] === 'expo-build-properties');
-    const { android } = (build as [string, { android: { extraProguardRules: string } }])[1];
-    expect(android.extraProguardRules).toContain(
+  // R8 strips the constructor otherwise, and a release build crashes at start.
+  it('has WorkManager keep its database through R8, by a rule of expo-background-task', () => {
+    const library = path.join(__dirname, '../node_modules/expo-background-task/android');
+    expect(readFileSync(path.join(library, 'proguard-rules.pro'), 'utf8')).toContain(
       '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
     );
+    expect(readFileSync(path.join(library, 'build.gradle'), 'utf8')).toContain(
+      'consumerProguardFiles("proguard-rules.pro")',
+    );
+  });
+
+  it('compiles the components, here in the tests as in the app', () => {
+    expect(buildAppConfig(undefined).experiments?.reactCompiler).toBe(true);
+    expect(String(Card)).toContain('react.memo_cache_sentinel');
   });
 
   it('does not check content for development builds', () => {
@@ -178,7 +196,7 @@ describe('stripUnused', () => {
       ],
       application: [
         {
-          $: { 'android:name': '.MainApplication' },
+          $: { 'android:name': '.MainApplication', 'android:localeConfig': '@xml/locales_config' },
           service: [{ $: { 'android:name': 'com.example.KeptService' } }],
         },
       ],
@@ -210,5 +228,11 @@ describe('stripUnused', () => {
         expect(app[tag]).toContainEqual({ $: { 'android:name': name, 'tools:node': 'remove' } });
       }
     }
+  });
+
+  // Werd's language is chosen in Werd: one chosen there would change nothing.
+  it("takes Werd off Android's list of apps with a language of their own", () => {
+    const result = stripUnused(manifest() as never) as unknown as ReturnType<typeof manifest>;
+    expect(result.manifest.application[0]?.$).toEqual({ 'android:name': '.MainApplication' });
   });
 });

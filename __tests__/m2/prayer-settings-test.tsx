@@ -41,3 +41,10 @@ describe.each([
     jest.mocked(hijriSupported).mockReturnValue(true);
   });
 });
+
+it('is headed by the name of the row in Settings that opens it', async () => {
+  useSettings.setState({ language: 'en', calculation: defaultCalculation('SA') });
+  await readyI18n('en');
+  await render(<PrayerSettings />);
+  expect(screen.getByText(en.prayer.asr)).toBeTruthy();
+});

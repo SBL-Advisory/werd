@@ -45,7 +45,7 @@ export default function PrayerSettings() {
         />
       </Section>
 
-      <Section title={t('onboarding.asrTitle')}>
+      <Section title={t('prayer.asr')}>
         {(['standard', 'hanafi'] as const).map((asr) => (
           <OptionRow
             key={asr}

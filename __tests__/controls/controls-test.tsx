@@ -112,8 +112,10 @@ describe('an icon', () => {
     jest.replaceProperty(I18nManager, 'isRTL', false);
     await render(<Icon name={name} color="#000000" />);
     expect(flips()).toHaveLength(0);
+    // Drawn anew, as the direction of the app only changes when it is loaded again.
+    await screen.unmount();
     jest.replaceProperty(I18nManager, 'isRTL', true);
-    await screen.rerender(<Icon name={name} color="#000000" />);
+    await render(<Icon name={name} color="#000000" />);
     expect(flips()).toHaveLength(times);
   });
 

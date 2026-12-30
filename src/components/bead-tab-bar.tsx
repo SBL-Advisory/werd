@@ -1,6 +1,16 @@
 import type { MaterialTopTabBarProps } from 'expo-router/js-top-tabs';
-import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { useEffect } from 'react';
+import {
+  Animated,
+  I18nManager,
+  Platform,
+  Pressable,
+  StyleSheet,
+  useAnimatedValue,
+  View,
+} from 'react-native';
 
+import { useReduceMotion } from '@/hooks/use-reduce-motion';
 import { contentMaxWidth, space } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -29,10 +39,39 @@ const BEAD = 40;
 const THREAD = 1.5;
 const PADDING_TOP = space.sm;
 
+const FILL_MS = 200;
+
+type Position = MaterialTopTabBarProps['position'];
+
+/**
+ * Where the fill is between the beads: with the pager, so that it follows a swipe.
+ *
+ * On an iPhone the pager counts the pages of a right-to-left layout from the
+ * wrong end (react-native-pager-view #1275), and its place would fill the bead
+ * of another tab. There the fill moves by itself, once a tab is reached. The
+ * place is not turned around instead: that would break when the pager is fixed.
+ */
+function useFillPosition(pager: Position, selected: number): Position {
+  const reduce = useReduceMotion();
+  const own = useAnimatedValue(selected);
+  const apart = Platform.OS === 'ios' && I18nManager.isRTL;
+  useEffect(() => {
+    if (!apart) return;
+    const move = Animated.timing(own, {
+      toValue: selected,
+      duration: reduce ? 0 : FILL_MS,
+      useNativeDriver: true,
+    });
+    move.start();
+    return () => move.stop();
+  }, [apart, own, selected, reduce]);
+  return apart ? own : pager;
+}
+
 /**
  * The tab bar: one bead for each tab on a thread across the screen. The
  * selected tab is the filled bead. The fill follows the swipe between tabs,
- * so a bead empties as the next one fills.
+ * so a bead empties as the next one fills (see useFillPosition for the exception).
  */
 export function BeadTabBar({
   state,
@@ -43,6 +82,7 @@ export function BeadTabBar({
   insets,
 }: MaterialTopTabBarProps) {
   const { colors } = useTheme();
+  const fillPosition = useFillPosition(position, state.index);
 
   return (
     <View
@@ -57,12 +97,12 @@ export function BeadTabBar({
           const title = descriptors[route.key]?.options.title ?? route.name;
           const selected = state.index === index;
           // 1 on this tab, 0 one tab away, and in between during a swipe.
-          const fill = position.interpolate({
+          const fill = fillPosition.interpolate({
             inputRange: [index - 1, index, index + 1],
             outputRange: [0, 1, 0],
             extrapolate: 'clamp',
           });
-          const rest = position.interpolate({
+          const rest = fillPosition.interpolate({
             inputRange: [index - 1, index, index + 1],
             outputRange: [1, 0, 1],
             extrapolate: 'clamp',

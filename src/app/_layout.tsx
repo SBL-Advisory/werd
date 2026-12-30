@@ -147,8 +147,9 @@ function Navigator() {
           headerShadowVisible: false,
         }}
       >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding" />
+        {/* These show no header, but an iPhone names the back button of the next screen after them. */}
+        <Stack.Screen name="(tabs)" options={{ title: i18n.t('app.name') }} />
+        <Stack.Screen name="onboarding" options={{ title: i18n.t('app.name') }} />
         <Stack.Screen
           name="prayer-settings"
           options={{ headerShown: true, title: i18n.t('prayerSettings.title') }}

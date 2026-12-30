@@ -405,6 +405,16 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] Owner: read section 0 and "To decide" of the report, decide, and sign off again. Until then no production build is made
 - [ ] Phone: the licenses screen in Arabic, and the counters of 33 and 100
 
+### App shell, updates and React Compiler (#90)
+
+- [x] The app is named ورد on phones in Arabic
+- [x] The chosen theme also holds for dialogs and Android's navigation bar
+- [x] React Compiler is on in the app and in the tests: a count in the reader renders less than half as much
+- [x] Expo packages updated within SDK 58, and three unused native libraries left out of the app
+- [x] Android no longer offers a language setting for Werd that changed nothing
+- [ ] Phone: the theme on a phone with three buttons, a release build on each platform with every screen opened
+- [ ] iPhone: the name, the back titles, the tab beads in Arabic, dialogs in the chosen theme
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

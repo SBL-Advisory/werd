@@ -6,6 +6,22 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.23] - 2026-12-30
+
+### Added
+
+- On a phone in Arabic the app is now called ورد under its icon and in the phone's settings (#90)
+
+### Changed
+
+- Counting azkar does less work, so fast taps keep up better on slow phones (#90)
+- The app is smaller: parts it never used are left out (#90)
+- Android's settings no longer offer a language for Werd, which had no effect; choose it in Werd (#90)
+
+### Fixed
+
+- Dialogs and the navigation bar follow the theme chosen in Werd, not the phone's (#90)
+
 ## [1.1.22] - 2026-12-30
 
 ### Added
