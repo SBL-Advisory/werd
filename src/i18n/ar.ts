@@ -189,7 +189,6 @@ export const ar = {
     copied: 'نُسخ الذكر مع مرجعه.',
     share: 'مشاركة',
     evidence: 'الدليل',
-    hideEvidence: 'إخفاء الدليل',
     references: 'المراجع',
     verses: 'من القرآن الكريم',
     versesSource: 'نص القرآن من مشروع تنزيل (tanzil.net)',

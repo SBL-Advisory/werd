@@ -269,6 +269,11 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] On a phone: a long azan at a real prayer time after a night locked, Samsung's sound picker, and a phone with aggressive battery saving
 - [ ] Azan recordings that come with the app (#51)
 
+### Evidence and references closed by default (#74)
+
+- [x] In the reader, the evidence and the references of each zikr start closed, behind two toggles on one line
+- [x] Tests that render the card, in Arabic and English (`__tests__/m12/`)
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.
