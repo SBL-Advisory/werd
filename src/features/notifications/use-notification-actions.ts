@@ -5,6 +5,7 @@ import { AppState } from 'react-native';
 
 import { useSettings } from '@/state/settings-store';
 
+import { changePreferences } from './change-preferences';
 import { notificationColor, type Translate } from './domain/content';
 import { ID_PREFIXES } from './domain/plan';
 import type { AlertSound } from './domain/sounds';
@@ -60,7 +61,6 @@ export function useNotificationActions() {
   const { t } = useTranslation();
   // Keys are built at run time, so the typed i18next function is widened here.
   const translate = t as unknown as Translate;
-  const setSetting = useSettings((s) => s.setSetting);
   const [permission, setPermission] = useState<PermissionState | null>(null);
   const [exact, setExact] = useState<boolean | null>(null);
   const [scheduled, setScheduled] = useState<number | null>(null);
@@ -105,11 +105,12 @@ export function useNotificationActions() {
         setPermission(result);
         setRefused(result !== 'granted');
         if (result !== 'granted') return;
-        const current = useSettings.getState().notifications;
-        await setSetting('notifications', { ...current, enabled: true });
+        // In turn with the other changes: one that is being saved would turn them off again.
+        const saved = await changePreferences((current) => ({ ...current, enabled: true }));
+        if (!saved) throw new Error('Notifications could not be turned on');
         setExact(await exactTimingAllowed());
       }),
-    [attempt, setSetting, translate],
+    [attempt, translate],
   );
 
   const allowExact = useCallback(

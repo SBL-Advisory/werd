@@ -1,11 +1,12 @@
 import * as Application from 'expo-application';
 import { useTranslation } from 'react-i18next';
 import * as Clipboard from 'expo-clipboard';
-import { Alert, Linking, Platform } from 'react-native';
+import { Linking, Platform } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { Section } from '@/components/section';
+import { showMessage } from '@/components/show-message';
 import { PRIVACY_POLICY_URL, SOURCE_CODE_URL, SOURCES } from '@/features/about/links';
 import { ListRow } from '@/features/azkar/components/list-row';
 
@@ -16,7 +17,7 @@ export default function AboutScreen() {
   const open = (url: string) =>
     Linking.openURL(url).catch((error: unknown) => {
       console.warn('Link could not be opened', error);
-      Alert.alert(t('about.linkFailed'), url, [
+      showMessage(`${t('about.linkFailed')}\n${url}`, [
         { text: t('about.copyLink'), onPress: () => void Clipboard.setStringAsync(url) },
         { text: t('about.close'), style: 'cancel' },
       ]);

@@ -1,12 +1,12 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { OptionRow } from '@/components/option-row';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { Section } from '@/components/section';
+import { showMessage } from '@/components/show-message';
 import { Stepper } from '@/components/stepper';
 import { ToggleRow } from '@/components/toggle-row';
 import {
@@ -14,7 +14,7 @@ import {
   WIDGET_TRANSPARENCY_MAX,
   WIDGET_TRANSPARENCY_STEP,
 } from '@/features/widgets/domain/appearance';
-import { useAsyncAction } from '@/hooks/use-async-action';
+import { saveInTurn } from '@/state/save-in-turn';
 import { useSettings } from '@/state/settings-store';
 import type { WidgetDate } from '@/state/settings-types';
 import { space } from '@/theme/theme';
@@ -44,12 +44,6 @@ export default function WidgetSettingsScreen() {
   const widgetDate = useSettings((s) => s.widgetDate);
   const widgetSunrise = useSettings((s) => s.widgetSunrise);
   const widgetTransparency = clampTransparency(useSettings((s) => s.widgetTransparency));
-  const { failed, run } = useAsyncAction();
-
-  // A failed change can come from anywhere on this page, so it is announced in an alert.
-  useEffect(() => {
-    if (failed) Alert.alert(t('common.saveFailed'));
-  }, [failed, t]);
 
   return (
     <Screen edges={HEADER_EDGES}>
@@ -61,7 +55,7 @@ export default function WidgetSettingsScreen() {
             label={t(`widgets.${key}`)}
             kind="secondary"
             onPress={() => {
-              if (!WerdWidgets?.requestPinWidget(kind)) Alert.alert(t('widgets.manual'));
+              if (!WerdWidgets?.requestPinWidget(kind)) showMessage(t('widgets.manual'));
             }}
           />
         ))}
@@ -78,7 +72,7 @@ export default function WidgetSettingsScreen() {
               key={value}
               label={t(`widgets.${key}`)}
               selected={widgetDate === value}
-              onPress={() => void run(() => setSetting('widgetDate', value))}
+              onPress={() => void saveInTurn(() => setSetting('widgetDate', value))}
             />
           ))}
         </View>
@@ -88,31 +82,19 @@ export default function WidgetSettingsScreen() {
         label={t('widgets.sunrise')}
         detail={t('widgets.sunriseNote')}
         value={widgetSunrise}
-        onChange={(value) => void run(() => setSetting('widgetSunrise', value))}
+        onChange={(value) => void saveInTurn(() => setSetting('widgetSunrise', value))}
       />
 
       <View style={styles.options}>
         <Stepper
+          id="widgetTransparency"
           label={t('widgets.transparency')}
-          value={Math.round(widgetTransparency / WIDGET_TRANSPARENCY_STEP)}
+          value={widgetTransparency / WIDGET_TRANSPARENCY_STEP}
           min={0}
           max={WIDGET_TRANSPARENCY_MAX / WIDGET_TRANSPARENCY_STEP}
-          display={`${widgetTransparency}%`}
-          onChange={(_, step) =>
-            // From the saved value, not this render's, and onto a whole step.
-            void run(() =>
-              setSetting(
-                'widgetTransparency',
-                clampTransparency(
-                  (Math.round(
-                    clampTransparency(useSettings.getState().widgetTransparency) /
-                      WIDGET_TRANSPARENCY_STEP,
-                  ) +
-                    step) *
-                    WIDGET_TRANSPARENCY_STEP,
-                ),
-              ),
-            )
+          display={(steps) => `${steps * WIDGET_TRANSPARENCY_STEP}%`}
+          onChange={(steps) =>
+            saveInTurn(() => setSetting('widgetTransparency', steps * WIDGET_TRANSPARENCY_STEP))
           }
         />
         <AppText variant="label" color="muted">

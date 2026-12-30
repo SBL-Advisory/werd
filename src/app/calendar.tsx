@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
-import { Icon, type IconName } from '@/components/icons';
+import { IconButton } from '@/components/icon-button';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { MonthGrid } from '@/features/calendar/components/month-grid';
 import {
@@ -82,7 +82,7 @@ export default function CalendarScreen() {
       ) : null}
 
       <View style={styles.header}>
-        <StepButton
+        <IconButton
           icon="chevronStart"
           label={t('calendar.previous')}
           onPress={() => show(previousMonth(month, adjustment))}
@@ -97,7 +97,7 @@ export default function CalendarScreen() {
             </AppText>
           ) : null}
         </View>
-        <StepButton
+        <IconButton
           icon="chevronEnd"
           label={t('calendar.next')}
           onPress={() => show(nextMonth(month, adjustment))}
@@ -126,33 +126,6 @@ export default function CalendarScreen() {
   );
 }
 
-function StepButton({
-  icon,
-  label,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  onPress: () => void;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.step,
-        { backgroundColor: colors.surface2, opacity: pressed ? 0.85 : 1 },
-      ]}
-    >
-      <View style={I18nManager.isRTL ? styles.flip : undefined}>
-        <Icon name={icon} color={colors.ink} size={22} />
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   modes: { flexDirection: 'row', borderRadius: radius.pill, padding: 4, gap: 4 },
   mode: {
@@ -165,12 +138,4 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   titles: { flex: 1, alignItems: 'center' },
   center: { textAlign: 'center' },
-  step: {
-    width: touchTarget,
-    height: touchTarget,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  flip: { transform: [{ scaleX: -1 }] },
 });

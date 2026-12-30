@@ -30,10 +30,9 @@ import {
 } from '@/features/notifications/use-notification-preferences';
 import { formatTime } from '@/features/prayer/domain/format';
 import { PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
+import { durationWords, timeWords } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
 import type { PrayerName } from '@/state/settings-types';
-
-const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
 
 /** Offsets move in steps of 5 minutes, clock times in steps of 15. */
 const OFFSET_STEP = 5;
@@ -49,7 +48,7 @@ export default function NotificationSettings() {
 
   const setMaster = (value: boolean) => {
     if (value) void actions.turnOn();
-    else update((p) => ({ ...p, enabled: false }));
+    else void update((p) => ({ ...p, enabled: false }));
   };
 
   const setPrayer = (prayer: PrayerName, change: Partial<PrayerAlert>) =>
@@ -58,23 +57,10 @@ export default function NotificationSettings() {
       prayers: { ...p.prayers, [prayer]: { ...p.prayers[prayer], ...change } },
     }));
 
-  /** Moves a prayer's offset by whole steps from its latest saved value. */
-  const stepPrayer = (prayer: PrayerName, step: number) =>
-    update((p) => {
-      const alert = p.prayers[prayer];
-      const offsetMinutes = clamp(
-        alert.offsetMinutes + step * OFFSET_STEP,
-        -PRAYER_OFFSET_LIMIT,
-        PRAYER_OFFSET_LIMIT,
-      );
-      return { ...p, prayers: { ...p.prayers, [prayer]: { ...alert, offsetMinutes } } };
-    });
-
-  /** Changes a reminder, computing the change from its latest saved value. */
-  const setReminder = (key: ReminderKey, change: (r: Reminder) => Partial<Reminder>) =>
+  const setReminder = (key: ReminderKey, change: Partial<Reminder>) =>
     update((p) => ({
       ...p,
-      reminders: { ...p.reminders, [key]: { ...p.reminders[key], ...change(p.reminders[key]) } },
+      reminders: { ...p.reminders, [key]: { ...p.reminders[key], ...change } },
     }));
 
   const offsetText = (offset: number) =>
@@ -83,8 +69,15 @@ export default function NotificationSettings() {
       : t(offset < 0 ? 'notifications.minutesBefore' : 'notifications.minutesAfter', {
           value: String(Math.abs(offset)),
         });
-  const clockText = (value: number) =>
-    formatTime(new Date(Date.UTC(2000, 0, 1, 0, value)), 'UTC', language);
+  const offsetWords = (offset: number) =>
+    offset === 0
+      ? t('notifications.atTheTime')
+      : t(offset < 0 ? 'notifications.spokenBefore' : 'notifications.spokenAfter', {
+          duration: durationWords(0, Math.abs(offset), language),
+        });
+  // Rounded, because a time saved between two steps is a fraction of a step.
+  const clockText = (minutes: number) =>
+    formatTime(new Date(Date.UTC(2000, 0, 1, 0, Math.round(minutes))), 'UTC', language);
 
   const soundOf = (sound: AlertSound) =>
     'uri' in sound && missing.has(sound.uri)
@@ -149,19 +142,23 @@ export default function NotificationSettings() {
                   label={name}
                   detail={prayer === 'sunrise' ? t('notifications.sunriseNote') : undefined}
                   value={alert.enabled}
-                  onChange={(enabled) => setPrayer(prayer, { enabled })}
+                  onChange={(enabled) => void setPrayer(prayer, { enabled })}
                 >
                   {alert.enabled ? (
                     <>
                       <Stepper
+                        id={`alert-${prayer}`}
                         bare
                         label={t('notifications.alertTime')}
                         name={name}
                         value={alert.offsetMinutes / OFFSET_STEP}
                         min={-PRAYER_OFFSET_LIMIT / OFFSET_STEP}
                         max={PRAYER_OFFSET_LIMIT / OFFSET_STEP}
-                        display={offsetText(alert.offsetMinutes)}
-                        onChange={(_, step) => stepPrayer(prayer, step)}
+                        display={(steps) => offsetText(steps * OFFSET_STEP)}
+                        spoken={(steps) => offsetWords(steps * OFFSET_STEP)}
+                        onChange={(steps) =>
+                          setPrayer(prayer, { offsetMinutes: steps * OFFSET_STEP })
+                        }
                       />
                       {CAN_CHOOSE_SOUND ? (
                         <LinkRow
@@ -197,11 +194,14 @@ export default function NotificationSettings() {
             {REMINDER_KEYS.map((key) => (
               <ReminderCard
                 key={key}
+                id={key}
                 label={t(`notifications.reminders.${key}`)}
                 prayer={t(`prayers.${REMINDER_PRAYER[key]}`)}
                 reminder={preferences.reminders[key]}
-                offsetDisplay={offsetText(preferences.reminders[key].offsetMinutes)}
-                clockDisplay={clockText(preferences.reminders[key].clockMinutes)}
+                offsetText={offsetText}
+                offsetWords={offsetWords}
+                clockText={clockText}
+                clockWords={(minutes) => timeWords(clockText(minutes), language)}
                 onChange={(change) => setReminder(key, change)}
               />
             ))}
@@ -275,26 +275,32 @@ export default function NotificationSettings() {
 }
 
 function ReminderCard({
+  id,
   label,
   prayer,
   reminder,
-  offsetDisplay,
-  clockDisplay,
+  offsetText,
+  offsetWords,
+  clockText,
+  clockWords,
   onChange,
 }: {
+  id: ReminderKey;
   label: string;
   prayer: string;
   reminder: Reminder;
-  offsetDisplay: string;
-  clockDisplay: string;
-  onChange: (change: (r: Reminder) => Partial<Reminder>) => void;
+  offsetText(minutes: number): string;
+  offsetWords(minutes: number): string;
+  clockText(minutes: number): string;
+  clockWords(minutes: number): string;
+  onChange(change: Partial<Reminder>): Promise<boolean>;
 }) {
   const { t } = useTranslation();
   return (
     <ToggleRow
       label={label}
       value={reminder.enabled}
-      onChange={(enabled) => onChange(() => ({ enabled }))}
+      onChange={(enabled) => void onChange({ enabled })}
     >
       {reminder.enabled ? (
         <>
@@ -302,52 +308,42 @@ function ReminderCard({
             bare
             label={t('notifications.afterPrayer', { prayer })}
             selected={reminder.mode === 'prayer'}
-            onPress={() => onChange(() => ({ mode: 'prayer' }))}
+            onPress={() => void onChange({ mode: 'prayer' })}
           />
           <OptionRow
             bare
             label={t('notifications.atClock')}
             selected={reminder.mode === 'clock'}
-            onPress={() => onChange(() => ({ mode: 'clock' }))}
+            onPress={() => void onChange({ mode: 'clock' })}
           />
+          {/* With keys, so one does not take over the taps of the other when the mode changes. */}
           {reminder.mode === 'prayer' ? (
             <Stepper
+              key="offset"
+              id={`reminder-${id}-offset`}
               bare
               label={t('notifications.minutesAfterPrayer', { prayer })}
               name={label}
               value={reminder.offsetMinutes / OFFSET_STEP}
               min={0}
               max={REMINDER_OFFSET_LIMIT / OFFSET_STEP}
-              display={offsetDisplay}
-              onChange={(_, step) =>
-                onChange((r) => ({
-                  offsetMinutes: clamp(
-                    r.offsetMinutes + step * OFFSET_STEP,
-                    0,
-                    REMINDER_OFFSET_LIMIT,
-                  ),
-                }))
-              }
+              display={(steps) => offsetText(steps * OFFSET_STEP)}
+              spoken={(steps) => offsetWords(steps * OFFSET_STEP)}
+              onChange={(steps) => onChange({ offsetMinutes: steps * OFFSET_STEP })}
             />
           ) : (
             <Stepper
+              key="clock"
+              id={`reminder-${id}-clock`}
               bare
               label={t('notifications.clockTime')}
               name={label}
-              value={Math.round(reminder.clockMinutes / CLOCK_STEP)}
+              value={reminder.clockMinutes / CLOCK_STEP}
               min={0}
               max={MINUTES_PER_DAY / CLOCK_STEP - 1}
-              display={clockDisplay}
-              onChange={(_, step) =>
-                onChange((r) => ({
-                  // Snapped to the 15-minute grid, then stepped.
-                  clockMinutes: clamp(
-                    (Math.round(r.clockMinutes / CLOCK_STEP) + step) * CLOCK_STEP,
-                    0,
-                    MINUTES_PER_DAY - CLOCK_STEP,
-                  ),
-                }))
-              }
+              display={(steps) => clockText(steps * CLOCK_STEP)}
+              spoken={(steps) => clockWords(steps * CLOCK_STEP)}
+              onChange={(steps) => onChange({ clockMinutes: steps * CLOCK_STEP })}
             />
           )}
         </>

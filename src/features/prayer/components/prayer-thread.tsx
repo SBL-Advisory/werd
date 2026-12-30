@@ -6,6 +6,7 @@ import { AppText } from '@/components/app-text';
 import { BeadRow } from '@/components/bead-row';
 import { Icon } from '@/components/icons';
 import { NowBead, nowBeadHalo } from '@/components/now-bead';
+import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
 import type { PrayerName } from '@/state/settings-types';
 import { radius, space, touchTarget } from '@/theme/theme';
@@ -58,7 +59,7 @@ export function PrayerThread({
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
   const rows = useMemo(() => threadRows(times, next, now), [times, next, now]);
-  const separator = language === 'ar' ? '، ' : ', ';
+  const separator = listSeparator(language);
   const alertLabel = (prayer: PrayerName) =>
     alerts
       ? `${separator}${t(alerts[prayer] ? 'notifications.alertOn' : 'notifications.alertOff')}`

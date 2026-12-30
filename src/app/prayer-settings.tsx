@@ -1,6 +1,4 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 
 import { MethodPicker } from '@/components/method-picker';
 import { OptionRow } from '@/components/option-row';
@@ -12,7 +10,8 @@ import { HIJRI_ADJUSTMENT_LIMIT } from '@/features/prayer/domain/format';
 import { HIGH_LATITUDE_RULES } from '@/features/prayer/domain/methods';
 import { MAX_ADJUSTMENT_MINUTES, PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
 import { useCalculationSettings, useSuggestedCalculation } from '@/features/prayer/use-prayer-day';
-import { useAsyncAction } from '@/hooks/use-async-action';
+import { daysWords, durationWords } from '@/i18n/numbers';
+import { saveInTurn } from '@/state/save-in-turn';
 import { useSettings } from '@/state/settings-store';
 import type { CalculationSettings, PrayerName } from '@/state/settings-types';
 
@@ -22,22 +21,29 @@ function signed(value: number): string {
 
 export default function PrayerSettings() {
   const { t } = useTranslation();
+  const language = useSettings((s) => s.language);
   const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
   const setSetting = useSettings((s) => s.setSetting);
   const setCalculation = useSettings((s) => s.setCalculation);
   const current = useCalculationSettings();
   const suggestion = useSuggestedCalculation();
-  const { failed, run } = useAsyncAction();
 
-  useEffect(() => {
-    if (failed) Alert.alert(t('common.saveFailed'));
-  }, [failed, t]);
-
-  const update = (change: Partial<CalculationSettings>) =>
-    void run(() => setCalculation({ ...current, ...change }));
+  /** Changes part of the settings, keeping what other changes on this page have saved meanwhile. */
+  const update = (change: (latest: CalculationSettings) => Partial<CalculationSettings>) =>
+    saveInTurn(() => {
+      const latest = useSettings.getState().calculation ?? suggestion;
+      return setCalculation({ ...latest, ...change(latest) });
+    });
 
   const adjust = (prayer: PrayerName, minutes: number) =>
-    update({ adjustmentsMinutes: { ...current.adjustmentsMinutes, [prayer]: minutes } });
+    update((latest) => ({
+      adjustmentsMinutes: { ...latest.adjustmentsMinutes, [prayer]: minutes },
+    }));
+
+  const spoken = (value: number, amount: string) =>
+    value === 0
+      ? t('prayerSettings.unchanged')
+      : t(value > 0 ? 'prayerSettings.added' : 'prayerSettings.removed', { amount });
 
   return (
     <Screen edges={HEADER_EDGES}>
@@ -45,7 +51,7 @@ export default function PrayerSettings() {
         <MethodPicker
           value={current.methodId}
           suggested={suggestion.methodId}
-          onChange={(methodId) => update({ methodId })}
+          onChange={(methodId) => void update(() => ({ methodId }))}
         />
       </Section>
 
@@ -55,7 +61,7 @@ export default function PrayerSettings() {
             key={asr}
             label={t(`asr.${asr}`)}
             selected={current.asrMethod === asr}
-            onPress={() => update({ asrMethod: asr })}
+            onPress={() => void update(() => ({ asrMethod: asr }))}
           />
         ))}
       </Section>
@@ -66,7 +72,7 @@ export default function PrayerSettings() {
             key={rule}
             label={t(`highLatitudeRules.${rule}`)}
             selected={current.highLatitudeRule === rule}
-            onPress={() => update({ highLatitudeRule: rule })}
+            onPress={() => void update(() => ({ highLatitudeRule: rule }))}
           />
         ))}
       </Section>
@@ -79,30 +85,31 @@ export default function PrayerSettings() {
             : t('prayerSettings.adjustmentsBody')
         }
       >
-        {PRAYER_NAMES.map((prayer) => {
-          const value = current.adjustmentsMinutes[prayer] ?? 0;
-          return (
-            <Stepper
-              key={prayer}
-              label={t(`prayers.${prayer}`)}
-              value={value}
-              min={-MAX_ADJUSTMENT_MINUTES}
-              max={MAX_ADJUSTMENT_MINUTES}
-              display={t('prayerSettings.minutes', { value: signed(value) })}
-              onChange={(minutes) => adjust(prayer, minutes)}
-            />
-          );
-        })}
+        {PRAYER_NAMES.map((prayer) => (
+          <Stepper
+            key={prayer}
+            id={`adjustment-${prayer}`}
+            label={t(`prayers.${prayer}`)}
+            value={current.adjustmentsMinutes[prayer] ?? 0}
+            min={-MAX_ADJUSTMENT_MINUTES}
+            max={MAX_ADJUSTMENT_MINUTES}
+            display={(minutes) => t('prayerSettings.minutes', { value: signed(minutes) })}
+            spoken={(minutes) => spoken(minutes, durationWords(0, Math.abs(minutes), language))}
+            onChange={(minutes) => adjust(prayer, minutes)}
+          />
+        ))}
       </Section>
 
       <Section title={t('prayerSettings.hijri')} body={t('prayerSettings.hijriBody')}>
         <Stepper
+          id="hijriAdjustment"
           label={t('prayerSettings.hijri')}
           value={hijriAdjustment}
           min={-HIJRI_ADJUSTMENT_LIMIT}
           max={HIJRI_ADJUSTMENT_LIMIT}
-          display={t('prayerSettings.days', { value: signed(hijriAdjustment) })}
-          onChange={(days) => void run(() => setSetting('hijriAdjustment', days))}
+          display={(days) => t('prayerSettings.days', { value: signed(days) })}
+          spoken={(days) => spoken(days, daysWords(Math.abs(days), language))}
+          onChange={(days) => saveInTurn(() => setSetting('hijriAdjustment', days))}
         />
       </Section>
     </Screen>

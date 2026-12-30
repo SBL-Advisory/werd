@@ -9,10 +9,12 @@ import { Icon, type IconName } from './icons';
 export function IconButton({
   icon,
   label,
+  disabled = false,
   onPress,
 }: {
   icon: IconName;
   label: string;
+  disabled?: boolean;
   onPress(): void;
 }) {
   const { colors } = useTheme();
@@ -20,10 +22,12 @@ export function IconButton({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: colors.surface2, opacity: pressed ? 0.7 : 1 },
+        { backgroundColor: colors.surface2, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
       ]}
     >
       <Icon name={icon} color={colors.ink} size={22} />

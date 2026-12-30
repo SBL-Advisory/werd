@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
+import { listSeparator } from '@/i18n/punctuation';
 import type { Language } from '@/state/settings-types';
 import { radius, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
@@ -65,7 +66,7 @@ export function MonthGrid({ month, todayKey, adjustment, language }: Props) {
               hijri,
             ]
               .filter(Boolean)
-              .join(language === 'ar' ? '، ' : ', ');
+              .join(listSeparator(language));
             const otherFirst = cell.other === 1;
             return (
               <View

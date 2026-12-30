@@ -6,13 +6,15 @@ import { Linter } from 'eslint';
 type Config = { files?: string[]; rules?: Linter.RulesRecord };
 const config = jest.requireActual<Config[]>('../eslint.config.js');
 
-/** How often the start/end rule for app code reports a style. */
-function reports(style: string): number {
-  const rule = config.find((c) => c.files?.[0]?.startsWith('src/'))?.rules;
-  if (!rule) throw new Error('No rules for src/');
-  return new Linter().verify(`const isRTL = true; const style = { ${style} };`, { rules: rule })
-    .length;
+/** How often the rules for these files report the code. */
+function problems(code: string, files = 'src/**/*.{ts,tsx}'): number {
+  const rules = config.find((c) => c.files?.[0] === files)?.rules;
+  if (!rules) throw new Error(`No rules for ${files}`);
+  return new Linter().verify(code, { rules }).length;
 }
+
+/** How often the start/end rule for app code reports a style. */
+const reports = (style: string) => problems(`const isRTL = true; const style = { ${style} };`);
 
 describe('the start/end layout rule', () => {
   it.each([
@@ -38,5 +40,37 @@ describe('the start/end layout rule', () => {
     "writingDirection: dir !== 'rtl' ? 'auto' : undefined",
   ])('allows %s', (style) => {
     expect(reports(style)).toBe(0);
+  });
+});
+
+describe('the rule on flipping icons', () => {
+  it.each([
+    'const flip = { transform: [{ scaleX: -1 }] };',
+    'const flip = { transform: [{ scaleX: isRTL ? -1 : 1 }] };',
+    "const flip = { transform: 'scaleX(-1)' };",
+  ])('refuses %s, except in icons.tsx', (code) => {
+    expect(problems(code)).toBeGreaterThan(0);
+    expect(problems(code, 'src/components/icons.tsx')).toBe(0);
+  });
+
+  it('leaves the other rules on in icons.tsx', () => {
+    expect(problems('const style = { left: 0 };', 'src/components/icons.tsx')).toBe(1);
+  });
+});
+
+describe('the rule on alerts', () => {
+  it.each([
+    "Alert.alert(t('failed'));",
+    "Alert.alert(t('failed'), t('why'));",
+    "Alert.alert(t('failed'), undefined, [{ text: t('ok') }]);",
+  ])('refuses %s', (code) => {
+    expect(problems(code)).toBe(1);
+  });
+
+  it.each([
+    "Alert.alert(t('reset'), t('sure'), [{ text: t('ok') }]);",
+    "showMessage(t('failed'));",
+  ])('allows %s', (code) => {
+    expect(problems(code)).toBe(0);
   });
 });

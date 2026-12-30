@@ -32,7 +32,8 @@ export function ColorPicker({ label, value, onChange }: Props) {
             <View
               style={[
                 styles.fill,
-                { backgroundColor: APP_PALETTES[color].light.accent, borderColor: colors.line },
+                // Not the line colour: in dark mode the deep swatches and that edge are lost on the card.
+                { backgroundColor: APP_PALETTES[color].light.accent, borderColor: colors.muted },
               ]}
             />
           </Pressable>

@@ -6,6 +6,18 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.17] - 2026-12-30
+
+### Fixed
+
+- Messages are no longer cut after two lines on Android, and their button is in Arabic in the Arabic app (#87)
+- Plus and minus stay on the screen, and their label readable, with larger text (#87)
+- Quick taps on plus and minus, and on the azkar text size, all count (#87)
+- Screen readers say the new value after plus or minus (#87)
+- Switches that are off, and the colours in dark mode, are easier to see (#87)
+- A long sound name no longer breaks the word beside it (#87)
+- Button labels on two lines are centred (#87)
+
 ## [1.1.16] - 2026-12-30
 
 ### Added

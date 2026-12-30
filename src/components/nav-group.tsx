@@ -1,4 +1,4 @@
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
@@ -60,9 +60,7 @@ export function NavGroup({ rows }: { rows: NavRow[] }) {
               </AppText>
             ) : null}
           </View>
-          <View style={I18nManager.isRTL ? styles.flip : undefined}>
-            <Icon name="chevronEnd" color={colors.muted} size={20} />
-          </View>
+          <Icon name="chevronEnd" color={colors.muted} size={20} />
         </Pressable>
       ))}
     </View>
@@ -96,5 +94,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1, paddingVertical: space.sm },
-  flip: { transform: [{ scaleX: -1 }] },
 });

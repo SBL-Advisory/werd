@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BeadRow } from '@/components/bead-row';
@@ -71,13 +71,7 @@ export function HomeAzkarCard({ now, day }: { now: Date; day: PrayerDay | null }
             <AppText variant="small" color="onAccentMuted" style={styles.cardDetail}>
               {detail(suggestion.list) ?? ''}
             </AppText>
-            <View
-              style={[
-                styles.arrow,
-                { backgroundColor: colors.onAccent },
-                I18nManager.isRTL ? styles.flip : null,
-              ]}
-            >
+            <View style={[styles.arrow, { backgroundColor: colors.onAccent }]}>
               <Icon name="arrowEnd" color={colors.accent} size={20} />
             </View>
           </View>
@@ -135,6 +129,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  flip: { transform: [{ scaleX: -1 }] },
   tiles: { flexDirection: 'row', gap: space.md },
 });
