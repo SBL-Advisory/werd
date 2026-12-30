@@ -7,10 +7,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
+import android.widget.RemoteViews
 
-/** Redraws every placed widget and sets the alarm for the next redraw. */
+/** Redraws every placed widget and sets the alarms for the next redraw. */
 object WidgetUpdater {
   const val ACTION_TICK = "com.sbladvisory.werd.widgets.TICK"
+  const val ACTION_BACKUP = "com.sbladvisory.werd.widgets.BACKUP"
+  const val ACTION_GUARD = "com.sbladvisory.werd.widgets.GUARD"
+
+  private const val BACKUP_KEY = "backupAt"
 
   private val prayerProviders =
     listOf(
@@ -27,60 +33,57 @@ object WidgetUpdater {
     )
 
   fun updateAll(context: Context) {
-    val manager = AppWidgetManager.getInstance(context)
+    // Nothing to draw on a device without home screen widgets, such as a
+    // Chromebook: Android has no manager for them there.
+    val manager: AppWidgetManager? = AppWidgetManager.getInstance(context)
     val now = System.currentTimeMillis()
     val exact = canTickEachMinute(context)
+    val still = AlarmPlanner.still(rests(context), exact, Build.VERSION.SDK_INT)
+    val prayerIds = prayerProviders.flatMap { (provider, size) -> placed(context, manager, provider).map { it to size } }
+    val azkarIds = azkarProviders.flatMap { (provider, size) -> placed(context, manager, provider).map { it to size } }
 
-    val snapshot = SnapshotStore.read(context)
-    var prayerPlaced = false
-    var countdownPlaced = false
-    for ((provider, size) in prayerProviders) {
-      val ids = manager.getAppWidgetIds(ComponentName(context, provider))
-      if (ids.isEmpty()) continue
-      prayerPlaced = true
-      if (size.countsDown) countdownPlaced = true
-      // One by one: each placed widget is drawn for its own size.
-      for (id in ids) {
-        manager.updateAppWidget(id, WidgetRenderer.render(context, size, snapshot, now, exact, box(context, manager, id)))
-      }
+    val snapshot = if (prayerIds.isEmpty()) null else SnapshotStore.read(context)
+    // One by one: each placed widget is drawn for its own size.
+    for ((id, size) in prayerIds) {
+      manager?.updateAppWidget(id, bothWays(context, manager, id) { WidgetRenderer.render(context, size, snapshot, now, exact, it, still) })
+    }
+    val azkar = if (azkarIds.isEmpty()) null else SnapshotStore.readAzkar(context)
+    for ((id, size) in azkarIds) {
+      manager?.updateAppWidget(id, bothWays(context, manager, id) { AzkarRenderer.render(context, size, azkar, now, it) })
     }
 
-    val azkar = SnapshotStore.readAzkar(context)
-    var azkarPlaced = false
-    for ((provider, size) in azkarProviders) {
-      val ids = manager.getAppWidgetIds(ComponentName(context, provider))
-      if (ids.isEmpty()) continue
-      azkarPlaced = true
-      for (id in ids) {
-        manager.updateAppWidget(id, AzkarRenderer.render(context, size, azkar, now, box(context, manager, id)))
-      }
-    }
-
-    if (!prayerPlaced && !azkarPlaced) {
-      cancel(context)
-      return
-    }
     // Regular redraws only while a prayer widget has a countdown to show: the
     // one-row widget, or one asking to open the app, has nothing that changes
     // in between.
-    val countdown = countdownPlaced && snapshot?.let { WidgetLogic.stateAt(it, now) } != null
+    val countdown =
+      prayerIds.any { (_, size) -> size.countsDown } && snapshot?.let { WidgetLogic.stateAt(it, now) } != null
     val nextChange =
       listOfNotNull(
-          if (prayerPlaced) snapshot?.let { WidgetLogic.nextChange(it, now) } else null,
-          if (azkarPlaced) azkar?.let { AzkarLogic.nextChange(it, now) } else null,
+          snapshot?.let { WidgetLogic.nextChange(it, now, still) },
+          azkar?.let { AzkarLogic.nextChange(it, now) },
         )
         .minOrNull()
-    scheduleNext(context, WidgetLogic.nextRedraw(now, nextChange, countdown, exact), exact)
+    schedule(context, now, nextChange, countdown, exact, still)
   }
 
-  /** The size the launcher gives a placed widget on a phone held upright: its narrowest and tallest. */
-  private fun box(context: Context, manager: AppWidgetManager, id: Int): WidgetBox {
+  private fun placed(context: Context, manager: AppWidgetManager?, provider: Class<*>): List<Int> =
+    manager?.getAppWidgetIds(ComponentName(context, provider))?.toList() ?: emptyList()
+
+  /**
+   * A widget drawn for the phone held upright and, where the launcher gives
+   * it another size there, for the phone held sideways: the launcher shows
+   * the one that fits.
+   */
+  private fun bothWays(context: Context, manager: AppWidgetManager, id: Int, draw: (WidgetBox) -> RemoteViews): RemoteViews {
     val options = manager.getAppWidgetOptions(id)
-    return WidgetBox(
-      width = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: 0,
-      height = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: 0,
-      density = context.resources.displayMetrics.density,
-    )
+    val density = context.resources.displayMetrics.density
+    fun box(width: String, height: String) =
+      WidgetBox(options?.getInt(width) ?: 0, options?.getInt(height) ?: 0, density)
+    // Upright a widget is at its narrowest and tallest, sideways at its widest and shortest.
+    val upright = box(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+    val sideways = box(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+    if (sideways == upright || sideways.width == 0 || sideways.height == 0) return draw(upright)
+    return RemoteViews(draw(sideways), draw(upright))
   }
 
   /**
@@ -92,42 +95,54 @@ object WidgetUpdater {
     return Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()
   }
 
-  /**
-   * The next redraw, at [at]. A non-waking alarm: while the screen is off
-   * nothing is shown, so the alarm waits and fires as soon as the phone wakes.
-   * Exactly where allowed, else within [FALLBACK_WINDOW_MS] (a plain inexact
-   * alarm may come an hour late).
-   */
-  private fun scheduleNext(context: Context, at: Long?, exact: Boolean) {
+  /** The backup came: the next one keeps its distance. */
+  fun rememberBackup(context: Context) {
+    val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    prefs.edit().putLong(BACKUP_KEY, System.currentTimeMillis()).apply()
+  }
+
+  /** Whether the phone holds most alarms back: in Battery Saver, or left alone for long. */
+  private fun rests(context: Context): Boolean {
+    val power = context.getSystemService(PowerManager::class.java) ?: return false
+    return power.isPowerSaveMode || power.isDeviceIdleMode
+  }
+
+  private fun schedule(
+    context: Context,
+    now: Long,
+    nextChange: Long?,
+    countdown: Boolean,
+    exact: Boolean,
+    still: Boolean,
+  ) {
     val alarms = context.getSystemService(AlarmManager::class.java) ?: return
-    val pending = tickIntent(context)
-    if (at == null) {
-      alarms.cancel(pending)
+    val plan =
+      AlarmPlanner.plan(
+        now,
+        nextChange,
+        countdown,
+        exact,
+        still,
+        Build.VERSION.SDK_INT,
+        alerts = AlertAlarms.planned(context),
+        lastBackup = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(BACKUP_KEY, 0),
+      )
+    try {
+      alarms.put(plan.redraw, tickIntent(context, ACTION_TICK))
+    } catch (error: SecurityException) {
+      // Exact alarms were turned off since the check.
+      schedule(context, now, nextChange, countdown, exact = false, still)
       return
     }
-    if (exact) {
-      try {
-        alarms.setExact(AlarmManager.RTC, at, pending)
-        return
-      } catch (error: SecurityException) {
-        // Exact alarms were turned off since the check: fall through.
-      }
-    }
-    alarms.setWindow(AlarmManager.RTC, at, FALLBACK_WINDOW_MS, pending)
+    alarms.put(plan.backup, tickIntent(context, ACTION_BACKUP))
+    alarms.put(plan.guard, tickIntent(context, ACTION_GUARD))
   }
 
-  /** The shortest window Android honours. */
-  private const val FALLBACK_WINDOW_MS = 10 * 60 * 1000L
-
-  private fun cancel(context: Context) {
-    context.getSystemService(AlarmManager::class.java)?.cancel(tickIntent(context))
-  }
-
-  private fun tickIntent(context: Context): PendingIntent =
+  private fun tickIntent(context: Context, action: String): PendingIntent =
     PendingIntent.getBroadcast(
       context,
       0,
-      Intent(context, WidgetTickReceiver::class.java).setAction(ACTION_TICK),
+      Intent(context, WidgetTickReceiver::class.java).setAction(action),
       PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
     )
 }

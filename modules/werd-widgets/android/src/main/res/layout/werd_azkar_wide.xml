@@ -30,9 +30,11 @@
     <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
+      android:id="@+id/werd_a_header"
       android:orientation="horizontal"
       android:paddingStart="4.5dp"
-      android:paddingEnd="4.5dp">
+      android:paddingEnd="4.5dp"
+      android:paddingBottom="10dp">
       <TextView
         android:layout_width="0dp"
         android:layout_height="wrap_content"
@@ -53,7 +55,6 @@
     <LinearLayout
       android:layout_width="match_parent"
       android:layout_height="0dp"
-      android:layout_marginTop="10dp"
       android:layout_weight="1"
       android:orientation="horizontal">
       <FrameLayout
@@ -83,7 +84,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:id="@+id/werd_a_cell_name_0"
-            android:maxLines="2"
+            android:maxLines="3"
             android:textSize="11sp"
             android:ellipsize="end" />
           <FrameLayout
@@ -149,7 +150,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:id="@+id/werd_a_cell_name_1"
-            android:maxLines="2"
+            android:maxLines="3"
             android:textSize="11sp"
             android:ellipsize="end" />
           <FrameLayout
@@ -215,7 +216,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:id="@+id/werd_a_cell_name_2"
-            android:maxLines="2"
+            android:maxLines="3"
             android:textSize="11sp"
             android:ellipsize="end" />
           <FrameLayout
@@ -281,7 +282,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:id="@+id/werd_a_cell_name_3"
-            android:maxLines="2"
+            android:maxLines="3"
             android:textSize="11sp"
             android:ellipsize="end" />
           <FrameLayout

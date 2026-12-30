@@ -4,11 +4,11 @@ import { adhanProvider } from '@/features/prayer/domain/prayer-calculation';
 import { addDays, calendarDateIn, instantAt } from '@/features/prayer/domain/zoned-date';
 import {
   AZKAR_SNAPSHOT_VERSION,
+  AZKAR_WIDGET_DAYS,
   buildAzkarSnapshot,
   type AzkarWidgetList,
   type AzkarWidgetSnapshot,
 } from '@/features/widgets/domain/azkar-snapshot';
-import { WIDGET_DAYS } from '@/features/widgets/domain/snapshot';
 import type { CalculationSettings, UserLocation } from '@/state/settings-types';
 
 const CALCULATION: CalculationSettings = {
@@ -112,18 +112,19 @@ describe('azkar widget snapshot', () => {
         checked++;
       }
       // From noon today to the end of the last day, every seven minutes.
-      expect(checked).toBeGreaterThan((WIDGET_DAYS - 1) * 24 * 8);
+      expect(checked).toBeGreaterThan((AZKAR_WIDGET_DAYS - 1) * 24 * 8);
     },
   );
 
-  it('covers the whole of today, and the coming week', () => {
+  it('covers the whole of today, and a month without opening the app', () => {
+    expect(AZKAR_WIDGET_DAYS).toBeGreaterThanOrEqual(30);
     const snapshot = build();
     const today = calendarDateIn(NOW, CAIRO.timeZone);
     expect(snapshot.segments[0]!.from).toBeLessThanOrEqual(
       instantAt(today, 0, CAIRO.timeZone).getTime(),
     );
     expect(snapshot.segmentsUntil).toBe(
-      instantAt(addDays(today, WIDGET_DAYS), 0, CAIRO.timeZone).getTime(),
+      instantAt(addDays(today, AZKAR_WIDGET_DAYS), 0, CAIRO.timeZone).getTime(),
     );
   });
 

@@ -57,7 +57,7 @@ data class WidgetState(
   val focus: Time,
   /** True while a prayer began less than [SINCE_MS] ago. */
   val began: Boolean,
-  /** "in 1 h 24 min" or "began 12 min ago". */
+  /** "in 1 h 24 min" or "began 12 min ago"; empty when the widget is still. */
   val countdown: String,
   /** The time the countdown runs to or from; the chronometer fallback uses it. */
   val countdownTarget: Long,
@@ -70,7 +70,7 @@ data class WidgetState(
 /** How long after a prayer begins the widget says so, before counting to the next. */
 const val SINCE_MS = 30 * 60 * 1000L
 
-/** How soon the bar may move again without exact alarms; Android adds up to 10 minutes. */
+/** How soon the bar may move again without exact alarms; Android adds up to 4 minutes to that. */
 const val INEXACT_STEP_MS = 5 * 60 * 1000L
 
 private const val SUNRISE = "sunrise"
@@ -86,18 +86,22 @@ private val ONE_DATE = setOf(DATE_HIJRI, DATE_GREGORIAN, DATE_NONE)
 object WidgetLogic {
   /**
    * The state at [now], or null when the stored days have run out (the app
-   * has not run for a week) and the widget should ask to open it.
+   * has not run for too long) and the widget should ask to open it. A [still]
+   * widget goes from one prayer straight to the next: it could not leave the
+   * one that began on time.
    */
-  fun stateAt(snapshot: Snapshot, now: Long): WidgetState? {
+  fun stateAt(snapshot: Snapshot, now: Long, still: Boolean = false): WidgetState? {
     val today = snapshot.days.lastOrNull { it.startsAt <= now } ?: return null
     val prayers = snapshot.days.flatMap { it.times }.filter { it.prayer != SUNRISE }.sortedBy { it.at }
     val next = prayers.firstOrNull { it.at > now } ?: return null
     val previous = prayers.lastOrNull { it.at <= now }
-    val began = previous != null && now - previous.at < SINCE_MS
+    val began = !still && previous != null && now - previous.at < SINCE_MS
     val focus = if (began) previous!! else next
     val labels = snapshot.labels
     val countdown =
-      if (began) {
+      if (still) {
+        ""
+      } else if (began) {
         labels.since.replace("{d}", duration(minutesSince(previous!!.at, now), labels))
       } else {
         labels.until.replace("{d}", duration(minutesUntil(next.at, now), labels))
@@ -144,16 +148,14 @@ object WidgetLogic {
 
   /**
    * The next moment the widget must change without minute ticks: the next
-   * prayer, the end of the "began" window, or midnight. Null when nothing is left.
+   * prayer, the end of the "began" window, or midnight. Null when nothing is
+   * left. A [still] widget changes at a prayer and at midnight only.
    */
-  fun nextChange(snapshot: Snapshot, now: Long): Long? {
+  fun nextChange(snapshot: Snapshot, now: Long, still: Boolean = false): Long? {
     val prayerTimes = snapshot.days.flatMap { it.times }.filter { it.prayer != SUNRISE }.map { it.at }
-    val candidates =
-      prayerTimes.filter { it > now } +
-        prayerTimes.map { it + SINCE_MS }.filter { it > now } +
-        snapshot.days.map { it.startsAt }.filter { it > now } +
-        snapshot.days.flatMap { it.times }.map { it.at }.filter { it > now }
-    return candidates.minOrNull()
+    val candidates = prayerTimes + snapshot.days.map { it.startsAt }
+    val more = if (still) emptyList() else prayerTimes.map { it + SINCE_MS } + snapshot.days.flatMap { it.times }.map { it.at }
+    return (candidates + more).filter { it > now }.minOrNull()
   }
 
   /**
@@ -201,10 +203,12 @@ object WidgetLogic {
    * When to redraw next. With a [countdown] on show, each minute where exact
    * alarms are allowed. Where they are not, Android's chronometer ticks by
    * itself but the progress bar does not, so a redraw every few minutes moves
-   * it. Never later than [nextChange]; null when nothing is left to change.
+   * it, and the change itself is aimed at. Never later than [nextChange];
+   * null when nothing is left to change.
    */
   fun nextRedraw(now: Long, nextChange: Long?, countdown: Boolean, exact: Boolean): Long? {
     val tick = if (!countdown) null else if (exact) nextMinute(now) else now + INEXACT_STEP_MS
-    return listOfNotNull(tick, nextChange).minOrNull()
+    val change = if (exact) nextChange else nextChange?.let { AlarmPlanner.aim(now, it, WINDOW_MS) }
+    return listOfNotNull(tick, change).minOrNull()
   }
 }

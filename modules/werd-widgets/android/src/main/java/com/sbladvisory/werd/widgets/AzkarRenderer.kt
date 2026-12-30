@@ -1,6 +1,7 @@
 package com.sbladvisory.werd.widgets
 
 import android.content.Context
+import android.graphics.Typeface
 import android.view.View
 import android.widget.RemoteViews
 
@@ -70,12 +71,12 @@ object AzkarRenderer {
     val paint = WidgetPaint(context, snapshot?.theme, snapshot?.appearance ?: DEFAULT_APPEARANCE)
     val rtl = snapshot?.rtl ?: isRtl(context)
     // The small widget stands on the accent, until that is too clear: then on the card, like the wide one.
-    val onAccent = size == AzkarSize.SMALL && !paint.look.clear
-    val strong: (Tones) -> Int = { if (onAccent) it.onAccent else it.ink }
-    val soft: (Tones) -> Int = { if (onAccent) it.onAccentMuted else it.muted }
-    val bright: (Tones) -> Int = { if (onAccent) it.onAccent else it.accent }
+    val onAccent: (Tones) -> Boolean = { size == AzkarSize.SMALL && paint.look.onAccent(it) }
+    val strong: (Tones) -> Int = { if (onAccent(it)) it.onAccent else it.ink }
+    val soft: (Tones) -> Int = { if (onAccent(it)) it.onAccentMuted else it.muted }
+    val bright: (Tones) -> Int = { if (onAccent(it)) it.onAccent else it.accent }
 
-    paint.ground(views, R.id.werd_a_bg) { if (onAccent) it.accent else it.card }
+    paint.ground(views, R.id.werd_a_bg) { if (onAccent(it)) it.accent else it.card }
     if (size == AzkarSize.WIDE) paint.ground(views, R.id.werd_a_outline) { it.border }
     views.setInt(
       R.id.werd_a_root,
@@ -98,7 +99,9 @@ object AzkarRenderer {
 
     val labels = snapshot.labels
     val suggested = state.suggested
-    views.setTextViewText(R.id.werd_a_title, state.title ?: labels.choose)
+    val measure = TextLines(context)
+    val title = state.title ?: labels.choose
+    views.setTextViewText(R.id.werd_a_title, title)
     val detail =
       when {
         suggested == null -> AzkarLogic.fill(labels.listsDone, state.listsDone, state.lists.size)
@@ -118,7 +121,7 @@ object AzkarRenderer {
         val finished = suggested?.finished ?: false
         val fraction = if (total == 0) 0f else done.toFloat() / total
         views.setImageViewBitmap(R.id.werd_a_ring, Masks.ring(box.px(RING), box.px(RING_STROKE).toFloat(), fraction))
-        paint.tint(views, R.id.werd_a_ring) { if (onAccent) it.onAccentProgress else it.progress }
+        paint.tint(views, R.id.werd_a_ring) { if (onAccent(it)) it.onAccentProgress else it.progress }
         views.setViewVisibility(R.id.werd_a_count_box, if (finished) View.GONE else View.VISIBLE)
         views.setViewVisibility(R.id.werd_a_check, if (finished) View.VISIBLE else View.GONE)
         paint.tint(views, R.id.werd_a_check, bright)
@@ -126,34 +129,71 @@ object AzkarRenderer {
         paint.text(views, R.id.werd_a_count, strong)
         views.setTextViewText(R.id.werd_a_total, "/$total")
         paint.text(views, R.id.werd_a_total, soft)
+        val fit =
+          WidgetFit.azkarSmall(
+            box.width,
+            box.height,
+            title = measure.words(title, 13f, Typeface.DEFAULT_BOLD),
+            detail = measure.line(detail, 11f),
+            count = measure.line(FitText.steady(done.toString()), 20f, Typeface.DEFAULT_BOLD),
+            total = measure.line("/$total", 11f),
+          )
+        show(views, R.id.werd_a_ring_box, fit.ring)
+        show(views, R.id.werd_a_detail, fit.detail)
+        views.setSize(R.id.werd_a_title, fit.title)
+        views.setSize(R.id.werd_a_detail, fit.detailSize)
+        views.setSize(R.id.werd_a_count, fit.count)
+        views.setSize(R.id.werd_a_total, fit.total)
       }
       AzkarSize.WIDE -> {
         paint.text(views, R.id.werd_a_title) { it.accent }
         paint.text(views, R.id.werd_a_detail) { it.muted }
-        cells(context, views, state, labels, paint, box, rtl)
+        // The suggested list first: it is the last to lose its tile.
+        val lists = state.lists.take(AZKAR_CELLS.size).sortedByDescending { it.list.id == suggested?.list?.id }
+        val fit =
+          WidgetFit.azkarWide(
+            box.width,
+            box.height,
+            title = measure.line(title, 15f, Typeface.DEFAULT_BOLD),
+            detail = measure.line(detail, 12f),
+            names = lists.map { measure.words(it.list.name, 11f) },
+            counts = lists.map { measure.line(AzkarLogic.count(it.done, it.list.total), 13f, Typeface.DEFAULT_BOLD) },
+            done = measure.line(labels.allDone, 13f, Typeface.DEFAULT_BOLD),
+          )
+        show(views, R.id.werd_a_header, fit.title)
+        show(views, R.id.werd_a_detail, fit.detail)
+        views.setSize(R.id.werd_a_title, fit.titleSize)
+        views.setSize(R.id.werd_a_detail, fit.detailSize)
+        cells(context, views, state, lists.take(fit.tiles), fit, labels, paint, box, rtl)
       }
     }
     return views
   }
 
-  /** A tile per daily list: the suggested one on the accent, each with its own bar. */
+  private fun show(views: RemoteViews, id: Int, visible: Boolean) {
+    views.setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
+  }
+
+  /**
+   * A tile for each of [shown], in the order of the daily lists: the suggested
+   * one on the accent, each with its own bar.
+   */
   private fun cells(
     context: Context,
     views: RemoteViews,
     state: AzkarState,
+    shown: List<AzkarListState>,
+    fit: AzkarWideFit,
     labels: AzkarLabels,
     paint: WidgetPaint,
     box: WidgetBox,
     rtl: Boolean,
   ) {
-    val barWidth = ((box.widthOr(330) - WIDE_SIDES) / AZKAR_CELLS.size - TILE_SIDES).coerceAtLeast(8)
+    val barWidth = ((box.widthOr(330) - WIDE_SIDES) / shown.size - TILE_SIDES).coerceAtLeast(8)
     AZKAR_CELLS.forEachIndexed { i, cell ->
       val list = state.lists.getOrNull(i)
-      if (list == null) {
-        views.setViewVisibility(cell.cell, View.INVISIBLE)
-        return@forEachIndexed
-      }
-      views.setViewVisibility(cell.cell, View.VISIBLE)
+      show(views, cell.cell, list in shown)
+      if (list == null || list !in shown) return@forEachIndexed
       views.setOnClickPendingIntent(cell.cell, openList(context, list.list, i))
       val highlighted = list.list.id == state.suggested?.list?.id
       val strong: (Tones) -> Int = { if (highlighted) it.onAccent else it.ink }
@@ -164,11 +204,14 @@ object AzkarRenderer {
       views.setViewVisibility(cell.check, if (list.finished) View.VISIBLE else View.GONE)
       paint.tint(views, cell.check, bright)
       // In a narrow tile the tick stands alone, and a screen reader is told what it means.
-      val words = !list.finished || WidgetFit.azkarTileShowsDone(box.width)
+      val words = !list.finished || fit.doneWords
       views.setViewVisibility(cell.count, if (words) View.VISIBLE else View.GONE)
       views.setContentDescription(cell.check, if (words) null else labels.allDone)
       views.setTextViewText(cell.count, if (list.finished) labels.allDone else AzkarLogic.count(list.done, list.list.total))
       paint.text(views, cell.count, if (list.finished) bright else strong)
+      views.setSize(cell.name, fit.name)
+      views.setSize(cell.count, fit.count)
+      show(views, cell.bar, fit.bars)
       views.setImageViewBitmap(
         cell.bar,
         Masks.bar(box.px(barWidth.toFloat()), box.px(3f), list.progress / 1000f, rtl),

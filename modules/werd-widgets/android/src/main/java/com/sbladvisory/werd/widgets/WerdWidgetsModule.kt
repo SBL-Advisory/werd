@@ -24,6 +24,13 @@ class WerdWidgetsModule : Module() {
       WidgetUpdater.updateAll(context)
     }
 
+    /** Keeps the times (milliseconds) of the alerts the app has just planned, to look after them. */
+    Function("setAlerts") { times: List<Double> ->
+      val context = appContext.reactContext ?: return@Function
+      AlertAlarms.remember(context, WidgetUpdater.canTickEachMinute(context))
+      if (AlertAlarms.store(context, times.map { it.toLong() })) WidgetUpdater.updateAll(context)
+    }
+
     /** Asks the launcher to place a widget ("prayer" or "azkar" in the wide size, or "prayerRow"); false if it cannot. */
     Function("requestPinWidget") { kind: String ->
       val context = appContext.reactContext ?: return@Function false
@@ -35,7 +42,8 @@ class WerdWidgetsModule : Module() {
           "azkar" -> AzkarWidgetWide::class.java
           else -> return@Function false
         }
-      val manager = AppWidgetManager.getInstance(context)
+      // No manager on a device without home screen widgets, such as a Chromebook.
+      val manager: AppWidgetManager = AppWidgetManager.getInstance(context) ?: return@Function false
       if (!manager.isRequestPinAppWidgetSupported) return@Function false
       manager.requestPinAppWidget(ComponentName(context, provider), null, null)
     }

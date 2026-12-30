@@ -49,7 +49,6 @@ def prayer_values(size):
             'wide': text('date_wide', 'muted'),
             'large': text('gregorian', 'ink'),
         }[size],
-        'werd_w_date2': text('date_small', 'muted'),
     }
     v[f'werd_w_cell_bg_{NEXT}'] = SHOWN
     for i, p in enumerate(PRAYERS):
@@ -103,9 +102,15 @@ def write(el, depth, root=False):
     lines[-1] += ' />'
     return '\n'.join(lines) + '\n'
 
-def build(src, dst, values):
+def build(src, dst, values, leave_out=()):
     tree = ET.parse(f'{RES}/layout/{src}.xml')
     for el in tree.iter():
+        # Nothing makes a preview's texts fit, as the renderer does for the
+        # widget: they keep their size whatever the phone's text size is.
+        if el.get(a('textSize')):
+            el.set(a('textSize'), el.get(a('textSize')).replace('sp', 'dp'))
+        if (el.get(a('id')) or '').replace('@+id/', '') in leave_out:
+            el.set(a('visibility'), 'gone')
         id_ = (el.get(a('id')) or '').replace('@+id/', '')
         for key, value in values.get(id_, {}).items():
             if value is None:
@@ -176,6 +181,9 @@ def drawings():
 
 drawings()
 for size in ['small', 'wide', 'row', 'large']:
-    build(f'werd_widget_{size}', f'werd_widget_{size}_preview', prayer_values(size))
+    # The list may draw the large preview three rows high. With one date line
+    # its rows are whole there in Arabic too, whose lines are taller.
+    leave_out = ['werd_w_date2'] if size == 'large' else []
+    build(f'werd_widget_{size}', f'werd_widget_{size}_preview', prayer_values(size), leave_out)
 for size in ['small', 'wide']:
     build(f'werd_azkar_{size}', f'werd_azkar_{size}_preview', azkar_values(size))

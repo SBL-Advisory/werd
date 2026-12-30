@@ -32,6 +32,12 @@ jest.mock('@/features/notifications/platform', () => ({
   expoScheduler: null,
 }));
 
+const mockSetAlerts = jest.fn((_: number[]) => undefined);
+
+jest.mock('../../modules/werd-widgets', () => ({
+  WerdWidgets: { setAlerts: (times: number[]) => mockSetAlerts(times) },
+}));
+
 type SyncModule = typeof import('@/features/notifications/sync');
 
 /** A fresh copy of the module, as in a new app process. */
@@ -77,6 +83,7 @@ beforeEach(() => {
   mockPlatform.exact = true;
   mockPlatform.refused.clear();
   mockPlatform.removeUnusedSounds.mockReset().mockResolvedValue(undefined);
+  mockSetAlerts.mockClear();
 });
 
 describe('syncNotifications', () => {
@@ -102,6 +109,20 @@ describe('syncNotifications', () => {
     Object.assign(mockPlatform, state);
     await syncNotifications(input(overrides), scheduler);
     expect([...scheduler.store.keys()]).toEqual(['test']);
+  });
+
+  it('tells the widgets when its alerts come, and when none are left', async () => {
+    const { syncNotifications } = freshSync();
+    const scheduler = new FakeScheduler();
+    await syncNotifications(input(), scheduler);
+    const times = [...scheduler.requests.values()].map((r) => r.fireAt.getTime());
+    expect(times.length).toBeGreaterThan(0);
+    expect(mockSetAlerts).toHaveBeenLastCalledWith(times);
+    // All of them again, not only those that changed.
+    await syncNotifications(input(), scheduler);
+    expect(mockSetAlerts).toHaveBeenLastCalledWith(times);
+    await syncNotifications(input({ preferences: DEFAULT_NOTIFICATIONS }), scheduler);
+    expect(mockSetAlerts).toHaveBeenLastCalledWith([]);
   });
 
   it('schedules again in the new colour when the colour changes', async () => {

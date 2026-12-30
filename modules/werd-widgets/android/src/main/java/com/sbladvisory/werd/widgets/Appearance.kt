@@ -38,15 +38,19 @@ data class Appearance(
     get() = ((100 - transparency.coerceIn(0, 100)) * 255 + 50) / 100
 
   /**
-   * Past [CLEAR_FROM] the accent ground of a small widget is too faint to
-   * carry its light text, so the small widgets take the card's ground and
-   * text colours: a faint ground and its text stay a pair made to be read.
+   * Whether a small widget still stands on the accent in one of the two modes.
+   * Past a point the accent ground is too faint to carry the text on it, so
+   * the small widgets take the card's ground and text colours: a faint ground
+   * and its text stay a pair made to be read. Light mode comes to that point
+   * sooner: there the text on the accent is the light one, and a pale
+   * wallpaper shows through.
    */
-  val clear: Boolean
-    get() = transparency > CLEAR_FROM
+  fun onAccent(tones: Tones): Boolean =
+    transparency <= if (tones === light) LIGHT_CLEAR_FROM else DARK_CLEAR_FROM
 }
 
-const val CLEAR_FROM = 50
+const val LIGHT_CLEAR_FROM = 30
+const val DARK_CLEAR_FROM = 50
 
 private val HEX_COLOR = Regex("#[0-9A-Fa-f]{6}")
 
@@ -121,24 +125,3 @@ val DEFAULT_APPEARANCE =
         onAccentProgress = "#0E8C86",
       ),
   )
-
-/**
- * How much of a widget fits at a height in dp, as the launcher reports it
- * (0 when it does not). A short widget drops its least needed lines instead
- * of cutting the bottom one off.
- */
-object WidgetFit {
-  fun smallShowsDate(height: Int): Boolean = height == 0 || height >= 140
-
-  fun smallShowsBar(height: Int): Boolean = height == 0 || height >= 120
-
-  fun wideShowsFooter(height: Int): Boolean = height == 0 || height >= 150
-
-  /** On a short row the names and times take the whole height, without space around them. */
-  fun rowPadsCells(height: Int): Boolean = height == 0 || height >= 56
-
-  fun largeShowsHeader(height: Int): Boolean = height == 0 || height >= 320
-
-  /** A finished list's tile has room for its words beside the tick; a narrow one shows the tick alone. */
-  fun azkarTileShowsDone(width: Int): Boolean = width == 0 || width >= 370
-}

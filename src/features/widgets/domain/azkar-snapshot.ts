@@ -10,7 +10,6 @@ import type { CalculationSettings, Language, UserLocation } from '@/state/settin
 import type { ThemePreference } from '@/theme/theme';
 
 import type { WidgetAppearance } from './appearance';
-import { WIDGET_DAYS } from './snapshot';
 
 /**
  * Bumped when the shape changes; the widget ignores a snapshot it does not know.
@@ -84,6 +83,12 @@ type AzkarSnapshotInput = {
   days?: number;
 };
 
+/**
+ * Days of suggestions handed to the azkar widget. Only the app writes them, not
+ * the daily background task, so they have to outlast a month without opening it.
+ */
+export const AZKAR_WIDGET_DAYS = 30;
+
 const MINUTE = 60_000;
 
 /**
@@ -97,7 +102,7 @@ export function buildAzkarSnapshot(input: AzkarSnapshotInput): AzkarWidgetSnapsh
   const today = calendarDateIn(now, timeZone);
   const dayStart = instantAt(today, 0, timeZone).getTime();
   const dayEnd = instantAt(addDays(today, 1), 0, timeZone).getTime();
-  const count = input.days ?? WIDGET_DAYS;
+  const count = input.days ?? AZKAR_WIDGET_DAYS;
 
   const segments: AzkarWidgetSegment[] = [];
   let segmentsUntil = dayStart;

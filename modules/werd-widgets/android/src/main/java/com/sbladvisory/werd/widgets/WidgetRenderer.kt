@@ -23,8 +23,8 @@ enum class WidgetSize(val layout: Int, val countsDown: Boolean = true) {
 }
 
 /**
- * A placed widget's size in dp as the launcher reports it for a phone held
- * upright, 0 where it does not, and the screen's pixels per dp.
+ * A placed widget's size in dp as the launcher reports it for one way of
+ * holding the phone, 0 where it does not, and the screen's pixels per dp.
  */
 data class WidgetBox(val width: Int, val height: Int, val density: Float) {
   /** [dp] in pixels. */
@@ -108,10 +108,20 @@ private val GLYPHS =
     R.id.werd_w_cell_glyph_5,
   )
 
+/** Where the wide widget can show its countdown: at the end of the label's line, or beside both lines. */
+private class Pill(val box: Int, val background: Int, val text: Int, val chronometer: Int)
+
+private val TOP_PILL =
+  Pill(R.id.werd_w_top_box, R.id.werd_w_top_pill_bg, R.id.werd_w_top_countdown, R.id.werd_w_top_chrono)
+private val SIDE_PILL = Pill(R.id.werd_w_side_box, R.id.werd_w_pill_bg, R.id.werd_w_countdown, R.id.werd_w_chrono)
+
 /** Padding at the sides of each layout's content, in dp: the drawings are sized to what is left. */
 private const val SMALL_SIDES = 28
 private const val WIDE_SIDES = 32
 private const val LARGE_SIDES = 60
+
+/** The longest the chronometer shows, for the room it needs. */
+private const val CHRONOMETER = "00:00:00"
 
 object WidgetRenderer {
   fun render(
@@ -121,18 +131,19 @@ object WidgetRenderer {
     now: Long,
     minuteTicks: Boolean,
     box: WidgetBox,
+    still: Boolean = false,
   ): RemoteViews {
     val views = RemoteViews(context.packageName, size.layout)
     views.setOnClickPendingIntent(R.id.werd_w_root, openApp(context))
     val paint = WidgetPaint(context, snapshot?.theme, snapshot?.appearance ?: DEFAULT_APPEARANCE)
     val rtl = snapshot?.rtl ?: isRtl(context)
     // The small widget stands on the accent, until that is too clear: then on the card, like the others.
-    val onAccent = size == WidgetSize.SMALL && !paint.look.clear
-    val strong: (Tones) -> Int = { if (onAccent) it.onAccent else it.ink }
-    val soft: (Tones) -> Int = { if (onAccent) it.onAccentMuted else it.muted }
-    val bright: (Tones) -> Int = { if (onAccent) it.onAccent else it.accent }
+    val onAccent: (Tones) -> Boolean = { size == WidgetSize.SMALL && paint.look.onAccent(it) }
+    val strong: (Tones) -> Int = { if (onAccent(it)) it.onAccent else it.ink }
+    val soft: (Tones) -> Int = { if (onAccent(it)) it.onAccentMuted else it.muted }
+    val bright: (Tones) -> Int = { if (onAccent(it)) it.onAccent else it.accent }
 
-    paint.ground(views, R.id.werd_w_bg) { if (onAccent) it.accent else it.card }
+    paint.ground(views, R.id.werd_w_bg) { if (onAccent(it)) it.accent else it.card }
     if (size != WidgetSize.SMALL) paint.ground(views, R.id.werd_w_outline) { it.border }
     views.setInt(
       R.id.werd_w_root,
@@ -140,7 +151,7 @@ object WidgetRenderer {
       if (rtl) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR,
     )
 
-    val state = snapshot?.let { WidgetLogic.stateAt(it, now) }
+    val state = snapshot?.let { WidgetLogic.stateAt(it, now, still) }
     if (snapshot == null || state == null) {
       views.setViewVisibility(R.id.werd_w_content, View.GONE)
       views.setViewVisibility(R.id.werd_w_message, View.VISIBLE)
@@ -152,9 +163,18 @@ object WidgetRenderer {
     views.setViewVisibility(R.id.werd_w_message, View.GONE)
 
     val labels = snapshot.labels
+    // A still widget may be redrawn late: it names the prayer and its time, and
+    // says nothing that stops being true when that time comes.
+    val label = if (still) "" else if (state.began) labels.now else labels.next
+    val minuteText = minuteTicks || still
+    val measure = TextLines(context)
+    // As wide as the countdown gets while its hours have this many digits.
+    val countdown =
+      if (minuteText) FitText.steady(state.countdown)
+      else (if (state.began) labels.since else labels.until).replace("{d}", CHRONOMETER)
     // The one-row widget names the focused prayer only by highlighting its cell.
     if (size != WidgetSize.ROW) {
-      views.setTextViewText(R.id.werd_w_label, if (state.began) labels.now else labels.next)
+      views.setTextViewText(R.id.werd_w_label, label)
       views.setTextViewText(R.id.werd_w_name, state.focus.name)
       views.setTextViewText(R.id.werd_w_time, state.focus.time)
     }
@@ -165,36 +185,85 @@ object WidgetRenderer {
         paint.text(views, R.id.werd_w_name, bright)
         paint.text(views, R.id.werd_w_time, strong)
         paint.tint(views, R.id.werd_w_mark, bright)
-        countdown(views, snapshot, state, now, minuteTicks, paint, strong)
-        show(views, R.id.werd_w_bar, WidgetFit.smallShowsBar(box.height))
+        countdown(views, SIDE_PILL, snapshot, state, now, minuteText, paint, strong)
         bar(views, state, box.widthOr(160) - SMALL_SIDES, box, rtl, paint) {
-          if (onAccent) it.onAccentProgress else it.progress
+          if (onAccent(it)) it.onAccentProgress else it.progress
         }
         // One line for the date and the place; the place gives way first.
         val date = WidgetLogic.dateText(state.today, snapshot.dateDisplay, size)
         val line = listOfNotNull(date, snapshot.place.takeIf { it.isNotEmpty() }).joinToString(" · ")
-        show(views, R.id.werd_w_date, line.isNotEmpty() && WidgetFit.smallShowsDate(box.height))
         views.setTextViewText(R.id.werd_w_date, line)
         paint.text(views, R.id.werd_w_date, soft)
+        val fit =
+          WidgetFit.small(
+            box.width,
+            box.height,
+            label = measure.line(label, 11f),
+            name = measure.line(state.focus.name, 24f, Typeface.DEFAULT_BOLD),
+            time = measure.line(state.focus.time, 17f, TextLines.LIGHT),
+            countdown = measure.line(countdown, 13f, TextLines.MEDIUM),
+            date = line.takeIf { it.isNotEmpty() }?.let { measure.line(it, 11f) },
+          )
+        show(views, R.id.werd_w_bar, fit.bar && !still)
+        show(views, R.id.werd_w_date, fit.date)
+        views.setSize(R.id.werd_w_label, fit.label)
+        views.setSize(R.id.werd_w_name, fit.name)
+        views.setSize(R.id.werd_w_time, fit.time)
+        views.setSize(R.id.werd_w_countdown, fit.countdown)
+        views.setSize(R.id.werd_w_chrono, fit.countdown)
       }
       WidgetSize.WIDE -> {
         paint.text(views, R.id.werd_w_label) { it.muted }
         paint.text(views, R.id.werd_w_name) { it.accent }
         paint.text(views, R.id.werd_w_time) { it.ink }
-        paint.tint(views, R.id.werd_w_pill_bg) { it.soft }
-        countdown(views, snapshot, state, now, minuteTicks, paint) { it.accent }
         bar(views, state, box.widthOr(330) - WIDE_SIDES, box, rtl, paint) { it.progress }
         cells(views, state, paint)
-        show(views, R.id.werd_w_footer, WidgetFit.wideShowsFooter(box.height))
         val date = WidgetLogic.dateText(state.today, snapshot.dateDisplay, size)
         views.setTextViewText(R.id.werd_w_date, date ?: "")
         paint.text(views, R.id.werd_w_date) { it.muted }
-        place(views, snapshot, paint)
+        val fit =
+          WidgetFit.wide(
+            box.width,
+            box.height,
+            label = measure.line(label, 11f),
+            headline =
+              measure.line(22f, state.focus.name to Typeface.DEFAULT_BOLD, state.focus.time to TextLines.LIGHT),
+            countdown = measure.line(countdown, 13f, TextLines.MEDIUM),
+            names = state.rows.map { measure.line(it.time.name, 11f) },
+            times = state.rows.map { measure.line(WidgetLogic.shortTime(it.time.time), 13f, Typeface.DEFAULT_BOLD) },
+            date = date?.let { measure.line(it, 11f) },
+            place = snapshot.place.takeIf { it.isNotEmpty() }?.let { measure.line(it, 11f) },
+          )
+        place(views, snapshot.place.takeIf { fit.place } ?: "", paint)
+        val pill = if (fit.countdownOnTop) TOP_PILL else SIDE_PILL
+        show(views, TOP_PILL.box, fit.countdownOnTop && !still)
+        show(views, SIDE_PILL.box, !fit.countdownOnTop && !still)
+        paint.tint(views, pill.background) { it.soft }
+        countdown(views, pill, snapshot, state, now, minuteText, paint) { it.accent }
+        show(views, R.id.werd_w_label, fit.labelAndBar && !still)
+        show(views, R.id.werd_w_bar, fit.labelAndBar && !still)
+        show(views, R.id.werd_w_footer, fit.footer)
+        views.setSize(R.id.werd_w_label, fit.label)
+        views.setSize(R.id.werd_w_name, fit.headline)
+        views.setSize(R.id.werd_w_time, fit.headline)
+        views.setSize(pill.text, fit.countdown)
+        views.setSize(pill.chronometer, fit.countdown)
+        cellSizes(views, fit.name, fit.time)
+        views.setSize(R.id.werd_w_date, fit.footerSize)
+        views.setSize(R.id.werd_w_place, fit.footerSize)
       }
       WidgetSize.ROW -> {
         cells(views, state, paint)
+        val fit =
+          WidgetFit.row(
+            box.width,
+            box.height,
+            names = state.rows.map { measure.line(it.time.name, 12f) },
+            times = state.rows.map { measure.line(WidgetLogic.shortTime(it.time.time), 14f, Typeface.DEFAULT_BOLD) },
+          )
+        cellSizes(views, fit.name, fit.time)
         // Set every time: the launcher may draw into the views of the last redraw.
-        val space = if (WidgetFit.rowPadsCells(box.height)) box.px(5f) else 0
+        val space = if (fit.padding > 0f) box.px(fit.padding) else 0
         CELL_BOXES.forEach { views.setViewPadding(it, 0, space, 0, space) }
         // Only a colour marks the next prayer here, so a screen reader is told in words.
         state.rows.forEachIndexed { i, row ->
@@ -214,19 +283,42 @@ object WidgetRenderer {
         paint.text(views, R.id.werd_w_label) { it.onAccentMuted }
         paint.text(views, R.id.werd_w_name) { it.onAccent }
         paint.text(views, R.id.werd_w_time) { it.onAccent }
-        countdown(views, snapshot, state, now, minuteTicks, paint) { it.onAccent }
+        countdown(views, SIDE_PILL, snapshot, state, now, minuteText, paint) { it.onAccent }
         bar(views, state, box.widthOr(330) - LARGE_SIDES, box, rtl, paint) { it.onAccentProgress }
+        show(views, R.id.werd_w_bar, !still)
         rows(views, state, labels, paint)
         // The rows are the focused prayer's day (tomorrow's after Isha), so
         // the date is that day's. The other sizes show today's.
         val (first, second) = WidgetLogic.dateLines(state.focusDay, snapshot.dateDisplay)
-        show(views, R.id.werd_w_header, WidgetFit.largeShowsHeader(box.height))
         views.setTextViewText(R.id.werd_w_date, first ?: "")
         paint.text(views, R.id.werd_w_date) { it.ink }
         show(views, R.id.werd_w_date2, second != null)
         views.setTextViewText(R.id.werd_w_date2, second ?: "")
         paint.text(views, R.id.werd_w_date2) { it.muted }
-        place(views, snapshot, paint)
+        place(views, snapshot.place, paint)
+        val fit =
+          WidgetFit.large(
+            box.width,
+            box.height,
+            label = measure.line(label, 12f),
+            countdown = measure.line(countdown, 12f, TextLines.MEDIUM),
+            headline =
+              measure.line(26f, state.focus.name to Typeface.DEFAULT_BOLD, state.focus.time to TextLines.LIGHT),
+            rows =
+              state.rows.map {
+                measure.line(14f, it.time.name to Typeface.DEFAULT_BOLD, it.time.time to Typeface.DEFAULT_BOLD)
+              },
+            header =
+              listOf(measure.line(first ?: snapshot.place, 13f, TextLines.MEDIUM)) +
+                listOfNotNull(second?.let { measure.line(it, 12f) }),
+          )
+        show(views, R.id.werd_w_header, fit.header)
+        views.setSize(R.id.werd_w_label, fit.label)
+        views.setSize(R.id.werd_w_countdown, fit.countdown)
+        views.setSize(R.id.werd_w_chrono, fit.countdown)
+        views.setSize(R.id.werd_w_name, fit.headline)
+        views.setSize(R.id.werd_w_time, fit.headline)
+        cellSizes(views, fit.row, fit.row)
       }
     }
     return views
@@ -256,10 +348,19 @@ object WidgetRenderer {
     views.setViewVisibility(id, if (visible) View.VISIBLE else View.GONE)
   }
 
-  private fun place(views: RemoteViews, snapshot: Snapshot, paint: WidgetPaint) {
-    show(views, R.id.werd_w_pin, snapshot.place.isNotEmpty())
+  /** The sizes of every cell's name and time, in dp. */
+  private fun cellSizes(views: RemoteViews, name: Float, time: Float) {
+    for (cell in CELLS) {
+      views.setSize(cell.name, name)
+      views.setSize(cell.time, time)
+    }
+  }
+
+  private fun place(views: RemoteViews, place: String, paint: WidgetPaint) {
+    show(views, R.id.werd_w_pin, place.isNotEmpty())
+    show(views, R.id.werd_w_place, place.isNotEmpty())
     paint.tint(views, R.id.werd_w_pin) { it.muted }
-    views.setTextViewText(R.id.werd_w_place, snapshot.place)
+    views.setTextViewText(R.id.werd_w_place, place)
     paint.text(views, R.id.werd_w_place) { it.muted }
   }
 
@@ -269,27 +370,28 @@ object WidgetRenderer {
    */
   private fun countdown(
     views: RemoteViews,
+    pill: Pill,
     snapshot: Snapshot,
     state: WidgetState,
     now: Long,
-    minuteTicks: Boolean,
+    minuteText: Boolean,
     paint: WidgetPaint,
     color: (Tones) -> Int,
   ) {
-    if (minuteTicks) {
-      views.setViewVisibility(R.id.werd_w_countdown, View.VISIBLE)
-      views.setViewVisibility(R.id.werd_w_chrono, View.GONE)
-      views.setTextViewText(R.id.werd_w_countdown, state.countdown)
-      paint.text(views, R.id.werd_w_countdown, color)
+    if (minuteText) {
+      views.setViewVisibility(pill.text, View.VISIBLE)
+      views.setViewVisibility(pill.chronometer, View.GONE)
+      views.setTextViewText(pill.text, state.countdown)
+      paint.text(views, pill.text, color)
       return
     }
-    views.setViewVisibility(R.id.werd_w_countdown, View.GONE)
-    views.setViewVisibility(R.id.werd_w_chrono, View.VISIBLE)
+    views.setViewVisibility(pill.text, View.GONE)
+    views.setViewVisibility(pill.chronometer, View.VISIBLE)
     val base = SystemClock.elapsedRealtime() + (state.countdownTarget - now)
     val template = if (state.began) snapshot.labels.since else snapshot.labels.until
-    views.setChronometer(R.id.werd_w_chrono, base, template.replace("{d}", "%s"), true)
-    views.setChronometerCountDown(R.id.werd_w_chrono, !state.began)
-    paint.text(views, R.id.werd_w_chrono, color)
+    views.setChronometer(pill.chronometer, base, template.replace("{d}", "%s"), true)
+    views.setChronometerCountDown(pill.chronometer, !state.began)
+    paint.text(views, pill.chronometer, color)
   }
 
   /**

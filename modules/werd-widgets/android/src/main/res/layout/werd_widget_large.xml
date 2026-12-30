@@ -117,6 +117,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:id="@+id/werd_w_chrono"
+            android:maxLines="1"
             android:textSize="12sp"
             android:visibility="gone"
             android:fontFamily="sans-serif-medium" />
@@ -132,6 +133,7 @@
             android:maxLines="1"
             android:textSize="26sp"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:textStyle="bold" />
           <TextView
             android:layout_width="wrap_content"
@@ -193,6 +195,7 @@
             android:maxLines="1"
             android:textSize="14sp"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-medium" />
           <TextView
@@ -240,6 +243,7 @@
             android:maxLines="1"
             android:textSize="14sp"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-medium" />
           <TextView
@@ -287,6 +291,7 @@
             android:maxLines="1"
             android:textSize="14sp"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-medium" />
           <TextView
@@ -334,6 +339,7 @@
             android:maxLines="1"
             android:textSize="14sp"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-medium" />
           <TextView
@@ -381,6 +387,7 @@
             android:maxLines="1"
             android:textSize="14sp"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-medium" />
           <TextView
@@ -428,6 +435,7 @@
             android:maxLines="1"
             android:textSize="14sp"
             android:layout_weight="1"
+            android:ellipsize="end"
             android:layout_marginStart="10dp"
             android:fontFamily="sans-serif-medium" />
           <TextView

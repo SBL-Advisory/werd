@@ -127,6 +127,17 @@ class WidgetLogicTest {
   }
 
   @Test
+  fun aStillWidgetNamesTheNextPrayerAndCountsNothing() {
+    // 10 minutes into Maghrib: it could not stop saying "now" on time.
+    val now = 1030 * MIN
+    val state = WidgetLogic.stateAt(snapshot(), now, still = true)!!
+    assertEquals(false, state.began)
+    assertEquals("", state.countdown)
+    assertEquals(state.rows.single { it.status == Status.NEXT }.time, state.focus)
+    assertEquals(state.focus.at, WidgetLogic.nextChange(snapshot(), now, still = true))
+  }
+
+  @Test
   fun nextChangeIsTheSoonestBoundary() {
     assertEquals(900 * MIN, WidgetLogic.nextChange(snapshot(), 800 * MIN))
     assertEquals(1020 * MIN + 30 * MIN, WidgetLogic.nextChange(snapshot(), 1030 * MIN))
@@ -149,8 +160,10 @@ class WidgetLogicTest {
 
   @Test
   fun redrawIsNeverLaterThanTheNextChange() {
-    val now = 898 * MIN
-    assertEquals(900 * MIN, WidgetLogic.nextRedraw(now, 900 * MIN, countdown = true, exact = false))
+    val change = 900 * MIN
+    assertEquals(change, WidgetLogic.nextRedraw(change - 30_000, change, countdown = true, exact = true))
+    // An inexact alarm comes late, so it is asked for early: see AlarmPlanTest.
+    assertEquals(change - 3 * MIN, WidgetLogic.nextRedraw(change - 7 * MIN, change, countdown = true, exact = false))
   }
 
   @Test

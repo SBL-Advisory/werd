@@ -8,6 +8,12 @@ type WerdWidgetsModule = {
   setSnapshot(json: string | null): void;
   /** Stores what the azkar widgets show (a JSON AzkarWidgetSnapshot, or null to clear) and redraws them. */
   setAzkarSnapshot(json: string | null): void;
+  /**
+   * Keeps when the planned alerts come (milliseconds), all of them each time.
+   * The widgets' alarms then never hold one back, and the alerts are set again
+   * when exact alarms are turned off.
+   */
+  setAlerts(times: number[]): void;
   /** Asks the launcher to place a widget. False where it cannot. */
   requestPinWidget(kind: WidgetKind): boolean;
 };
