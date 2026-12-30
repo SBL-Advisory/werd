@@ -68,13 +68,17 @@ export function requestFor(
 /**
  * Where a tap on a notification leads, read from its identifier so that
  * alarms already scheduled need no new data. Reminders open their azkar list;
- * prayer alerts open the prayer times.
+ * prayer alerts open the prayer times. The morning and evening ones name their
+ * day and part, since one set to a time on the clock can come before its azkar
+ * have started.
  */
 export function routeForNotification(id: string): string | null {
-  const [kind, key] = id.split(':');
+  const [kind, key, day] = id.split(':');
   if (kind === 'prayer') return '/prayer';
   if (kind !== 'reminder') return null;
-  if (key === 'morning' || key === 'evening') return '/azkar/morning-evening';
+  if (key === 'morning' || key === 'evening') {
+    return `/azkar/morning-evening?day=${day}&part=${key}`;
+  }
   if (key === 'sleep') return '/azkar/sleep';
   return null;
 }

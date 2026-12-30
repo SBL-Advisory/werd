@@ -22,9 +22,10 @@ const mockBundle = {
 };
 
 let mockList = 'sleep';
+/** The night of the tenth, in the zone the tests set. */
+const ROUND = 'sleep|2026-06-10|';
 jest.mock('@/features/azkar/content', () => ({ azkarBundle: () => mockBundle }));
 jest.mock('@/db/azkar-repository', () => ({
-  PROGRESS_KEEP_DAYS: 7,
   saveCount: async () => {},
   setFavorite: async () => {},
 }));
@@ -33,6 +34,7 @@ jest.mock('expo-router', () => ({
   Stack: { Screen: () => null },
   useLocalSearchParams: () => ({ list: mockList }),
 }));
+jest.mock('@/features/location/device-location', () => ({ deviceTimeZone: () => 'UTC' }));
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
 }));
@@ -46,15 +48,15 @@ const wait = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
 let scrollToIndex: jest.SpyInstance;
 
 beforeEach(async () => {
-  jest.useFakeTimers();
+  jest.useFakeTimers({ now: new Date('2026-06-10T20:00:00Z') });
   mockList = 'sleep';
   scrollToIndex = jest.spyOn(FlatList.prototype, 'scrollToIndex').mockImplementation(() => {});
   await readyI18n('ar');
   useSettings.setState({ language: 'ar' });
   attachAzkarDatabase({} as Database);
   useAzkar.setState({
-    day: '2026-06-10',
-    progress: { sleep: { 'dorar-1': 2 } },
+    loaded: true,
+    progress: { [ROUND]: { 'dorar-1': 2 } },
     favorites: ['dorar-1', 'dorar-2'],
     myWerd: [],
   });
@@ -123,7 +125,7 @@ it('tries again when the next card is not laid out yet', async () => {
 it('does not scroll past the end when the finished favorite is removed meanwhile', async () => {
   await screen.unmount();
   mockList = 'favorites';
-  useAzkar.setState({ progress: { favorites: { 'dorar-1': 2 } } });
+  useAzkar.setState({ progress: { 'favorites|2026-06-10|': { 'dorar-1': 2 } } });
   await render(<AzkarReader />);
   await tap();
   await act(async () => useAzkar.setState({ favorites: ['dorar-2'] }));

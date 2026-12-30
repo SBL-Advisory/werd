@@ -1,6 +1,5 @@
 import { DAILY_LISTS } from '@/features/azkar/domain/lists';
 import type { CollectionId } from '@/features/azkar/domain/schema';
-import { deviceTimeZone } from '@/features/location/device-location';
 import { placeLabel } from '@/features/location/place';
 import { adhanProvider, PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
 import { readyI18n } from '@/i18n';
@@ -22,6 +21,7 @@ import {
   buildAzkarSnapshot,
   type AzkarWidgetLabels,
   type AzkarWidgetList,
+  type AzkarWidgetRound,
 } from './domain/azkar-snapshot';
 import { buildWidgetSnapshot, type WidgetLabels } from './domain/snapshot';
 
@@ -91,13 +91,13 @@ export type AzkarWidgetSyncInput = {
   theme: ThemePreference;
   color: AppColor;
   widgetTransparency: number;
-  /** Today's progress through each daily list. */
-  progress: Record<CollectionId, { done: number; total: number }>;
+  /** Each daily list's length and what was done in its rounds, the present one and the next. */
+  progress: Record<CollectionId, { total: number; rounds: AzkarWidgetRound[] }>;
   now?: Date;
 };
 
 /**
- * Hands the azkar widgets today's progress and the coming days' suggestions,
+ * Hands the azkar widgets the progress of the day's rounds and the coming days' suggestions,
  * and redraws them. Without a location the widgets still show the lists and
  * their progress, with nothing suggested.
  */
@@ -115,12 +115,11 @@ export async function syncAzkarWidgets(input: AzkarWidgetSyncInput): Promise<voi
   const lists: AzkarWidgetList[] = DAILY_LISTS.map((id) => ({
     id,
     name: t(`azkar.lists.${id}`),
-    ...(input.progress[id] ?? { done: 0, total: 0 }),
+    ...input.progress[id],
   }));
   const snapshot = buildAzkarSnapshot({
     provider: adhanProvider,
     location,
-    timeZone: location?.timeZone ?? deviceTimeZone(),
     calculation: input.calculation,
     language,
     theme: input.theme,

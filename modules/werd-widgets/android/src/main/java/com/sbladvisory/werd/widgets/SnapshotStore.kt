@@ -61,7 +61,7 @@ object SnapshotStore {
     }
   }
 
-  private fun parseAzkar(root: JSONObject): AzkarSnapshot? {
+  internal fun parseAzkar(root: JSONObject): AzkarSnapshot? {
     if (root.optInt("version") != AZKAR_VERSION) return null
     val l = root.getJSONObject("labels")
     val lists = root.getJSONArray("lists")
@@ -79,10 +79,8 @@ object SnapshotStore {
       lists =
         (0 until lists.length()).map { i ->
           val list = lists.getJSONObject(i)
-          AzkarList(list.getString("id"), list.getString("name"), list.getInt("done"), list.getInt("total"))
+          AzkarList(list.getString("id"), list.getString("name"), list.getInt("total"), parseRounds(list, root))
         },
-      dayStart = root.getLong("dayStart"),
-      dayEnd = root.getLong("dayEnd"),
       segments =
         (0 until segments.length()).map { i ->
           val s = segments.getJSONObject(i)
@@ -95,6 +93,17 @@ object SnapshotStore {
       segmentsUntil = root.getLong("segmentsUntil"),
       appearance = parseAppearance(root),
     )
+  }
+
+  private fun parseRounds(list: JSONObject, root: JSONObject): List<AzkarRound> {
+    // Added later: in an older app's snapshot a list has one count, for the whole day.
+    val rounds =
+      list.optJSONArray("rounds")
+        ?: return listOf(AzkarRound(root.getLong("dayStart"), root.getLong("dayEnd"), list.getInt("done")))
+    return (0 until rounds.length()).map { i ->
+      val round = rounds.getJSONObject(i)
+      AzkarRound(round.getLong("from"), round.getLong("until"), round.getInt("done"))
+    }
   }
 
   /**

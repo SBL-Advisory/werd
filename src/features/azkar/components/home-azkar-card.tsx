@@ -6,7 +6,6 @@ import { AppText } from '@/components/app-text';
 import { BeadRow } from '@/components/bead-row';
 import { Icon } from '@/components/icons';
 import { Tile } from '@/components/tile';
-import type { PrayerDay } from '@/features/prayer/domain/schedule';
 import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
 import { radius, space, touchTarget } from '@/theme/theme';
@@ -25,12 +24,12 @@ const LISTS = [...DAILY_LISTS, MY_WERD] as const;
  * accent card, or the daily lists when no time fits or there is no location.
  * My Werd and every other list stay one tap away in the tiles below.
  */
-export function HomeAzkarCard({ now, day }: { now: Date; day: PrayerDay | null }) {
+export function HomeAzkarCard({ now }: { now: Date }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const separator = listSeparator(useSettings((s) => s.language));
-  const progress = useListsProgress(LISTS);
-  const suggestion = useAzkarSuggestion(now, day);
+  const progress = useListsProgress(LISTS, now);
+  const suggestion = useAzkarSuggestion(now);
 
   const detail = (id: string) => {
     const { done, total } = progress[id] ?? { done: 0, total: 0 };

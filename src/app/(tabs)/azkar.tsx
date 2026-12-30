@@ -12,7 +12,6 @@ import { ListRow } from '@/features/azkar/components/list-row';
 import { DAILY_LISTS, FAVORITES, MY_WERD } from '@/features/azkar/domain/lists';
 import { useListsProgress } from '@/features/azkar/use-azkar';
 import { useAzkarSuggestion } from '@/features/azkar/use-suggestion';
-import { usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
 import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
@@ -27,8 +26,8 @@ export default function AzkarScreen() {
   const { colors } = useTheme();
   const separator = listSeparator(useSettings((s) => s.language));
   const now = useNow();
-  const suggestion = useAzkarSuggestion(now, usePrayerDay(now));
-  const progress = useListsProgress(LISTS);
+  const suggestion = useAzkarSuggestion(now);
+  const progress = useListsProgress(LISTS, now);
   const detail = (id: string) => {
     const { done, total } = progress[id] ?? { done: 0, total: 0 };
     if (total === 0) return undefined;

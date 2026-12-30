@@ -369,6 +369,15 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] iPhone: alerts during a Focus, once the build has the Time Sensitive capability
 - Step 15 also checks alerts after a restart, and with Werd closed for longer than the planned days. On iPhone these are about 12 with the five prayers and 7 with every alert on. Take Expo's own fix for the network condition (PR #56088) when it is released; no native module of our own
 
+### Azkar counts for each round (#84)
+
+- [x] Counts belong to a round: morning, evening, each prayer, one night for sleep. The round is fixed when the reader opens
+- [x] Home, the Azkar tab, the reader, the widget and the reminders use the same rounds
+- [x] Migration 5 keeps favorites, My Werd and half-read lists of the released version
+- [x] The rounds are simulated over a year in Makkah, Cairo, London, Oslo and Tromso, with every high latitude rule
+- [ ] Owner: confirm when each round begins and ends, in `docs/DECISIONS.md`
+- [ ] Phone: update from 1.1.9 with real counts, the widget changing at Asr, a tapped reminder
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

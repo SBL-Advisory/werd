@@ -1,3 +1,4 @@
+import { WAIT_FOR_LOCK } from './lock-wait';
 import type { Database } from './types';
 
 export type Migration = { version: number; description: string; sql: string };
@@ -71,6 +72,26 @@ export const MIGRATIONS: Migration[] = [
       UPDATE app_settings SET key = 'color' WHERE key = 'widgetColor';
     `,
   },
+  {
+    version: 5,
+    description: 'Azkar counts by the round of the day',
+    // Which round an earlier count was made in is not known here. They are marked,
+    // and the app gives them to the present round when it first reads them.
+    sql: `
+      CREATE TABLE azkar_rounds (
+        day TEXT NOT NULL,
+        list_id TEXT NOT NULL,
+        part TEXT NOT NULL,
+        item_id TEXT NOT NULL,
+        count INTEGER NOT NULL CHECK (count >= 0),
+        PRIMARY KEY (day, list_id, part, item_id)
+      );
+      INSERT INTO azkar_rounds (day, list_id, part, item_id, count)
+        SELECT day, list_id, 'whole-day', item_id, count FROM azkar_progress;
+      DROP TABLE azkar_progress;
+      ALTER TABLE azkar_rounds RENAME TO azkar_progress;
+    `,
+  },
 ];
 
 export const LATEST_VERSION = MIGRATIONS.at(-1)?.version ?? 0;
@@ -82,7 +103,7 @@ export async function currentVersion(db: Database): Promise<number> {
 
 /** Brings the database to the latest version. Each migration runs in its own transaction. */
 export async function migrate(db: Database, migrations: Migration[] = MIGRATIONS): Promise<number> {
-  await db.execAsync('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;');
+  await db.execAsync(`${WAIT_FOR_LOCK}; PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;`);
   const from = await currentVersion(db);
   const latest = migrations.at(-1)?.version ?? 0;
   if (from > latest) {

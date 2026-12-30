@@ -125,23 +125,25 @@ describe('suggestList', () => {
     };
   };
   const suggest = (hour: number, minute = 0) =>
-    suggestList(at(10, hour, minute), schedule(10), schedule(11));
+    suggestList(at(10, hour, minute), [schedule(9), schedule(10), schedule(11)]);
 
   it.each([
     [3, 0, 'sleep'],
     [3, 30, 'waking'],
     [4, 59, 'waking'],
     [5, 0, 'afterPrayer'],
-    [5, 20, 'morning'],
+    [5, 39, 'afterPrayer'],
+    [5, 40, 'morning'],
     [11, 59, 'morning'],
     [12, 10, 'afterPrayer'],
     [13, 0, null],
-    [15, 19, 'afterPrayer'],
-    [15, 20, 'evening'],
+    [15, 39, 'afterPrayer'],
+    [15, 40, 'evening'],
     [18, 5, 'afterPrayer'],
-    [18, 30, 'evening'],
+    [18, 40, 'evening'],
     [19, 30, 'afterPrayer'],
-    [20, 0, 'sleep'],
+    [20, 9, 'afterPrayer'],
+    [20, 10, 'sleep'],
     [23, 59, 'sleep'],
   ] as const)('at %i:%i suggests %s', (hour, minute, moment) => {
     expect(suggest(hour, minute)?.moment ?? null).toBe(moment);
@@ -149,7 +151,27 @@ describe('suggestList', () => {
 
   it('suggests the waking azkar before tomorrow’s Fajr late at night', () => {
     // 04:00 on the 11th, still read against the 10th: the 11th's Fajr is near.
-    expect(suggestList(at(11, 4), schedule(10), schedule(11))?.list).toBe('waking');
+    expect(suggestList(at(11, 4), [schedule(9), schedule(10), schedule(11)])?.list).toBe('waking');
+  });
+
+  it('waits for an Isha that falls after midnight', () => {
+    // Last night's Isha at 00:46 on the 10th, and Fajr so early that waking begins before it.
+    const late = (day: number): DailySchedule => ({
+      ...schedule(day),
+      times: schedule(day).times.map(({ prayer, time }) => {
+        if (prayer === 'isha') return { prayer, time: at(day + 1, 0, 46) };
+        return { prayer, time: prayer === 'fajr' ? at(day, 2, 0) : time };
+      }),
+    });
+    const night = (day: number, hour: number, minute: number) =>
+      suggestList(at(day, hour, minute), [late(day - 1), late(day), late(day + 1)])?.moment;
+    expect(night(9, 23, 59)).toBe('evening');
+    expect(night(10, 0, 1)).toBe('evening');
+    expect(night(10, 0, 45)).toBe('evening');
+    expect(night(10, 0, 46)).toBe('afterPrayer');
+    expect(night(10, 1, 25)).toBe('afterPrayer');
+    expect(night(10, 1, 26)).toBe('waking');
+    expect(night(10, 23, 30)).toBe('evening');
   });
 
   it('opens the right list for each moment', () => {
@@ -162,8 +184,12 @@ describe('suggestList', () => {
 
 describe('routeForNotification', () => {
   it('opens the list a reminder is for, and the prayer times for a prayer alert', () => {
-    expect(routeForNotification('reminder:morning:2026-06-10')).toBe('/azkar/morning-evening');
-    expect(routeForNotification('reminder:evening:2026-06-10')).toBe('/azkar/morning-evening');
+    expect(routeForNotification('reminder:morning:2026-06-10')).toBe(
+      '/azkar/morning-evening?day=2026-06-10&part=morning',
+    );
+    expect(routeForNotification('reminder:evening:2026-06-10')).toBe(
+      '/azkar/morning-evening?day=2026-06-10&part=evening',
+    );
     expect(routeForNotification('reminder:sleep:2026-06-10')).toBe('/azkar/sleep');
     expect(routeForNotification('prayer:fajr:2026-06-10')).toBe('/prayer');
     expect(routeForNotification('test')).toBeNull();

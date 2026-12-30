@@ -72,7 +72,7 @@ export default function HomeScreen() {
         </View>
       )}
 
-      <HomeAzkarCard now={now} day={day} />
+      <HomeAzkarCard now={now} />
       <MethodOfferCard />
     </Screen>
   );

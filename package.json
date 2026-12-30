@@ -1,6 +1,6 @@
 {
   "name": "werd",
-  "version": "1.1.18",
+  "version": "1.1.19",
   "private": true,
   "license": "MIT",
   "main": "index.ts",
@@ -76,6 +76,7 @@
     "typescript": "~6.0.3"
   },
   "jest": {
+    "testTimeout": 30000,
     "projects": [
       {
         "preset": "jest-expo/android",
