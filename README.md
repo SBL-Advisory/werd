@@ -28,8 +28,27 @@ npm run check          # all of the below
 npm run typecheck      # TypeScript, strict
 npm run lint           # ESLint, including the start/end-only layout rule
 npm run format:check   # Prettier
-npm test               # Jest
-npm run check:no-content   # fails if private content files are tracked
+npm test               # Jest, as on Android; *-test.ios.ts files run as on an iPhone
+npm run check:no-content   # fails if private content is tracked, by file name or by text
+```
+
+CI runs the tests in two time zones, one east and one west of UTC, because a date read in the phone's zone by mistake shows only in some.
+
+A pushed commit is public for good, so run the private content check before each push too. This installs the git hook that does it, once per clone, for all its worktrees:
+
+```bash
+npm run hooks:enable
+```
+
+The hook checks every version of every file in the commits the remote does not have yet, their messages, and the messages of annotated tags. It runs the check of the branch that is checked out: on a branch from before the check it only warns that nothing was checked. It does not see `git push --no-verify`, other clones, edits on GitHub's website, or the text of issues and pull requests.
+
+When a pull request changes `modules/`, the app config or the dependencies, CI also compiles the Kotlin modules, runs their unit tests, and compares the release build's permissions with the list in `scripts/release/check-permissions.ts`. The same by hand (`gradlew.bat` on Windows):
+
+```bash
+npm run content:placeholder   # Gradle bundles the JavaScript too; leaves a real bundle in place
+npx expo prebuild -p android --no-install
+cd android && ./gradlew :werd-widgets:testDebugUnitTest :werd-sounds:compileDebugKotlin :app:processReleaseMainManifest
+cd .. && npm run check:permissions
 ```
 
 Add packages with `npx expo install <package>` so versions match the SDK. The `android/` and `ios/` folders are generated and never committed.
@@ -62,7 +81,7 @@ Every pull request adds a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md
 npm run version:bump -- patch   # or minor, major: updates package.json, package-lock.json and CHANGELOG.md
 ```
 
-Commit the bump through a pull request, build from `main`, and paste the version's changelog notes into the Play release notes. After the build, tag the commit it was made from (`git tag v<version> && git push origin v<version>`).
+Commit the bump through a pull request, build from `main`, and paste the version's changelog notes into the Play release notes. Release it to internal testing first: install that build from Play, start it and open the five tabs, then promote it. R8 can remove code that only a release build misses, so no test or development build shows such a crash. After the build, tag the commit it was made from (`git tag v<version> && git push origin v<version>`).
 
 ### Content
 

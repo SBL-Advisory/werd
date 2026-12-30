@@ -332,6 +332,15 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] Owner: skim the names written by hand (`REVIEWED_NAMES` in `scripts/cities/arabic-names.ts`); 28 small cities of Arab countries still have only their English name
 - [ ] On a phone: the results above the keyboard on Android and iPhone, right-to-left rows with coordinates, the search on a slow phone
 
+### Android code, time zones and private content checked before a merge (#82)
+
+- [x] A CI job compiles and tests every native module, and compares the permissions of the release manifest with a list
+- [x] The tests run in Riyadh's and in Los Angeles's time zone, and as Android; tests for the iPhone are in `*-test.ios.ts(x)`
+- [x] The content check looks for vowelled Arabic and known texts, also in what is pushed, and never prints them
+- [x] Typecheck covers the route types, and the layout lint rule catches conditional values
+- [ ] Owner: run `npm run hooks:enable` once in the clone, for the check before each push
+- [ ] Owner: once this is in `main`, require `test-west-of-utc` and `android` there as well as `check`
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

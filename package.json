@@ -1,6 +1,6 @@
 {
   "name": "werd",
-  "version": "1.1.14",
+  "version": "1.1.15",
   "private": true,
   "license": "MIT",
   "main": "index.ts",
@@ -8,18 +8,20 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "expo customize tsconfig.json && tsc --noEmit",
     "lint": "expo lint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "jest",
     "test:watch": "jest --watch",
-    "check:no-content": "node scripts/check-no-content.mjs",
+    "check:no-content": "tsx scripts/content/check-no-content.ts",
+    "hooks:enable": "tsx scripts/enable-hooks.ts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test && npm run check:no-content",
     "content:import": "tsx scripts/content/import.ts",
     "content:build": "tsx scripts/content/build.ts",
     "content:release-check": "tsx scripts/content/build.ts --release",
     "content:placeholder": "tsx scripts/content/placeholder.ts",
+    "check:permissions": "tsx scripts/release/check-permissions.ts",
     "cities:build": "tsx scripts/cities/build.ts",
     "version:bump": "tsx scripts/release/bump-version.ts"
   },
@@ -74,9 +76,19 @@
     "typescript": "~6.0.3"
   },
   "jest": {
-    "preset": "jest-expo",
-    "testMatch": [
-      "<rootDir>/__tests__/**/*-test.[jt]s?(x)"
+    "projects": [
+      {
+        "preset": "jest-expo/android",
+        "testMatch": [
+          "<rootDir>/__tests__/**/*-test.[jt]s?(x)"
+        ]
+      },
+      {
+        "preset": "jest-expo/ios",
+        "testMatch": [
+          "<rootDir>/__tests__/**/*-test.ios.[jt]s?(x)"
+        ]
+      }
     ]
   }
 }

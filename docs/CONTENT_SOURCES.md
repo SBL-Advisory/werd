@@ -26,7 +26,14 @@ Nothing in the app's religious content is written, paraphrased or recalled from 
 | The Tanzil text with its notice | Generated content bundles built from the private sources |
 | Synthetic test fixtures with obviously fake text | Real items used as test fixtures |
 
-`.gitignore` blocks the source and generated paths. CI fails if a CSV is tracked.
+`.gitignore` blocks the source and generated paths. `npm run check:no-content` fails, in CI and in the pre-push hook (`npm run hooks:enable`, see the README for what the hook covers), on:
+
+- a CSV, a content bundle or a review report, by its file name;
+- Arabic with many vowel marks, except in the Tanzil files as `content-public/quran/SHA256SUMS` lists them;
+- the exact text of a zikr, by its SHA-256 in `src/content/annotations.json`;
+- six words in a row of the sources in any language, only on a computer that has the built bundle.
+
+It prints the file and line, never the text. It cannot recognize everything: in CI, a part of a zikr without vowel marks, or a translation, passes, and so does text written as HTML entities or as `\u{...}` escapes everywhere.
 
 ## Before release
 

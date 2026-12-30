@@ -31,10 +31,9 @@ type Fixture = {
   times: ({ date: string } & Record<Exclude<PrayerName, never>, string>)[];
 };
 
-const ORIGINAL_TZ = process.env.TZ;
-afterEach(() => {
-  process.env.TZ = ORIGINAL_TZ;
-});
+// The phone's own time zone must not change any result here. Setting it inside a
+// test does nothing, so CI runs the whole suite in two zones, one on each side
+// of UTC (.github/workflows/ci.yml).
 
 function settings(overrides: Partial<CalculationSettings> = {}): CalculationSettings {
   return {
@@ -93,36 +92,32 @@ describe('published timetables', () => {
     expect(files).toHaveLength(8);
   });
 
-  // The phone's own time zone must not change the result.
-  for (const deviceZone of ['UTC', 'Pacific/Kiritimati', 'America/Los_Angeles']) {
-    for (const file of files) {
-      it(`match ${file} with the phone set to ${deviceZone}`, () => {
-        process.env.TZ = deviceZone;
-        const fixture = JSON.parse(readFileSync(join(FIXTURES, file), 'utf8')) as Fixture;
-        const { params } = fixture;
-        const variance = fixture.variance ?? 0;
-        const calc = settings({
-          methodId: params.method,
-          asrMethod: params.madhab === 'Hanafi' ? 'hanafi' : 'standard',
-          highLatitudeRule: params.highLatitudeRule,
-        });
-        for (const row of fixture.times) {
-          const schedule = adhanProvider.daily(
-            { ...params, timeZone: params.timezone },
-            date(row.date),
-            calc,
-          );
-          for (const prayer of PRAYER_NAMES) {
-            const got = localMinutes(timeOf(schedule, prayer), params.timezone);
-            const want = clockMinutes(row[prayer]);
-            const diff = Math.abs(got - want);
-            if (diff > variance) {
-              throw new Error(`${file} ${row.date} ${prayer}: got ${got}, want ${want}`);
-            }
+  for (const file of files) {
+    it(`match ${file}`, () => {
+      const fixture = JSON.parse(readFileSync(join(FIXTURES, file), 'utf8')) as Fixture;
+      const { params } = fixture;
+      const variance = fixture.variance ?? 0;
+      const calc = settings({
+        methodId: params.method,
+        asrMethod: params.madhab === 'Hanafi' ? 'hanafi' : 'standard',
+        highLatitudeRule: params.highLatitudeRule,
+      });
+      for (const row of fixture.times) {
+        const schedule = adhanProvider.daily(
+          { ...params, timeZone: params.timezone },
+          date(row.date),
+          calc,
+        );
+        for (const prayer of PRAYER_NAMES) {
+          const got = localMinutes(timeOf(schedule, prayer), params.timezone);
+          const want = clockMinutes(row[prayer]);
+          const diff = Math.abs(got - want);
+          if (diff > variance) {
+            throw new Error(`${file} ${row.date} ${prayer}: got ${got}, want ${want}`);
           }
         }
-      });
-    }
+      }
+    });
   }
 });
 
@@ -153,10 +148,7 @@ describe('Isha in Ramadan', () => {
     ['2027-03-08', 120],
     ['2027-03-09', 90],
   ])('is by the Umm al-Qura timetable on %s: %i minutes after Maghrib', (day, minutes) => {
-    for (const deviceZone of ['UTC', 'Pacific/Kiritimati', 'America/Los_Angeles']) {
-      process.env.TZ = deviceZone;
-      expect(minutesToIsha(day, settings({ methodId: 'UmmAlQura' }))).toBe(minutes);
-    }
+    expect(minutesToIsha(day, settings({ methodId: 'UmmAlQura' }))).toBe(minutes);
   });
 
   it('is 7:51 PM in Riyadh on 21 February 2027', () => {
@@ -211,11 +203,12 @@ describe('the next prayer', () => {
   });
 
   it('uses the location date, not the phone date', () => {
-    process.env.TZ = 'America/Los_Angeles';
     const makkah = place(21.4225, 39.8262, 'Asia/Riyadh');
-    // 22:00 on 8 March in Los Angeles is already 9 March in Makkah.
+    const losAngeles = place(34.0522, -118.2437, 'America/Los_Angeles');
+    // 9 March in Makkah is still 8 March in Los Angeles, at 23:00.
     const now = new Date('2026-03-09T06:00:00Z');
     expect(prayerDay(adhanProvider, makkah, settings(), now).date).toEqual(date('2026-03-09'));
+    expect(prayerDay(adhanProvider, losAngeles, settings(), now).date).toEqual(date('2026-03-08'));
   });
 
   it('counts down in whole seconds and never below zero', () => {
@@ -250,17 +243,14 @@ describe('zones far from solar time', () => {
     ['Nuku alofa', -21.1394, -175.2018, 'Pacific/Tongatapu'],
     ['Kiritimati', 1.87, -157.43, 'Pacific/Kiritimati'],
   ])('give %s the times of the requested local day', (_, latitude, longitude, zone) => {
-    for (const deviceZone of ['UTC', zone, 'America/Los_Angeles']) {
-      process.env.TZ = deviceZone;
-      const schedule = adhanProvider.daily(
-        place(latitude, longitude, zone),
-        date('2026-12-12'),
-        settings(),
-      );
-      for (const { prayer, time } of schedule.times) {
-        if (!time) throw new Error(`No ${prayer}`);
-        expect([prayer, zonedParts(time, zone).day]).toEqual([prayer, 12]);
-      }
+    const schedule = adhanProvider.daily(
+      place(latitude, longitude, zone),
+      date('2026-12-12'),
+      settings(),
+    );
+    for (const { prayer, time } of schedule.times) {
+      if (!time) throw new Error(`No ${prayer}`);
+      expect([prayer, zonedParts(time, zone).day]).toEqual([prayer, 12]);
     }
   });
 
