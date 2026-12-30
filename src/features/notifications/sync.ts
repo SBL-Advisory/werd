@@ -70,6 +70,15 @@ export function afterSyncs<T>(action: () => Promise<T>): Promise<T> {
   return run;
 }
 
+/** Tells the widgets when the alerts come. The alerts themselves are planned by then, whatever happens here. */
+function tellWidgets(times: number[]) {
+  try {
+    WerdWidgets?.setAlerts(times);
+  } catch (error: unknown) {
+    console.warn('The widgets could not be told when the alerts come', error);
+  }
+}
+
 async function runSync(
   { location, calculation, preferences, language, color, now = new Date() }: SyncInput,
   scheduler: NotificationScheduler,
@@ -78,7 +87,7 @@ async function runSync(
   const options = { exact: await exactTimingAllowed(), force: !rearmed };
   if (!allowed || !location || !preferences.enabled) {
     const cleared = await reconcile(scheduler, [], options);
-    WerdWidgets?.setAlerts([]);
+    tellWidgets([]);
     return cleared;
   }
   // Keys are built at run time, so the typed i18next function is widened here.
@@ -108,7 +117,7 @@ async function runSync(
     options,
   );
   rearmed = true;
-  WerdWidgets?.setAlerts(planned.map((n) => n.fireAt.getTime()));
+  tellWidgets(planned.map((n) => n.fireAt.getTime()));
   // Only now that no alert uses them. At worst an unused channel stays in the system's list.
   await removeUnusedSounds(soundsIn(preferences)).catch((error: unknown) =>
     console.warn('Unused sounds could not be removed', error),

@@ -89,10 +89,11 @@ object AlarmPlanner {
     val guard = if (revocable) guard(now, ahead) else null
     if (nextChange == null) return AlarmPlan(null, null, guard)
     if (still) {
-      val change = if (exact) clearOf(nextChange, ahead) else loose(now, nextChange, true, sdk, ahead, lastBackup)
       return AlarmPlan(
         redraw = Alarm(Timing.WINDOW, now + REST_TRY_MS),
-        backup = Alarm(if (exact) Timing.EXACT else Timing.LOOSE, change),
+        backup =
+          if (exact) Alarm(Timing.EXACT, clearOf(now, nextChange, alerts), wakes = true)
+          else loose(now, nextChange, countdown, sdk, ahead, lastBackup, still = true),
         guard = guard,
       )
     }
@@ -100,7 +101,7 @@ object AlarmPlanner {
     if (!exact) {
       return AlarmPlan(
         redraw = Alarm(Timing.WINDOW, redraw),
-        backup = Alarm(Timing.LOOSE, loose(now, nextChange, false, sdk, ahead, lastBackup)),
+        backup = loose(now, nextChange, countdown, sdk, ahead, lastBackup, still = false),
         guard = guard,
       )
     }
@@ -113,45 +114,66 @@ object AlarmPlanner {
   }
 
   /**
-   * When to ask for the inexact alarm a resting phone lets through. An alert
-   * must never be late because of a widget.
+   * The inexact alarm a resting phone lets through. An alert must never be
+   * late because of a widget.
    *
-   * Up to Android 13 an alarm of the widgets shortly before an alert would
-   * hold that alert back, and one that does not wake the phone can come at
-   * any time after its own. So it takes the time of an alert: Android
-   * delivers the two together. That can bring the alert forward, within the
-   * hour it may be late by itself, so it has to be one that no other follows
-   * in that hour, or it would hold that one back.
+   * Up to Android 13 any alarm of the widgets less than a slot before an alert
+   * holds that alert back. One that does not wake the phone can go out at any
+   * time after its own, and without the alerts that are due with it: those
+   * wait for the end of their own. So these all wake the phone, which bounds
+   * when they come and takes the due alerts along:
+   * - Beside a countdown, one ahead of both the change and the next alert, to
+   *   find out in time that the phone rests. It is set once for each, with the
+   *   whole wait ahead of it.
+   * - Then one at the change, if no alert follows until its wait and two slots
+   *   are over, or else at the first alert of which that is true.
    *
-   * From Android 14 on it is aimed ahead of the change, to find out in time
-   * that the phone rests: a countdown must not run on past its prayer. From
-   * then on the change itself is asked for, as a [still] widget may be late,
-   * and no two are closer than [LOOSE_GAP_MS].
+   * From Android 14 on, or with no alert planned, it does not wake the phone:
+   * it cannot hold an alert back there, and a waking one could part two alerts
+   * that would have come together. It is aimed ahead of the change. Once the phone is found to rest
+   * the change itself is asked for, as a [still] widget may be late, and no
+   * two are closer than [LOOSE_GAP_MS].
    */
   private fun loose(
     now: Long,
     change: Long,
-    still: Boolean,
+    countdown: Boolean,
     sdk: Int,
     alerts: List<Long>,
     lastBackup: Long,
-  ): Long {
+    still: Boolean,
+  ): Alarm {
     if (sdk < HOURLY_QUOTA_SDK && alerts.isNotEmpty()) {
-      val from = alerts.filter { it >= change }
-      return from.zipWithNext().firstOrNull { (at, next) -> next - at > LOOSE_WINDOW_MS + REST_SLOT_MS }?.first
-        ?: from.lastOrNull()
-        ?: change
+      val by = minOf(change, alerts.first() - GUARD_LEAD_MS)
+      if (countdown && !still && by - now > LOOSE_WINDOW_MS) {
+        return Alarm(Timing.LOOSE, aim(now, by, LOOSE_WINDOW_MS), wakes = true)
+      }
+      val rides = alerts.filter { it >= change }
+      // Only what shows a prayer that has passed is worth a wake of its own.
+      val times = if (countdown || rides.isEmpty()) (listOf(change) + rides).distinct() else rides
+      val clear = times.zipWithNext().firstOrNull { (at, next) -> next - at > LOOSE_WINDOW_MS + 2 * REST_SLOT_MS }
+      return Alarm(Timing.LOOSE, clear?.first ?: times.last(), wakes = true)
     }
     // A clock set back would leave the last one in the future.
     val soonest = if (lastBackup <= now) lastBackup + LOOSE_GAP_MS else now
-    if (still) return maxOf(change, soonest)
     val early = aim(now, change, LOOSE_WINDOW_MS)
-    return if (early >= soonest) early else change
+    val at = if (still) maxOf(change, soonest) else if (early >= soonest) early else change
+    return Alarm(Timing.LOOSE, at)
   }
 
-  /** [at], or the time of an alert that follows it so closely that it would have to wait for its slot. */
-  private fun clearOf(at: Long, alerts: List<Long>): Long =
-    alerts.fold(at) { time, alert -> if (alert > time && alert - time <= REST_SLOT_MS) alert else time }
+  /**
+   * [change], or later where another alarm of the app is less than a slot
+   * away: an alert that follows takes this one with it, and one just before
+   * it, or one that came just [now], leaves it to wait for the next slot.
+   */
+  private fun clearOf(now: Long, change: Long, alerts: List<Long>): Long =
+    alerts.sorted().fold(maxOf(change, now + REST_SLOT_MS)) { time, alert ->
+      when {
+        alert > time && alert - time <= REST_SLOT_MS -> alert
+        alert < time && time - alert < REST_SLOT_MS -> alert + REST_SLOT_MS
+        else -> time
+      }
+    }
 
   /**
    * One alarm that wakes the phone, early enough before an alert that it can

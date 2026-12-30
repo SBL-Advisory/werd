@@ -83,7 +83,7 @@ beforeEach(() => {
   mockPlatform.exact = true;
   mockPlatform.refused.clear();
   mockPlatform.removeUnusedSounds.mockReset().mockResolvedValue(undefined);
-  mockSetAlerts.mockClear();
+  mockSetAlerts.mockReset();
 });
 
 describe('syncNotifications', () => {
@@ -123,6 +123,23 @@ describe('syncNotifications', () => {
     expect(mockSetAlerts).toHaveBeenLastCalledWith(times);
     await syncNotifications(input({ preferences: DEFAULT_NOTIFICATIONS }), scheduler);
     expect(mockSetAlerts).toHaveBeenLastCalledWith([]);
+  });
+
+  it('still succeeds when the widgets cannot be told', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { syncNotifications } = freshSync();
+    const scheduler = new FakeScheduler();
+    mockSetAlerts.mockImplementation(() => {
+      throw new Error('no widgets');
+    });
+    const planned = await syncNotifications(input(), scheduler);
+    expect(planned.scheduled.length).toBeGreaterThan(0);
+    // What follows is still done.
+    expect(mockPlatform.removeUnusedSounds).toHaveBeenCalledTimes(1);
+    const cleared = await syncNotifications(input({ location: null }), scheduler);
+    expect(cleared.cancelled).toHaveLength(planned.scheduled.length);
+    expect(warn).toHaveBeenCalledTimes(2);
+    warn.mockRestore();
   });
 
   it('schedules again in the new colour when the colour changes', async () => {

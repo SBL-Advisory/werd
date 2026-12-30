@@ -140,14 +140,40 @@ class AlarmPlanTest {
   }
 
   @Test
+  fun upToAndroid13WhatSharesTheAlertsSlotWakesThePhone() {
+    fun backup(vararg alerts: Long, now: Long = 0, countdown: Boolean = false, still: Boolean = false, sdk: Int = 33) =
+      plan(now, 3 * HOUR, countdown, exact = false, still, sdk, alerts.toList()).backup
+    fun wake(at: Long) = Alarm(Timing.LOOSE, at, wakes = true)
+    // At an alert's time, and one that no other follows closely.
+    assertEquals(wake(4 * HOUR), backup(4 * HOUR))
+    assertEquals(wake(5 * HOUR + 10 * MIN), backup(2 * HOUR, 5 * HOUR, 5 * HOUR + 10 * MIN, 9 * HOUR))
+    assertEquals(wake(3 * HOUR), backup(HOUR))
+    // Beside a countdown, first ahead of the change and of the next alert.
+    assertEquals(wake(2 * HOUR), backup(4 * HOUR, countdown = true))
+    assertEquals(wake(90 * MIN), backup(2 * HOUR + 40 * MIN, 4 * HOUR, countdown = true))
+    // Then at the change, unless an alert follows it closely.
+    assertEquals(wake(3 * HOUR), backup(5 * HOUR, now = 2 * HOUR, countdown = true))
+    assertEquals(wake(3 * HOUR), backup(5 * HOUR, countdown = true, still = true))
+    assertEquals(wake(4 * HOUR), backup(4 * HOUR, now = 2 * HOUR, countdown = true))
+    // From Android 14 on, and with no alerts, nothing can be held back.
+    assertEquals(Alarm(Timing.LOOSE, 2 * HOUR), backup(4 * HOUR, countdown = true, sdk = 34))
+    assertEquals(Alarm(Timing.LOOSE, 2 * HOUR), backup(countdown = true))
+  }
+
+  @Test
   fun upToAndroid11AStillWidgetSetsOneAlarmClearOfTheAlerts() {
-    fun at(vararg alerts: Long) = plan(sdk = 30, still = true, alerts = alerts.toList()).backup!!
+    fun backup(vararg alerts: Long, now: Long = 0) = plan(now, sdk = 30, still = true, alerts = alerts.toList()).backup!!
     assertEquals(Alarm(Timing.WINDOW, MIN), plan(sdk = 30, still = true).redraw)
-    assertEquals(Alarm(Timing.EXACT, 3 * HOUR), at())
-    assertEquals(Alarm(Timing.EXACT, 3 * HOUR), at(3 * HOUR))
+    // It wakes the phone: left to when the phone is next used, it could come just before an alert.
+    assertEquals(Alarm(Timing.EXACT, 3 * HOUR, wakes = true), backup())
+    assertEquals(3 * HOUR, backup(3 * HOUR).at)
     // An alarm 5 minutes before a reminder would hold it back for 4: they come together.
-    assertEquals(3 * HOUR + 5 * MIN, at(3 * HOUR, 3 * HOUR + 5 * MIN).at)
-    assertEquals(3 * HOUR, at(3 * HOUR + 10 * MIN).at)
+    assertEquals(3 * HOUR + 5 * MIN, backup(3 * HOUR, 3 * HOUR + 5 * MIN).at)
+    assertEquals(3 * HOUR, backup(3 * HOUR + 10 * MIN).at)
+    // One just before leaves it to wait, and then the alert after it would.
+    assertEquals(3 * HOUR + 4 * MIN, backup(3 * HOUR - 5 * MIN).at)
+    assertEquals(3 * HOUR + 12 * MIN, backup(3 * HOUR - 5 * MIN, 3 * HOUR + 12 * MIN).at)
+    assertEquals(3 * HOUR + 6 * MIN, backup(now = 3 * HOUR - 3 * MIN).at)
   }
 
   @Test

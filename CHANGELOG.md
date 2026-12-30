@@ -6,6 +6,29 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.16] - 2026-12-30
+
+### Added
+
+- The widgets fit themselves to a home screen turned sideways (#80)
+
+### Changed
+
+- The azkar widgets keep suggesting for 30 days without opening Werd, instead of 7 (#80)
+- In light mode the small widgets switch to dark text sooner, so they stay readable when see-through (#80)
+- At large text sizes the azkar widget shows fewer lists, with their whole names (#80)
+
+### Fixed
+
+- Prayer times in the widgets no longer lose a digit with larger or bold text (#80)
+- The widgets keep up with the prayers in Battery Saver (#80)
+- Turning off exact alarms no longer stops the alerts and widgets until Werd is opened (#80)
+- Without exact alarms, a widget hardly ever still counts down after a prayer has begun (#80)
+- Werd no longer crashes on devices without home screen widgets (#80)
+- A long place name no longer hides the date in the wide widget (#80)
+- The small widget's bottom line is no longer cut in Arabic (#80)
+- The large widget's picture and description in the widget list are correct (#80)
+
 ## [1.1.15] - 2026-12-30
 
 ### Changed
