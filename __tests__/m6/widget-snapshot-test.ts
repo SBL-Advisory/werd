@@ -44,13 +44,19 @@ const NAMES = Object.fromEntries(PRAYER_NAMES.map((p) => [p, p.toUpperCase()])) 
   string
 >;
 
-function build(language: 'ar' | 'en', now = new Date('2026-12-12T10:00:00Z'), showSunrise = true) {
+function build(
+  language: 'ar' | 'en',
+  now = new Date('2026-12-12T10:00:00Z'),
+  showSunrise = true,
+  hour24 = false,
+) {
   return buildWidgetSnapshot({
     provider: adhanProvider,
     location: CAIRO,
     calculation: CALCULATION,
     hijriAdjustment: 0,
     language,
+    hour24,
     theme: 'system',
     place: 'Cairo',
     dateDisplay: 'hijri',
@@ -86,6 +92,13 @@ describe('widget snapshot', () => {
     for (const t of day.times) {
       expect(t.at).toBeGreaterThanOrEqual(day.startsAt);
       expect(t.time).toMatch(/^\d{1,2}:\d{2}\s?(AM|PM)$/);
+    }
+  });
+
+  it.each(['ar', 'en'] as const)('writes times on the 24-hour clock in %s', (language) => {
+    for (const { at, time } of build(language, undefined, true, true).days[1]!.times) {
+      // Cairo is UTC+2 in December.
+      expect(time).toBe(new Date(at + 2 * 3_600_000).toISOString().slice(11, 16));
     }
   });
 

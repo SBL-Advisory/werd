@@ -13,11 +13,11 @@ import { radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 import { fonts } from '@/theme/typography';
 
-import { formatTime } from '../domain/format';
 import type { PrayerTime } from '../domain/prayer-calculation';
 import type { UpcomingPrayer } from '../domain/schedule';
 import { threadRows } from '../domain/thread';
 import { useCountdown } from '../use-countdown';
+import { useFormatTime } from '../use-format-time';
 
 type Props = {
   times: PrayerTime[];
@@ -58,6 +58,7 @@ export function PrayerThread({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
+  const formatTime = useFormatTime(timeZone);
   const rows = useMemo(() => threadRows(times, next, now), [times, next, now]);
   const separator = listSeparator(language);
   const alertLabel = (prayer: PrayerName) =>
@@ -89,7 +90,7 @@ export function PrayerThread({
                 <NowBead size={NOW_BEAD} />
               </View>
               <AppText variant="small" color="liveText" style={styles.strong}>
-                {t('prayer.nowAt', { time: formatTime(now, timeZone, language) })}
+                {t('prayer.nowAt', { time: formatTime(now) })}
               </AppText>
             </View>
           );
@@ -112,7 +113,7 @@ export function PrayerThread({
         }
 
         const name = t(`prayers.${row.prayer}`);
-        const time = row.time ? formatTime(row.time, timeZone, language) : t('prayer.unavailable');
+        const time = row.time ? formatTime(row.time) : t('prayer.unavailable');
         const size = row.prayer === 'sunrise' ? SUNRISE_BEAD : PRAYER_BEAD;
         const ink = row.passed ? 'muted' : 'ink';
         return (
@@ -205,10 +206,10 @@ function NextCard({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const language = useSettings((s) => s.language);
+  const formatTime = useFormatTime(timeZone);
   const countdown = useCountdown(time, now);
   const name = t(`prayers.${prayer}`);
-  const clock = formatTime(time, timeZone, language);
+  const clock = formatTime(time);
   // In whole minutes, so the row is never full before the time comes.
   const minutes = (later: Date, earlier: Date) =>
     Math.floor((later.getTime() - earlier.getTime()) / 60_000);

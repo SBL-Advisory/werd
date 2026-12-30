@@ -378,6 +378,14 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] Owner: confirm when each round begins and ends, in `docs/DECISIONS.md`
 - [ ] Phone: update from 1.1.9 with real counts, the widget changing at Asr, a tapped reminder
 
+### The phone's clock, the ring and the calendar (#86)
+
+- [x] Times follow the phone's 12 or 24-hour clock in the app, alerts, reminders and widgets, also when the setting changes
+- [x] Names and times around the ring never overlap: every day of 2026 in northern cities, on small phones, with every high latitude rule
+- [x] The calendar shows the prayer times of a pressed day, and the Hijri date is adjusted there
+- [x] Signs, degrees and percentages stay on the right side of their number in Arabic
+- [ ] Phone: 24-hour clock in an alert and a widget, TalkBack on the ring, the ring in Oslo in June
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

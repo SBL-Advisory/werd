@@ -8,6 +8,7 @@ import { DAILY_LISTS, listItems, listProgress, type Progress } from '@/features/
 import { roundAfter, roundAt, roundId } from '@/features/azkar/domain/rounds';
 import { clockAt, useAzkarClock } from '@/features/azkar/use-rounds';
 import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
+import { useHour24 } from '@/hooks/use-hour24';
 import { useSettings } from '@/state/settings-store';
 
 import { syncAzkarWidgets, syncWidgets, type AzkarWidgetSyncInput } from './sync';
@@ -31,6 +32,7 @@ export function useWidgetSync(): void {
   const color = useSettings((s) => s.color);
   const widgetTransparency = useSettings((s) => s.widgetTransparency);
   const calculation = useCalculationSettings();
+  const hour24 = useHour24();
 
   useEffect(() => {
     if (!onboarded) return;
@@ -40,6 +42,7 @@ export function useWidgetSync(): void {
         calculation,
         hijriAdjustment,
         language,
+        hour24,
         theme,
         widgetDate,
         widgetSunrise,
@@ -58,6 +61,7 @@ export function useWidgetSync(): void {
     calculation,
     hijriAdjustment,
     language,
+    hour24,
     theme,
     widgetDate,
     widgetSunrise,

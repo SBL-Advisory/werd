@@ -2,7 +2,13 @@
  * @jest-environment node
  */
 import { formatGregorian, formatHijri, formatTime } from '@/features/prayer/domain/format';
-import { arabicNumerals, durationShort, durationWords } from '@/i18n/numbers';
+import {
+  adjustmentText,
+  arabicNumerals,
+  durationShort,
+  durationWords,
+  signedNumber,
+} from '@/i18n/numbers';
 import {
   addDays,
   calendarDateIn,
@@ -65,8 +71,18 @@ describe('formatting', () => {
 
   it('shows times in the location zone and the interface language', () => {
     const instant = new Date('2026-03-08T12:00:00Z');
-    expect(formatTime(instant, 'Asia/Riyadh', 'en')).toBe('3:00 PM');
-    expect(formatTime(instant, 'America/New_York', 'en')).toBe('8:00 AM');
+    expect(formatTime(instant, 'Asia/Riyadh', 'en', false)).toBe('3:00 PM');
+    expect(formatTime(instant, 'America/New_York', 'en', false)).toBe('8:00 AM');
+  });
+
+  it.each(['ar', 'en'] as const)('shows times on the 24-hour clock in %s', (language) => {
+    const at = (utc: string) => formatTime(new Date(utc), 'Asia/Riyadh', language, true);
+    expect(at('2026-03-08T15:04:00Z')).toBe('18:04');
+    expect(at('2026-03-08T02:07:00Z')).toBe('05:07');
+    expect(at('2026-03-08T09:00:00Z')).toBe('12:00');
+    // After midnight, which some engines count as 24.
+    expect(at('2026-03-08T21:05:00Z')).toBe('00:05');
+    expect(at('2026-03-08T21:00:00Z')).toBe('00:00');
   });
 
   it('shows the Gregorian date of the calendar day', () => {
@@ -77,7 +93,7 @@ describe('formatting', () => {
     const hindi = /[\u0660-\u0669\u06f0-\u06f9]/;
     expect(formatGregorian(day, 'ar')).not.toMatch(hindi);
     expect(formatGregorian(day, 'ar')).toContain('2026');
-    const time = formatTime(new Date('2026-03-08T12:00:00Z'), 'Asia/Riyadh', 'ar');
+    const time = formatTime(new Date('2026-03-08T12:00:00Z'), 'Asia/Riyadh', 'ar', false);
     expect(time).not.toMatch(hindi);
     expect(time).toContain('3:00');
     expect(formatHijri(day, 0, 'ar') ?? '').not.toMatch(hindi);
@@ -87,7 +103,7 @@ describe('formatting', () => {
 describe('durations', () => {
   it('spell Arabic counts with the right noun form', () => {
     expect(durationWords(1, 0, 'ar')).toBe('ساعة واحدة');
-    expect(durationWords(2, 2, 'ar')).toBe('ساعتان ودقيقتان');
+    expect(durationWords(2, 2, 'ar')).toBe('ساعتين ودقيقتين');
     expect(durationWords(0, 5, 'ar')).toBe('5 دقائق');
     expect(durationWords(3, 24, 'ar')).toBe('3 ساعات و24 دقيقة');
     expect(durationWords(0, 10, 'ar')).toBe('10 دقائق');
@@ -110,5 +126,21 @@ describe('durations', () => {
     expect(arabicNumerals('۱۲')).toBe('12');
     expect(arabicNumerals('٢٤٫٥ و١٬٠٠٠')).toBe('24.5 و1,000');
     expect(arabicNumerals('12:05')).toBe('12:05');
+  });
+});
+
+describe('numbers with a sign', () => {
+  // The marks that keep a part of a line apart, in its own left-to-right order.
+  const isolated = (text: string) => `\u2066${text}\u2069`;
+
+  it('keep the sign on its side of the number in Arabic', () => {
+    expect(signedNumber('45°', 'ar')).toBe(isolated('45°'));
+    expect(adjustmentText(5, 'ar')).toBe(isolated('+5'));
+    expect(adjustmentText(-1, 'ar')).toBe(isolated('-1'));
+  });
+
+  it('need no marks in English', () => {
+    expect(signedNumber('45°', 'en')).toBe('45°');
+    expect([-2, 0, 2].map((n) => adjustmentText(n, 'en'))).toEqual(['-2', '0', '+2']);
   });
 });

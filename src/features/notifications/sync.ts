@@ -26,6 +26,8 @@ export type SyncInput = {
   calculation: CalculationSettings;
   preferences: NotificationPreferences;
   language: Language;
+  /** Whether times are written on the 24-hour clock. */
+  hour24: boolean;
   color: AppColor;
   now?: Date;
 };
@@ -117,7 +119,7 @@ function tellWidgets(times: number[]) {
 }
 
 async function runSync(
-  { location, calculation, preferences, language, color, now = new Date() }: SyncInput,
+  { location, calculation, preferences, language, hour24, color, now = new Date() }: SyncInput,
   scheduler: NotificationScheduler,
   stop: () => boolean,
 ): Promise<ReconcileResult> {
@@ -143,6 +145,7 @@ async function runSync(
         t,
         language,
         location.timeZone,
+        hour24,
         // A sound that is gone, or that the phone refuses, gives way to the default.
         n.kind === 'prayer' ? playable(playedSound(preferences, n.prayer)) : undefined,
       ),

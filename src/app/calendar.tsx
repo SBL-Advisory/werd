@@ -1,13 +1,14 @@
-import { useRouter } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { IconButton } from '@/components/icon-button';
 import { HEADER_EDGES, Screen } from '@/components/screen';
+import { DayTimes } from '@/features/calendar/components/day-times';
+import { HijriStepper } from '@/features/calendar/components/hijri-stepper';
 import { MonthGrid } from '@/features/calendar/components/month-grid';
 import {
   hijriSupported,
@@ -17,6 +18,7 @@ import {
   otherMonthsLabel,
   previousMonth,
   type CalendarMode,
+  type CalendarMonth,
 } from '@/features/calendar/domain/month';
 import { deviceTimeZone } from '@/features/location/device-location';
 import {
@@ -26,6 +28,8 @@ import {
   type CalendarDate,
 } from '@/features/prayer/domain/zoned-date';
 import { useNow } from '@/hooks/use-now';
+import { useReveal } from '@/hooks/use-reveal';
+import { adjustmentText } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
 import { radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
@@ -34,7 +38,6 @@ const MODES: CalendarMode[] = ['hijri', 'gregorian'];
 
 export default function CalendarScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
   const { colors } = useTheme();
   const now = useNow();
   const language = useSettings((s) => s.language);
@@ -52,14 +55,31 @@ export default function CalendarScreen() {
    * keeps showing about the same days.
    */
   const [anchor, setAnchor] = useState<CalendarDate | null>(null);
-  const show = (target: { start: CalendarDate }) => setAnchor(addDays(target.start, 14));
+  /** The day whose prayer times are shown; null follows today. */
+  const [chosen, setChosen] = useState<CalendarDate | null>(null);
+  const day = chosen ?? today;
+  const dayKey = dateKey(day);
+  const { page, part } = useReveal(chosen && dayKey);
+
+  /** Says which month came up: the screen reader stays on the button that was pressed. */
+  const announce = ({ start }: CalendarMonth) =>
+    AccessibilityInfo.announceForAccessibility(monthLabel(start, mode, adjustment, language));
+  const show = (target: CalendarMonth) => {
+    setAnchor(addDays(target.start, 14));
+    announce(target);
+  };
+  const backToToday = () => {
+    setAnchor(null);
+    setChosen(null);
+    announce(monthOf(today, mode, adjustment));
+  };
 
   // About 30 cached Intl calls: cheap enough for each render, which comes once a minute.
   const month = monthOf(anchor ?? today, mode, adjustment);
-  const showsToday = month.days.some((d) => d.key === todayKey);
+  const shows = (key: string) => month.days.some((d) => d.key === key);
 
   return (
-    <Screen edges={HEADER_EDGES}>
+    <Screen edges={HEADER_EDGES} scrollRef={page}>
       {withHijri ? (
         <View accessibilityRole="radiogroup" accessibilityLabel={t('calendar.mode')}>
           <View style={[styles.modes, { backgroundColor: colors.surface2 }]}>
@@ -104,22 +124,49 @@ export default function CalendarScreen() {
         />
       </View>
 
-      <MonthGrid month={month} todayKey={todayKey} adjustment={adjustment} language={language} />
+      <MonthGrid
+        month={month}
+        todayKey={todayKey}
+        adjustment={adjustment}
+        language={language}
+        chosenKey={dayKey}
+        onChoose={location ? setChosen : undefined}
+      />
 
-      {showsToday ? null : (
-        <Button label={t('calendar.today')} kind="secondary" onPress={() => setAnchor(null)} />
+      {shows(todayKey) ? null : (
+        <Button label={t('calendar.today')} kind="secondary" onPress={backToToday} />
       )}
+
+      {location ? (
+        <View ref={part} collapsable={false} style={styles.times}>
+          <AppText variant="small" color="muted">
+            {t('calendar.chooseDay')}
+          </AppText>
+          {/* Not while another month is shown: the times would be of a day that is not in view. */}
+          {shows(dayKey) ? (
+            <DayTimes date={day} isToday={dayKey === todayKey} location={location} />
+          ) : null}
+        </View>
+      ) : null}
 
       {withHijri ? (
         <Card>
           <AppText variant="small" color="muted">
             {t('calendar.note')}
           </AppText>
-          <Button
-            label={t('calendar.adjust')}
-            kind="secondary"
-            onPress={() => router.push('/prayer-settings')}
-          />
+          <HijriStepper bare />
+          {/* Keeps its place while there is nothing to say, so that the buttons stay under the finger. */}
+          <View
+            accessibilityElementsHidden={adjustment === 0}
+            importantForAccessibility={adjustment === 0 ? 'no-hide-descendants' : 'auto'}
+            style={adjustment === 0 ? styles.unseen : undefined}
+          >
+            <AppText variant="small">
+              {t('calendar.moved', {
+                days: t('prayerSettings.days', { value: adjustmentText(adjustment, language) }),
+              })}
+            </AppText>
+          </View>
         </Card>
       ) : null}
     </Screen>
@@ -135,6 +182,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     borderRadius: radius.pill,
   },
+  times: { gap: space.sm },
+  unseen: { opacity: 0 },
   header: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   titles: { flex: 1, alignItems: 'center' },
   center: { textAlign: 'center' },

@@ -28,8 +28,8 @@ import {
   useMissingSounds,
   useNotificationPreferences,
 } from '@/features/notifications/use-notification-preferences';
-import { formatTime } from '@/features/prayer/domain/format';
 import { PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
+import { useFormatTime } from '@/features/prayer/use-format-time';
 import { durationWords, timeWords } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
 import type { PrayerName } from '@/state/settings-types';
@@ -41,6 +41,7 @@ const CLOCK_STEP = 15;
 export default function NotificationSettings() {
   const { t } = useTranslation();
   const language = useSettings((s) => s.language);
+  const formatTime = useFormatTime('UTC');
   const router = useRouter();
   const { preferences, update } = useNotificationPreferences();
   const missing = useMissingSounds(preferences);
@@ -77,7 +78,7 @@ export default function NotificationSettings() {
         });
   // Rounded, because a time saved between two steps is a fraction of a step.
   const clockText = (minutes: number) =>
-    formatTime(new Date(Date.UTC(2000, 0, 1, 0, Math.round(minutes))), 'UTC', language);
+    formatTime(new Date(Date.UTC(2000, 0, 1, 0, Math.round(minutes))));
 
   const soundOf = (sound: AlertSound) =>
     'uri' in sound && missing.has(sound.uri)
@@ -198,7 +199,8 @@ export default function NotificationSettings() {
                 label={t(`notifications.reminders.${key}`)}
                 prayer={t(`prayers.${REMINDER_PRAYER[key]}`)}
                 reminder={preferences.reminders[key]}
-                offsetText={offsetText}
+                // Not offsetText: the label of the row says "after" already.
+                offsetText={(minutes) => t('prayerSettings.minutes', { value: String(minutes) })}
                 offsetWords={offsetWords}
                 clockText={clockText}
                 clockWords={(minutes) => timeWords(clockText(minutes), language)}

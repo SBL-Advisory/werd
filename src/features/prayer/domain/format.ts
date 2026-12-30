@@ -1,7 +1,7 @@
 import { arabicNumerals } from '@/i18n/numbers';
 import type { Language } from '@/state/settings-types';
 
-import { addDays, middayUtc, type CalendarDate } from './zoned-date';
+import { addDays, middayUtc, zonedParts, type CalendarDate } from './zoned-date';
 
 export const HIJRI_ADJUSTMENT_LIMIT = 2;
 
@@ -27,8 +27,21 @@ export function formatter(
   return f;
 }
 
-/** A prayer time as the clock reads in the location's time zone. */
-export function formatTime(time: Date, timeZone: string, language: Language): string {
+/**
+ * A time as the clock reads in a time zone: "6:04 PM", or "18:04" on the 24-hour
+ * clock. The latter is put together from its numbers, the same in both languages,
+ * because engines differ in how they write it: some give midnight as 24.
+ */
+export function formatTime(
+  time: Date,
+  timeZone: string,
+  language: Language,
+  hour24: boolean,
+): string {
+  if (hour24) {
+    const { hour, minute } = zonedParts(time, timeZone);
+    return [hour, minute].map((n) => String(n).padStart(2, '0')).join(':');
+  }
   return arabicNumerals(
     formatter(locale(language), { hour: 'numeric', minute: '2-digit', timeZone }).format(time),
   );

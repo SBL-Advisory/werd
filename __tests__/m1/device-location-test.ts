@@ -57,7 +57,7 @@ describe('getDeviceLocation', () => {
         cityId: null,
         countryCode: null,
         displayName: '30.000° S, 140.000° W',
-        displayNameAr: '30.000° ج، 140.000° غ',
+        displayNameAr: '\u206630.000°\u2069 ج، \u2066140.000°\u2069 غ',
         timeZone: 'Asia/Tokyo',
         source: 'device',
       },

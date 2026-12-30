@@ -37,6 +37,7 @@ export function requestFor(
   t: Translate,
   language: Language,
   timeZone: string,
+  hour24: boolean,
   sound: AlertSound = DEFAULT_SOUND,
 ): Omit<NotificationRequest, 'color'> {
   if (n.kind === 'reminder') {
@@ -49,7 +50,7 @@ export function requestFor(
     };
   }
   const prayer = t(`prayers.${n.prayer}`);
-  const time = formatTime(n.prayerTime, timeZone, language);
+  const time = formatTime(n.prayerTime, timeZone, language, hour24);
   const minutes = Math.abs(n.offsetMinutes);
   let body: string;
   if (n.offsetMinutes < 0) {

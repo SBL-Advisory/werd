@@ -64,7 +64,8 @@ export const en: DeepStrings<Strings> = {
       'In Ramadan, Isha is already set to 2 hours after Maghrib, as in the Umm al-Qura calendar, so add no minutes for it.',
     minutes: '{{value}} min',
     hijri: 'Hijri date',
-    hijriBody: 'If the month began earlier or later where you live.',
+    hijriBody:
+      'If the month began earlier or later where you live. The change applies to every month until you set it back to 0.',
     days: '{{value}} d',
     unchanged: 'No change',
     added: '{{amount}} added',
@@ -243,8 +244,10 @@ export const en: DeepStrings<Strings> = {
     next: 'Next month',
     today: 'Back to today',
     todayMark: 'Today',
-    note: 'Hijri dates follow the Umm al-Qura calendar with your adjustment in the prayer settings.',
-    adjust: 'Adjust the Hijri date',
+    note: 'Hijri dates follow the Umm al-Qura calendar. If the month began earlier or later where you live, adjust the date here. The change applies to every month until you set it back to 0.',
+    moved: 'Hijri dates are now moved by {{days}}.',
+    chooseDay: 'Choose a day to see its prayer times.',
+    dayHint: 'Shows the prayer times of this day below the month',
   },
   widgets: {
     since: 'began {{duration}} ago',
@@ -268,7 +271,7 @@ export const en: DeepStrings<Strings> = {
     colorNote: 'The widgets take the colour of the app. Change it in Settings.',
     transparency: 'Background transparency',
     transparencyNote:
-      '0% is solid and 100% is clear. Only the background fades: the text stays solid.',
+      '{{solid}} is solid and {{clear}} is clear. Only the background fades: the text stays solid.',
     manual:
       'Your launcher cannot add it from here. Long-press an empty spot on the home screen, choose Widgets, then Werd.',
   },
@@ -318,12 +321,12 @@ export const en: DeepStrings<Strings> = {
   },
   qibla: {
     title: 'Qibla',
-    bearing: '{{degrees}}° from north',
+    bearing: '{{degrees}} from north',
     fromNorth: 'from north',
     distance: '{{km}} km to Makkah',
     facing: 'You are facing the Qibla',
-    turnRight: 'Turn right {{degrees}}°',
-    turnLeft: 'Turn left {{degrees}}°',
+    turnRight: 'Turn right {{degrees}}',
+    turnLeft: 'Turn left {{degrees}}',
     north: 'N',
     east: 'E',
     south: 'S',
@@ -334,9 +337,9 @@ export const en: DeepStrings<Strings> = {
       'Location access is off for Werd. Turn it on in system settings to use the compass.',
     openSettings: 'Open settings',
     noCompass:
-      'The compass is not moving. Turn the phone a little. If nothing changes, face {{degrees}}° from north using a compass or a known direction.',
+      'The compass is not moving. Turn the phone a little. If nothing changes, face {{degrees}} from north using a compass or a known direction.',
     noLiveCompass:
-      'The compass cannot follow this device. Face {{degrees}}° from north using a compass or a known direction.',
+      'The compass cannot follow this device. Face {{degrees}} from north using a compass or a known direction.',
     nearAsk:
       'Your saved place is in or near Makkah, where the Qibla depends on exactly where you stand. Werd needs the position of your phone for it, and does not save it or send it anywhere.',
     nearBlocked:

@@ -80,6 +80,7 @@ function input(overrides: Partial<SyncInput> = {}): SyncInput {
     },
     preferences: { ...DEFAULT_NOTIFICATIONS, enabled: true },
     language: 'ar',
+    hour24: false,
     color: 'cobalt',
     now: new Date('2026-03-10T10:00:00Z'),
     ...overrides,
@@ -161,6 +162,22 @@ describe('syncNotifications', () => {
     expect(new Set([...scheduler.requests.values()].map((r) => r.color))).toEqual(
       new Set(['#7A1F33']),
     );
+  });
+
+  it('writes the alerts again, at the same times, when the phone changes its clock', async () => {
+    const { syncNotifications } = freshSync();
+    const scheduler = new FakeScheduler();
+    const planned = () =>
+      [...scheduler.requests.values()].map(({ id, fireAt }) => [id, fireAt.getTime()]);
+    const first = await syncNotifications(input(), scheduler);
+    const before = planned();
+    const changed = await syncNotifications(input({ hour24: true }), scheduler);
+    expect(changed).toMatchObject({ scheduled: first.scheduled, cancelled: [], kept: [] });
+    expect(planned()).toEqual(before);
+    const isha = [...scheduler.requests.values()].find((r) => r.id.startsWith('prayer:isha:'));
+    expect(isha?.body).toMatch(/ (19|20):\d{2}\./);
+    const again = await syncNotifications(input({ hour24: true }), scheduler);
+    expect(again.scheduled).toEqual([]);
   });
 
   describe('with chosen sounds', () => {

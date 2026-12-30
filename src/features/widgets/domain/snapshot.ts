@@ -90,6 +90,8 @@ type SnapshotInput = {
   calculation: CalculationSettings;
   hijriAdjustment: number;
   language: Language;
+  /** Whether times are written on the 24-hour clock. */
+  hour24: boolean;
   theme: ThemePreference;
   place: string;
   dateDisplay: WidgetDate;
@@ -127,7 +129,7 @@ export function buildWidgetSnapshot(input: SnapshotInput): WidgetSnapshot {
                 prayer,
                 name: input.names[prayer],
                 at: time.getTime(),
-                time: formatTime(time, location.timeZone, language),
+                time: formatTime(time, location.timeZone, language, input.hour24),
               },
             ]
           : [],

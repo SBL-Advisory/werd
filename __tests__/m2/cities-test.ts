@@ -266,6 +266,26 @@ describe('cities that share a name', () => {
 describe('places', () => {
   const now = new Date('2026-12-12T12:00:00Z');
 
+  it('writes saved coordinates anew, and never a name in their place', () => {
+    // As version 1.1.9 saved a position away from any city.
+    const atSea = {
+      latitude: -30,
+      longitude: -140,
+      cityId: null,
+      countryCode: null,
+      displayName: '30.000° S, 140.000° W',
+      displayNameAr: '30.000° ج، 140.000° غ',
+      timeZone: 'Asia/Tokyo',
+      source: 'device' as const,
+    };
+    expect(placeLabel(atSea, 'ar')).toBe('\u206630.000°\u2069 ج، \u2066140.000°\u2069 غ');
+    expect(placeLabel(atSea, 'en')).toBe('30.000° S, 140.000° W');
+    // The first versions saved a device position under a name, without a city.
+    const named = { ...atSea, displayName: 'My place', displayNameAr: null };
+    expect(placeLabel(named, 'ar')).toBe('My place');
+    expect(placeLabel({ ...atSea, cityId: 1, displayNameAr: 'مكان' }, 'ar')).toBe('مكان');
+  });
+
   it('take the zone and both names of a city chosen by hand', () => {
     const mecca = findCity(MECCA);
     if (!mecca) throw new Error('Mecca missing');
@@ -298,7 +318,7 @@ describe('places', () => {
       cityId: null,
       countryCode: null,
       displayName: '47.250° N, 68.590° W',
-      displayNameAr: '47.250° ش، 68.590° غ',
+      displayNameAr: '\u206647.250°\u2069 ش، \u206668.590°\u2069 غ',
       timeZone: 'America/New_York',
       source: 'device',
     });

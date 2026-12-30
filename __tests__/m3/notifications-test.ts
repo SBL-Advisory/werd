@@ -547,17 +547,25 @@ describe('requestFor', () => {
   }
 
   it('names the prayer and says whether the alert is before, at or after it', () => {
-    const at0 = requestFor(prayer('fajr', 0), t, 'en', RIYADH);
+    const at0 = requestFor(prayer('fajr', 0), t, 'en', RIYADH, false);
     expect(at0).toMatchObject({ title: 'prayers.fajr', channelId: CHANNELS.prayers });
     expect(at0.body).toMatch(/^notifications\.atTime /);
     expect(at0.body).toContain('5:00');
-    expect(requestFor(prayer('fajr', -10), t, 'en', RIYADH).body).toMatch(
+    expect(requestFor(prayer('fajr', -10), t, 'en', RIYADH, false).body).toMatch(
       /^notifications\.before .*"duration":"[^"]+"/,
     );
-    expect(requestFor(prayer('fajr', 75), t, 'en', RIYADH).body).toMatch(/^notifications\.after /);
-    expect(requestFor(prayer('sunrise', 0), t, 'en', RIYADH).body).toMatch(
+    expect(requestFor(prayer('fajr', 75), t, 'en', RIYADH, false).body).toMatch(
+      /^notifications\.after /,
+    );
+    expect(requestFor(prayer('sunrise', 0), t, 'en', RIYADH, false).body).toMatch(
       /^notifications\.sunrise /,
     );
+  });
+
+  it('writes the prayer time on the 24-hour clock when the phone uses it', () => {
+    const body = (hour24: boolean) => requestFor(prayer('fajr', 0), t, 'en', RIYADH, hour24).body;
+    expect(body(true)).toContain('05:00');
+    expect(body(false)).toContain('5:00 AM');
   });
 
   it('uses the reminder channel and text for reminders', () => {
@@ -566,6 +574,7 @@ describe('requestFor', () => {
       t,
       'ar',
       RIYADH,
+      false,
     );
     expect(r).toEqual({
       id: 'reminder:morning:2026-03-10',

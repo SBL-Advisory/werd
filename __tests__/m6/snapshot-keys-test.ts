@@ -37,6 +37,7 @@ const INPUT = {
   theme: 'system',
   color: 'teal',
   widgetTransparency: 40,
+  hour24: true,
   now: new Date('2026-12-12T10:00:00Z'),
 } as const;
 
