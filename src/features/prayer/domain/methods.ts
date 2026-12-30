@@ -46,6 +46,11 @@ const BY_REGION: Partial<Record<string, CalculationMethodId>> = {
   CA: 'NorthAmerica',
 };
 
+/** The country's own method, or null where Werd knows of none. */
+export function countryMethod(regionCode: string | null | undefined): CalculationMethodId | null {
+  return (regionCode && BY_REGION[regionCode.toUpperCase()]) || null;
+}
+
 export function suggestedMethod(regionCode: string | null | undefined): CalculationMethodId {
-  return (regionCode && BY_REGION[regionCode.toUpperCase()]) || 'MuslimWorldLeague';
+  return countryMethod(regionCode) ?? 'MuslimWorldLeague';
 }

@@ -12,6 +12,7 @@ import { LocationActions } from '@/features/location/components/location-actions
 import { placeLabel } from '@/features/location/place';
 import { ExactTimingNotice } from '@/features/notifications/components/exact-timing-notice';
 import { useNotificationPermission } from '@/features/notifications/use-notification-actions';
+import { MethodOfferCard } from '@/features/prayer/components/method-offer-card';
 import { PrayerThread } from '@/features/prayer/components/prayer-thread';
 import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { useCalculationSettings, usePrayerDay } from '@/features/prayer/use-prayer-day';
@@ -109,6 +110,7 @@ export default function PrayerScreen() {
         </View>
       </View>
 
+      <MethodOfferCard />
       {alerts ? <ExactTimingNotice /> : null}
 
       <PrayerThread

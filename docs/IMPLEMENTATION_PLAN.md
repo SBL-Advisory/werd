@@ -289,6 +289,16 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] Owner: the printed Umm al-Qura timetable for the evening before 1 Ramadan (90 minutes in the app) and the evening of its last day (120)
 - [ ] On a phone, Android and iPhone: Isha on a day in Ramadan with the Umm al-Qura method, with the phone's date moved
 
+### The right method in onboarding, the phone's language and a sturdier start-up (#77)
+
+- [x] Onboarding saves a method only when the reader picks one, or when the city's country is known
+- [x] A card on Home and the Prayer tab asks once about a method that does not fit the city's country, for those who already have a guessed one
+- [x] The first start follows the phone's language, Arabic when it has neither
+- [x] The splash screen gives way only to a drawn screen; an unknown stored value gives way to a default
+- [x] Start-up tests through the real root layout (`__tests__/startup/`)
+- [ ] On a phone: the splash on a slow phone, the first start on an English and on an Arabic one, the phone's language changed while Werd is open, the look of the card and of the error page
+- [ ] The first start on an iPhone, in both languages
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

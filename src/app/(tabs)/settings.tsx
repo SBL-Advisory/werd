@@ -13,7 +13,7 @@ import { LocationActions } from '@/features/location/components/location-actions
 import { placeLabel } from '@/features/location/place';
 import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
 import { useAsyncAction } from '@/hooks/use-async-action';
-import { applyDirection, directionMismatch } from '@/i18n/direction';
+import { applyDirection } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
 import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
@@ -55,7 +55,7 @@ export default function SettingsScreen() {
       if (next === language) return;
       await setSetting('language', next);
       initI18n(next);
-      if (directionMismatch(next)) await applyDirection(next);
+      await applyDirection(next);
     });
 
   const appRows: NavRow[] = [

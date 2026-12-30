@@ -6,7 +6,8 @@ import type { CalculationMethodId, HighLatitudeRule } from '@/features/prayer/do
 import { DEFAULT_APP_COLOR, type AppColor } from '@/theme/app-color';
 import type { ThemePreference } from '@/theme/theme';
 
-export type Language = 'ar' | 'en';
+export const LANGUAGES = ['ar', 'en'] as const;
+export type Language = (typeof LANGUAGES)[number];
 
 /** Which date the prayer widgets show. */
 export type WidgetDate = 'hijri' | 'gregorian' | 'both' | 'none';
@@ -22,6 +23,11 @@ export type AppSettings = {
   /** Days added to the Hijri date, -2 to 2, for places where the month started earlier or later. */
   hijriAdjustment: number;
   notifications: NotificationPreferences;
+  /**
+   * Calculation methods the user keeps in a country where another is suggested,
+   * such as "EG:NorthAmerica". Each pair is asked about once.
+   */
+  keptMethods: string[];
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
   widgetDate: WidgetDate;
@@ -32,6 +38,7 @@ export type AppSettings = {
 };
 
 export const DEFAULT_SETTINGS: AppSettings = {
+  // Before a language is chosen, the phone's own is used instead when Werd has it.
   language: 'ar',
   theme: 'system',
   color: DEFAULT_APP_COLOR,
@@ -39,6 +46,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   onboarded: false,
   hijriAdjustment: 0,
   notifications: DEFAULT_NOTIFICATIONS,
+  keptMethods: [],
   azkarTextSize: 1,
   widgetDate: 'both',
   widgetSunrise: true,

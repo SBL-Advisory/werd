@@ -6,6 +6,25 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.11] - 2026-12-30
+
+### Added
+
+- Home and the Prayer tab ask once whether to change the calculation method when it does not fit your city's country (#77)
+
+### Changed
+
+- On the first start, Werd opens in English on an English phone, and in Arabic on phones set to neither language (#77)
+- The error page shows what went wrong and what to do if Werd still does not open (#77)
+
+### Fixed
+
+- Skipping the location during setup no longer fixes a guessed calculation method, which could make Fajr up to 28 minutes late (#77)
+- Prayer alerts are set as soon as setup says that notifications are on (#77)
+- The splash screen stays until the first screen is ready (#77)
+- Werd still opens when it does not know a saved setting (#77)
+- Arabic stays right to left when the phone's language changes while Werd is open (#77)
+
 ## [1.1.10] - 2026-12-30
 
 ### Fixed

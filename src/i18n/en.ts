@@ -26,6 +26,16 @@ export const en: DeepStrings<Strings> = {
     noLocationBody:
       'Prayer times are calculated for where you are. Use the device location or choose your city.',
   },
+  methodOffer: {
+    title: 'Calculation method for your city',
+    body: 'Prayer times now use this method: {{current}}. The one suggested for {{place}} is {{suggested}}, which can give different times.',
+    bodyGeneral:
+      'Prayer times now use this method: {{current}}. It fits the region set on your phone, not {{place}}. Werd knows of no method specific to that country, and suggests {{suggested}} in that case.',
+    adjusted: 'The minutes you adjusted stay as they are, so check them after changing the method.',
+    change: 'Use the suggested method',
+    changeGeneral: 'Use the {{suggested}} method',
+    keep: 'Keep the current method',
+  },
   prayers: {
     fajr: 'Fajr',
     sunrise: 'Sunrise',
@@ -383,8 +393,12 @@ export const en: DeepStrings<Strings> = {
   },
   common: { saveFailed: 'Could not save. Try again.' },
   startup: {
-    title: 'Werd could not start',
-    body: 'Something went wrong while opening the app data saved on this phone.',
+    title: 'Werd ran into a problem',
+    body: 'Try again to restart the app.',
+    lasting:
+      "If Werd still does not open, clear its storage in the phone's settings, or remove it and install it again. This erases your settings, favorites and My Werd.",
+    lastingIos:
+      'If Werd still does not open, remove it and install it again. This erases your settings, favorites and My Werd.',
     retry: 'Try again',
   },
   languages: { ar: 'العربية', en: 'English' },

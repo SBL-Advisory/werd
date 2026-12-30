@@ -18,12 +18,18 @@ export default function MethodStep() {
   const saved = useSettings((s) => s.calculation);
   const setCalculation = useSettings((s) => s.setCalculation);
   const suggestion = useSuggestedCalculation();
-  const [draft, setDraft] = useState<CalculationSettings>(saved ?? suggestion);
+  // A position far from every city has no country, so it is no guide to a method either.
+  const countryKnown = useSettings((s) => s.location?.countryCode != null);
+  // Only what the user picked here, so a location that arrives late still changes the suggestion.
+  const [picked, setPicked] = useState<Partial<CalculationSettings>>({});
+  const shown = { ...(saved ?? suggestion), ...picked };
   const { busy, failed, run } = useAsyncAction();
 
   const next = () =>
     run(async () => {
-      await setCalculation(draft);
+      // Without a country the suggestion is a guess from the phone's region. Saved,
+      // it would stay when a city is set; left unsaved, the country decides.
+      if (countryKnown || saved || Object.keys(picked).length > 0) await setCalculation(shown);
       router.push('/onboarding/notifications');
     });
 
@@ -34,9 +40,9 @@ export default function MethodStep() {
       </AppText>
       <AppText color="muted">{t('onboarding.methodBody')}</AppText>
       <MethodPicker
-        value={draft.methodId}
+        value={shown.methodId}
         suggested={suggestion.methodId}
-        onChange={(methodId) => setDraft({ ...draft, methodId })}
+        onChange={(methodId) => setPicked({ ...picked, methodId })}
       />
       <AppText variant="heading" accessibilityRole="header">
         {t('onboarding.asrTitle')}
@@ -45,8 +51,8 @@ export default function MethodStep() {
         <OptionRow
           key={asr}
           label={t(`asr.${asr}`)}
-          selected={draft.asrMethod === asr}
-          onPress={() => setDraft({ ...draft, asrMethod: asr })}
+          selected={shown.asrMethod === asr}
+          onPress={() => setPicked({ ...picked, asrMethod: asr })}
         />
       ))}
       {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}

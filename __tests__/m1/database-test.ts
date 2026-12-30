@@ -100,7 +100,8 @@ describe('settings repository', () => {
   it('returns defaults for a new database and saves changes', async () => {
     const db = memoryDatabase();
     await migrate(db);
-    expect(await loadAppSettings(db)).toEqual(DEFAULT_SETTINGS);
+    // The language is the test phone's, English, until one is chosen.
+    expect(await loadAppSettings(db)).toEqual({ ...DEFAULT_SETTINGS, language: 'en' });
     await saveAppSetting(db, 'language', 'en');
     await saveAppSetting(db, 'onboarded', true);
     await saveAppSetting(db, 'language', 'ar');
