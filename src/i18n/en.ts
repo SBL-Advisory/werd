@@ -331,6 +331,17 @@ export const en: DeepStrings<Strings> = {
     openSettings: 'Open settings',
     noCompass:
       'The compass is not moving. Turn the phone a little. If nothing changes, face {{degrees}}° from north using a compass or a known direction.',
+    noLiveCompass:
+      'The compass cannot follow this device. Face {{degrees}}° from north using a compass or a known direction.',
+    nearAsk:
+      'Your saved place is in or near Makkah, where the Qibla depends on exactly where you stand. Werd needs the position of your phone for it, and does not save it or send it anywhere.',
+    nearBlocked:
+      'Your saved place is in or near Makkah, where the Qibla depends on exactly where you stand, but location access is off for Werd. Turn it on in system settings.',
+    nearLocating: 'Finding exactly where you stand...',
+    nearFailed:
+      'Werd could not find your position closely enough for the Qibla here. Check that location is on in your phone and that Werd may use the precise one, move near a window or outside, then try again.',
+    approximate: 'Approximate direction',
+    maybeAhead: 'The Qibla may be ahead of you',
     noLocationBody:
       'The Qibla direction is worked out from where you are. Use the device location or choose your city.',
     calibrate: 'The compass needs calibrating: move the phone in a figure 8 a few times.',

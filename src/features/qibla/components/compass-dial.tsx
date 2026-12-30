@@ -11,7 +11,10 @@ import { signedDegrees } from '../domain/qibla';
 
 type Props = {
   size: number;
-  /** Where the top of the phone points, from true north; null while unknown (north drawn up). */
+  /**
+   * Where the top of the screen points, from true north. Null while unknown: the
+   * ring is then dimmed, with north drawn up and no pointer.
+   */
   heading: number | null;
   /** The Qibla bearing from true north. */
   bearing: number;
@@ -53,7 +56,13 @@ export function CompassDial({ size, heading, bearing, degrees, aligned, label }:
       accessibilityLabel={label}
     >
       {/* Everything fixed to the earth turns together, against the phone's heading. */}
-      <View style={[StyleSheet.absoluteFill, { transform: [{ rotate: `${-(heading ?? 0)}deg` }] }]}>
+      <View
+        style={[
+          StyleSheet.absoluteFill,
+          { transform: [{ rotate: `${-(heading ?? 0)}deg` }] },
+          heading === null ? styles.still : null,
+        ]}
+      >
         <Card size={size} bearing={bearing} aligned={aligned} />
       </View>
 
@@ -66,10 +75,12 @@ export function CompassDial({ size, heading, bearing, degrees, aligned, label }:
           stroke={colors.line}
           strokeWidth={1.5}
         />
-        <Path
-          d={`M${C - 9} 0 L${C + 9} 0 L${C} 13 Z`}
-          fill={aligned ? colors.bead : colors.muted}
-        />
+        {heading === null ? null : (
+          <Path
+            d={`M${C - 9} 0 L${C + 9} 0 L${C} 13 Z`}
+            fill={aligned ? colors.bead : colors.muted}
+          />
+        )}
       </Svg>
 
       <View style={styles.slot}>
@@ -199,6 +210,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  still: { opacity: 0.4 },
   letter: { fontFamily: fonts.ui, fontWeight: '600', includeFontPadding: false },
   degrees: { fontFamily: fonts.heading, fontWeight: '600', includeFontPadding: false },
 });

@@ -1,6 +1,6 @@
 # Werd privacy policy
 
-Last updated: 22 December 2026. [النسخة العربية أدناه](#سياسة-الخصوصية-لتطبيق-ورد).
+Last updated: 30 December 2026. [النسخة العربية أدناه](#سياسة-الخصوصية-لتطبيق-ورد).
 
 Werd (ورد) is a free app for prayer times, azkar and the Qibla, made by SBL Advisory. Its code is open at https://github.com/SBL-Advisory/werd.
 
@@ -29,20 +29,20 @@ One thing is kept outside the app, only if you ask for it: **your own prayer sou
 
 Each of these is used only on the phone:
 
-- **Location.** Used to find where you are for prayer times, and needed by the Qibla compass, which reads the phone's compass through Android's location service. For prayer times it is optional: you can choose a city instead.
+- **Location.** Optional: you can choose a city instead. It is used to find where you are for prayer times and, in and near Makkah, for the Qibla. The Qibla compass itself needs no permission.
 - **Notifications.** Optional. They are used for the prayer and azkar reminders you turn on, which are scheduled on the phone.
 - **Alarms and reminders.** They make the reminders and the home screen widgets update on time.
 - **Run at start-up.** It sets the reminders again after the phone restarts.
 - **Vibration.** It is used for reminders.
 - **Keep the phone awake briefly, and view network state.** Android's scheduling libraries that deliver the reminders on time declare these. Werd sends nothing over the network.
 
-The Qibla compass reads the phone's direction only; it does not keep your position for it.
+The Qibla compass reads the phone's direction. If your saved place is within about 170 km of the Kaaba, the Qibla depends on exactly where you stand, so Werd also reads your phone's position while the Qibla tab is open, if you allow it. It uses that position only to work out the direction and the distance to Makkah, does not save it, and forgets it when you leave the tab. Your saved place does not change.
 
 ## On iPhone
 
 What Werd keeps, and what it does not do, is the same as above. The differences:
 
-- **Permissions.** Werd asks for two: your location while you use the app (for prayer times and the Qibla compass; optional, since you can choose a city instead) and notifications (optional). It never asks for your location in the background.
+- **Permissions.** Werd asks for two: your location while you use the app (for prayer times and the Qibla compass, which iOS gives through its location service; optional, since you can choose a city instead) and notifications (optional). It never asks for your location in the background.
 - **Backups.** Werd does not send your data anywhere, but iOS includes the app's data in your own iPhone backup (to iCloud or to a computer), as it does for every app. The backup is yours and under your Apple account.
 - **Home screen widgets** are not part of the iPhone app yet.
 - **Deleting your data:** remove the app from your iPhone. A backup made earlier keeps its copy until that backup is deleted.
@@ -69,7 +69,7 @@ If this policy changes, the new version is published here with a new date. For q
 
 # سياسة الخصوصية لتطبيق ورد
 
-آخر تحديث: 22 ديسمبر 2026.
+آخر تحديث: 30 ديسمبر 2026.
 
 ورد تطبيق مجاني لمواقيت الصلاة والأذكار والقبلة، من إعداد SBL Advisory. شيفرته مفتوحة على https://github.com/SBL-Advisory/werd.
 
@@ -98,20 +98,20 @@ If this policy changes, the new version is published here with a new date. For q
 
 كل إذن منها يُستعمل على الهاتف فقط:
 
-- **الموقع:** يُستعمل لمعرفة مكانك من أجل مواقيت الصلاة، وتحتاجه بوصلة القبلة لأنها تقرأ بوصلة الهاتف عبر خدمة الموقع في Android. وهو اختياري لمواقيت الصلاة: يمكنك اختيار مدينة بدلًا منه.
+- **الموقع:** اختياري، ويمكنك اختيار مدينة بدلًا منه. يُستعمل لمعرفة مكانك من أجل مواقيت الصلاة، ومن أجل القبلة في مكة المكرمة وما حولها. أما بوصلة القبلة نفسها فلا تحتاج إلى إذن.
 - **الإشعارات:** اختيارية. تُستعمل لتنبيهات الصلاة والأذكار التي تفعّلها، وتُجدول على الهاتف.
 - **المنبهات والتذكيرات:** تجعل التنبيهات وأدوات الشاشة الرئيسية تتحدث في وقتها.
 - **التشغيل عند بدء الهاتف:** يعيد ضبط التنبيهات بعد إعادة تشغيل الهاتف.
 - **الاهتزاز:** يُستعمل للتنبيهات.
 - **إبقاء الهاتف مستيقظًا لحظات، ومعرفة حالة الشبكة:** تطلبهما مكتبات الجدولة في Android التي توصل التنبيهات في وقتها. ولا يرسل ورد شيئًا عبر الشبكة.
 
-وبوصلة القبلة تقرأ اتجاه الهاتف فقط، ولا تحفظ موقعك لأجلها.
+وبوصلة القبلة تقرأ اتجاه الهاتف. وإن كان مكانك المحفوظ على بعد نحو 170 كم أو أقل من الكعبة، فاتجاه القبلة يتغير بحسب موضعك بالضبط، ولذلك يقرأ ورد أيضًا موقع هاتفك ما دامت صفحة القبلة مفتوحة، إن سمحت بذلك. ولا يستعمله إلا لحساب الاتجاه والمسافة إلى مكة المكرمة، ولا يحفظه، وينساه حين تغادر الصفحة. ولا يتغير مكانك المحفوظ.
 
 ## على iPhone
 
 ما يحفظه ورد وما لا يفعله هو نفسه كما سبق. والفروق:
 
-- **الأذونات:** يطلب ورد إذنين: موقعك أثناء استعمال التطبيق (لمواقيت الصلاة وبوصلة القبلة، وهو اختياري لأنك تستطيع اختيار مدينة) والإشعارات (اختيارية). ولا يطلب موقعك في الخلفية أبدًا.
+- **الأذونات:** يطلب ورد إذنين: موقعك أثناء استعمال التطبيق (لمواقيت الصلاة وبوصلة القبلة التي يتيحها iOS عبر خدمة الموقع، وهو اختياري لأنك تستطيع اختيار مدينة) والإشعارات (اختيارية). ولا يطلب موقعك في الخلفية أبدًا.
 - **النسخ الاحتياطي:** لا يرسل ورد بياناتك إلى أي مكان، لكن iOS يضم بيانات التطبيق إلى نسختك الاحتياطية لجهازك (على iCloud أو على حاسوب)، كما يفعل مع كل تطبيق. وهذه النسخة لك وتحت حسابك في Apple.
 - **أدوات الشاشة الرئيسية** ليست في تطبيق iPhone بعد.
 - **حذف بياناتك:** احذف التطبيق من جهازك. والنسخة الاحتياطية المأخوذة قبل ذلك تبقى فيها نسختها حتى تُحذف.

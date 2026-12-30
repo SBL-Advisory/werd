@@ -1,4 +1,10 @@
-import { needsCalibration, smoothHeading, turnTo } from '@/features/qibla/domain/compass';
+import {
+  compassFollowsScreen,
+  LOWEST_RELIABLE_ACCURACY,
+  needsCalibration,
+  smoothHeading,
+  turnTo,
+} from '@/features/qibla/domain/compass';
 import { decimalYear, magneticDeclination } from '@/features/qibla/domain/declination';
 import {
   distanceToKaabaKm,
@@ -106,9 +112,19 @@ describe('compass', () => {
   });
 
   it('asks for calibration at low sensor accuracy', () => {
-    expect(needsCalibration(0)).toBe(true);
-    expect(needsCalibration(1)).toBe(true);
-    expect(needsCalibration(2)).toBe(false);
-    expect(needsCalibration(3)).toBe(false);
+    const android = [0, 1, 2, 3].map((a) => needsCalibration(a, LOWEST_RELIABLE_ACCURACY.android));
+    expect(android).toEqual([true, true, false, false]);
+    // On iOS level 2 is a heading that may be 20 to 35 degrees off.
+    const ios = [0, 1, 2, 3].map((a) => needsCalibration(a, LOWEST_RELIABLE_ACCURACY.ios));
+    expect(ios).toEqual([true, true, true, false]);
+  });
+
+  it('is not read against the screen on an iPad, or on its side on iOS', () => {
+    const upright = { isPad: false, width: 390, height: 844 };
+    const sideways = { isPad: false, width: 844, height: 390 };
+    expect(compassFollowsScreen({ os: 'ios', ...upright })).toBe(true);
+    expect(compassFollowsScreen({ os: 'ios', ...sideways })).toBe(false);
+    expect(compassFollowsScreen({ os: 'ios', ...upright, isPad: true })).toBe(false);
+    expect(compassFollowsScreen({ os: 'android', ...sideways })).toBe(true);
   });
 });
