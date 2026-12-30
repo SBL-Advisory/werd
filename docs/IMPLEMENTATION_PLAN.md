@@ -395,6 +395,16 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Choosing a city stays possible while locating, and a late position never replaces a choice
 - [ ] Phone: a real change of zone, the card at large text, TalkBack and VoiceOver
 
+### Counts, sign-off and licenses of the content (#91)
+
+- [x] A number in brackets in the source becomes the zikr's count, from a checked list
+- [x] The sign-off covers everything that ships: text, counts, lists, sources and what was left out. A production build refuses a bundle that is older or edited by hand
+- [x] The review report starts with what the owner has to decide
+- [x] No English text in the bundle, as it is not shown
+- [x] The licenses of the shipped libraries are in the app, made by `npm run licenses:build`
+- [ ] Owner: read section 0 and "To decide" of the report, decide, and sign off again. Until then no production build is made
+- [ ] Phone: the licenses screen in Arabic, and the counters of 33 and 100
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

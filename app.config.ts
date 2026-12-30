@@ -1,4 +1,5 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
 import type { ExpoConfig } from 'expo/config';
@@ -198,25 +199,85 @@ const fontPlugin: [string, Record<string, unknown>] = [
 ];
 
 /** What the release gate needs to know about the generated Azkar bundle. */
-export type ContentStatus = { placeholder: boolean; signedOff: boolean } | null;
+export type ContentStatus = {
+  placeholder: boolean;
+  signedOff: boolean;
+  /** Built from the decisions, scripts and Quran text as they are now. */
+  current: boolean;
+  /** As the build wrote it, with nothing changed since. */
+  intact: boolean;
+} | null;
 
 const BUNDLE = path.join(__dirname, 'src', 'content', 'generated', 'azkar-bundle.json');
+
+/** What the Azkar bundle is built from, besides the private sources. */
+const CONTENT_INPUTS = ['content-public/quran', 'scripts/content', 'src/content'];
+
+/**
+ * One hash over the files the Azkar bundle is built from. The build stores it
+ * in the bundle. The private sources are not here, but the sign-off in
+ * src/content names their hashes. Line endings do not count, since a checkout
+ * may change them.
+ */
+export function contentInputsHash(root = __dirname): string {
+  const hash = createHash('sha256');
+  const files = CONTENT_INPUTS.flatMap((folder) =>
+    readdirSync(path.join(root, folder), { recursive: true, encoding: 'utf8' }).map(
+      (file) => `${folder}/${file.replaceAll('\\', '/')}`,
+    ),
+  )
+    .filter(
+      (file) => /\.(ts|json|txt|xml)$/.test(file) && !file.startsWith('src/content/generated/'),
+    )
+    .sort();
+  for (const file of files) {
+    const text = readFileSync(path.join(root, file), 'latin1').replaceAll('\r\n', '\n');
+    hash.update(`${file}\n${text.length}\n`).update(text, 'latin1');
+  }
+  return hash.digest('hex');
+}
+
+/** The hash of a bundle's whole content, without the field that holds this hash. */
+export function bundleHash(bundle: object): string {
+  const content = JSON.stringify({ ...bundle, bundleSha256: undefined });
+  return createHash('sha256').update(content).digest('hex');
+}
 
 /** Reads the generated bundle's flags, or null when it has not been built. */
 export function readContentStatus(file = BUNDLE): ContentStatus {
   if (!existsSync(file)) return null;
   const bundle = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
-  return { placeholder: bundle.placeholder === true, signedOff: bundle.signedOff === true };
+  return {
+    placeholder: bundle.placeholder === true,
+    signedOff: bundle.signedOff === true,
+    current: bundle.inputsSha256 === contentInputsHash(),
+    intact: bundle.bundleSha256 === bundleHash(bundle),
+  };
 }
 
 /**
- * The release gate: a production build needs the real Azkar, reviewed and
- * signed off. Development builds show unreviewed content behind a banner.
+ * The release gate: a production build needs the real Azkar, reviewed, signed
+ * off and built from the decisions as they are now. Development builds show
+ * unreviewed content behind a banner.
  */
 export function assertReleasableContent(status: ContentStatus): void {
   if (!status) throw new Error('Release gate: the Azkar bundle has not been built.');
   if (status.placeholder) throw new Error('Release gate: the Azkar bundle is a placeholder.');
-  if (!status.signedOff) throw new Error('Release gate: the Azkar content is not signed off.');
+  if (!status.intact) {
+    throw new Error(
+      'Release gate: the Azkar bundle is not as the build wrote it. Run npm run content:release-check first.',
+    );
+  }
+  if (!status.current) {
+    throw new Error(
+      'Release gate: the Azkar bundle is out of date. Run npm run content:release-check first.',
+    );
+  }
+  if (!status.signedOff) {
+    throw new Error(
+      'Release gate: the Azkar content is not signed off. See "Signing off" in docs/CONTENT_SOURCES.md.',
+    );
+  }
 }
 
 export function buildAppConfig(

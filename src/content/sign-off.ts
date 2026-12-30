@@ -2,26 +2,21 @@ import type { SignOff } from '../../scripts/content/lib/merge';
 
 /**
  * The owner's sign-off of the content review report. It records the SHA-256 of
- * both source files as reviewed; a later change to either source voids it.
- * Release builds (npm run content:release-check) require a valid sign-off, and no
- * more open review items of any kind than it accepts. Set on the owner's
- * instruction only, never on a tool's own initiative.
+ * both source files as reviewed, how many review items of each kind were
+ * accepted as still open, and one hash of all the content approved
+ * (approvalHash): the azkar with their texts, counts, merged rows and
+ * references, the lists, the library and the open items. A change to any of
+ * them voids it.
  *
- * Signed off by the owner on 2026-12-12: the weak narrations are removed (see
- * disputed.ts) and the remaining open items are accepted as they stand.
+ * Release builds (npm run content:release-check and the gate in app.config.ts)
+ * require a valid sign-off. It is set by the owner, or on the owner's
+ * instruction, and never on a tool's own initiative. The report ends with the
+ * lines to put here; the steps are under "Signing off" in
+ * docs/CONTENT_SOURCES.md.
+ *
+ * Null: not signed off. The sign-off of 2026-12-12 covered only the number of
+ * open items. It ended when the report began to show what that review could
+ * not see (azkar removed or kept on grounds to look at again, and counts read
+ * from brackets).
  */
-export const SIGN_OFF: SignOff = {
-  hisnSha256: 'ab07896af31e4806c05a59649f372e4a1f01e8f63807a43e13d2ef93dc751bfe',
-  dorarSha256: 'f84875fb85262506520d98441ad64ee32d5131765a2b7eed57f9623afcf9d821',
-  acceptedOpenItems: {
-    'Dorar rows not confirmed as wording': 206,
-    'Hisn items with containment or uncertain matches': 72,
-    'Near-duplicate pairs not decided': 14,
-    'Dispute proposals not decided': 0,
-    'Count disagreements': 0,
-    'Automatically detected verses not reviewed': 9,
-    'Count notes that could not be read': 0,
-    '"Cited earlier" references to resolve': 9,
-    'Items without a reference': 3,
-  },
-};
+export const SIGN_OFF: SignOff = null;

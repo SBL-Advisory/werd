@@ -6,6 +6,21 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.22] - 2026-12-30
+
+### Added
+
+- The About screen shows the licenses of the open source libraries in Werd (#91)
+
+### Changed
+
+- The app no longer carries the English translations it never showed (#91)
+
+### Fixed
+
+- The tasbih after prayer and before sleep, and three other azkar, count to the number their source gives instead of finishing after one tap (#91)
+- Two azkar that were shown mostly in small text now follow your text size (#91)
+
 ## [1.1.21] - 2026-12-30
 
 ### Added

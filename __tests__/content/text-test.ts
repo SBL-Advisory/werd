@@ -2,7 +2,13 @@
  * @jest-environment node
  */
 // Tests use ordinary, non-religious Arabic sentences. No source text is used here.
-import { isCountNote, parseCount } from '../../scripts/content/lib/counts';
+import {
+  bareNumber,
+  isCountNote,
+  isLongCountNote,
+  parseCount,
+} from '../../scripts/content/lib/counts';
+import { namesBukhariOrMuslim } from '../../scripts/content/lib/disputes';
 import { normalizeArabic } from '../../scripts/content/lib/normalize';
 import { assertSegmentsRejoin, segmentText, textOf } from '../../scripts/content/lib/segments';
 import { containment, dice } from '../../scripts/content/lib/similarity';
@@ -51,6 +57,45 @@ describe('counts', () => {
     expect(isCountNote('(في الصباح)')).toBe(false);
     expect(parseCount('(كثيرا مرات)')).toBeNull();
   });
+
+  it('takes a note of at most 12 words', () => {
+    const note = (words: number) => `(${'كلمة '.repeat(words - 2)}ثلاث مرات)`;
+    expect(isCountNote(note(12))).toBe(true);
+    expect(isLongCountNote(note(12))).toBe(false);
+    expect(isCountNote(note(13))).toBe(false);
+    expect(isLongCountNote(note(13))).toBe(true);
+  });
+
+  it.each([
+    ['(ثلاثًا وثلاثين)', 33],
+    ['( أربعا )', 4],
+    ['(33)', 33],
+    ['(٣٤)', 34],
+    ['(ثلاثة أولاد)', null],
+    ['(سبعا في الصباح)', null],
+    ['()', null],
+  ])('reads the bare number in %s as %p, and never takes it for a count note', (note, expected) => {
+    expect(bareNumber(note)).toBe(expected);
+    expect(isCountNote(note)).toBe(false);
+  });
+
+  it.each([['(مئة مرة)'], ['(ثلاث مرات)'], ['(مرة واحدة)'], ['(3 مرات)']])(
+    'leaves the count note %s to the count notes',
+    (note) => {
+      expect(isCountNote(note)).toBe(true);
+      expect(bareNumber(note)).toBeNull();
+    },
+  );
+});
+
+describe('namesBukhariOrMuslim', () => {
+  it.each([['البخاري'], ['ومسلم'], ['Al-Bukhari'], ['Muslim 1/2']])(
+    'finds the name in %s',
+    (text) => expect(namesBukhariOrMuslim(text)).toBe(true),
+  );
+  it.each([['المسلمون'], ['Muslims'], ['']])('does not find it in "%s"', (text) =>
+    expect(namesBukhariOrMuslim(text)).toBe(false),
+  );
 });
 
 describe('segmentText', () => {

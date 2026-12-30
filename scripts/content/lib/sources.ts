@@ -7,7 +7,11 @@ import { parse } from 'csv-parse/sync';
 import { SOURCE_FILES, contentDir } from './paths';
 
 export type HisnRow = {
-  /** Stable ID: hisn-<chapter>-<position in chapter, from 1>. */
+  /**
+   * Stable ID: hisn-<chapter>-<position in chapter, from 1>. It is saved on the
+   * phones, so a row never changes place: see "Changing the sources" in
+   * docs/CONTENT_SOURCES.md. checkHisnIds stops the build when one did.
+   */
   id: string;
   /** 1-based position in the file. The source's own # column repeats 75, so it is not used. */
   position: number;
@@ -38,6 +42,11 @@ export type DorarRow = {
 };
 
 export type LoadedSource<T> = { file: string; sha256: string; rows: T[] };
+
+export type LoadedHisn = LoadedSource<HisnRow> & {
+  /** IDs of rows taken out: their Arabic is empty, and they only keep their place. */
+  retired: string[];
+};
 
 export function sha256(data: string | Buffer): string {
   return createHash('sha256').update(data).digest('hex');
@@ -101,6 +110,15 @@ export function parseHisn(records: Record<string, string>[]): HisnRow[] {
   });
 }
 
+/** Sets apart the rows that were taken out and only keep their place in the chapter. */
+export function splitRetired(all: HisnRow[]): { rows: HisnRow[]; retired: string[] } {
+  const isRetired = (r: HisnRow) => r.arabic.trim() === '';
+  return {
+    rows: all.filter((r) => !isRetired(r)),
+    retired: all.filter(isRetired).map((r) => r.id),
+  };
+}
+
 export function parseDorar(records: Record<string, string>[]): DorarRow[] {
   return records.map((r, index) => {
     const rowId = Number(r['row_id']);
@@ -123,11 +141,11 @@ export function parseDorar(records: Record<string, string>[]): DorarRow[] {
   });
 }
 
-export function loadHisn(dir = contentDir()): LoadedSource<HisnRow> {
+export function loadHisn(dir = contentDir()): LoadedHisn {
   const { raw, sha256: hash } = readVerified(SOURCE_FILES.hisn, dir);
   const records = parseCsv(raw);
   requireColumns(records, ['#', 'Category number', 'Arabic', 'English', 'Reference'], 'Hisn');
-  return { file: SOURCE_FILES.hisn, sha256: hash, rows: parseHisn(records) };
+  return { file: SOURCE_FILES.hisn, sha256: hash, ...splitRetired(parseHisn(records)) };
 }
 
 export function loadDorar(dir = contentDir()): LoadedSource<DorarRow> {

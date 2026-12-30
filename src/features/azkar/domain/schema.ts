@@ -31,6 +31,7 @@ export const ZikrSchema = z.object({
   segments: z.array(SegmentSchema).min(1),
   /** Repetitions read from the count note, when one can be read with certainty. */
   count: z.number().int().positive().nullable(),
+  /** Null in every bundle that ships: the translation's rights holder is not known. */
   english: z
     .object({ text: z.string().min(1), sourceId: z.string(), complete: z.boolean() })
     .nullable(),
@@ -70,6 +71,14 @@ export const AzkarBundleSchema = z.object({
   placeholder: z.boolean(),
   /** False until the content review report is signed off. Release builds require true. */
   signedOff: z.boolean(),
+  /**
+   * The hash of the decisions, scripts and Quran text the bundle was built from
+   * (contentInputsHash in app.config.ts), or null for the placeholder. A
+   * production build refuses a bundle whose hash is not the current one.
+   */
+  inputsSha256: z.string().length(64).nullable(),
+  /** The hash of the rest of the bundle (bundleHash in app.config.ts), or null for the placeholder. */
+  bundleSha256: z.string().length(64).nullable(),
   sources: z.array(z.object({ name: SourceNameSchema, file: z.string(), sha256: z.string() })),
   quran: z.object({ file: z.string(), sha256: z.string() }).nullable(),
   items: z.array(ZikrSchema),
