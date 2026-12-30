@@ -7,6 +7,8 @@ type Options = {
   value: number;
   min: number;
   max: number;
+  /** Goes on from `min` after `max`, and the other way round. */
+  wrap?: boolean;
   /** Saves a new value and resolves to whether it was saved. Saying that it was not is up to this. */
   save(value: number): Promise<boolean>;
 };
@@ -22,7 +24,7 @@ const useTargets = create<Record<string, number>>(() => ({}));
  * long saving takes: what the taps have come to by the time a save is done is saved next. If a save
  * fails, the value shown goes back to the saved one.
  */
-export function useSteppedValue({ id, value, min, max, save }: Options) {
+export function useSteppedValue({ id, value, min, max, wrap = false, save }: Options) {
   const ahead = useTargets((targets) => targets[id]);
 
   const saveAll = async () => {
@@ -37,12 +39,16 @@ export function useSteppedValue({ id, value, min, max, save }: Options) {
     }
   };
 
-  /** Moves the value by whole steps, within its limits. Returns whether it moved. */
+  /** Moves the value by whole steps, within its limits or round them. Returns whether it moved. */
   const step = (by: number): boolean => {
     // Not `ahead`: another tap can come before the next render.
     const before = target(id);
     const from = before ?? value;
-    const next = Math.max(min, Math.min(max, Math.round(from) + by));
+    const moved = Math.round(from) + by;
+    const count = max - min + 1;
+    const next = wrap
+      ? min + ((((moved - min) % count) + count) % count)
+      : Math.max(min, Math.min(max, moved));
     if (next === from) return false;
     useTargets.setState({ [id]: next });
     if (before === undefined) void saveAll();

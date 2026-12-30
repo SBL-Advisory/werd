@@ -8,6 +8,10 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { ErrorText } from '@/components/error-text';
 import { Screen } from '@/components/screen';
+import { FailureNote } from '@/features/notifications/components/failure-note';
+import { NeedsLocation } from '@/features/notifications/components/needs-location';
+import { stopAwaitingPermission } from '@/features/notifications/phone-state';
+import { useAlertState } from '@/features/notifications/use-alert-state';
 import { useNotificationActions } from '@/features/notifications/use-notification-actions';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useSettings } from '@/state/settings-store';
@@ -19,15 +23,8 @@ export default function NotificationsStep() {
   const setSetting = useSettings((s) => s.setSetting);
   const enabled = useSettings((s) => s.notifications.enabled);
   const onboarded = useSettings((s) => s.onboarded);
-  const {
-    permission,
-    refused,
-    exact,
-    failed: actionFailed,
-    turnOn,
-    allowExact,
-    openSettings,
-  } = useNotificationActions();
+  const { permission, exact, hasLocation } = useAlertState();
+  const { refused, failure, turnOn, allowExact, openSettings } = useNotificationActions();
   const [asking, setAsking] = useState(false);
   const { busy, failed, run } = useAsyncAction();
   const on = enabled && permission === 'granted';
@@ -53,6 +50,8 @@ export default function NotificationsStep() {
 
   const finish = () =>
     run(async () => {
+      // Someone who goes on without alerts no longer waits for them.
+      stopAwaitingPermission();
       await setSetting('onboarded', true);
       router.replace('/');
     });
@@ -67,6 +66,7 @@ export default function NotificationsStep() {
       {on ? (
         <Card>
           <AppText variant="heading">{t('notifications.turnedOn')}</AppText>
+          {hasLocation ? null : <NeedsLocation />}
           {exact === false ? (
             <>
               <AppText color="muted">{t('notifications.exactOff')}</AppText>
@@ -75,12 +75,14 @@ export default function NotificationsStep() {
                 kind="secondary"
                 onPress={() => void allowExact()}
               />
+              <FailureNote failure={failure} place="exact" />
             </>
           ) : null}
         </Card>
       ) : (
         <Button label={t('notifications.turnOn')} busy={asking} onPress={() => void ask()} />
       )}
+      <FailureNote failure={failure} place="top" />
 
       {refused && permission === 'askable' ? (
         <AppText color="muted">{t('notifications.denied')}</AppText>
@@ -91,12 +93,12 @@ export default function NotificationsStep() {
           <Button
             label={t('onboarding.openSystemSettings')}
             kind="secondary"
-            onPress={() => void openSettings()}
+            onPress={() => void openSettings('permission')}
           />
+          <FailureNote failure={failure} place="permission" />
         </View>
       ) : null}
 
-      {actionFailed ? <ErrorText>{t('notifications.actionFailed')}</ErrorText> : null}
       {failed ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
       <View style={styles.actions}>
         <Button

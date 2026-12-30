@@ -9,17 +9,20 @@ import android.os.Build
 import expo.modules.kotlin.activityresult.AppContextActivityResultContract
 import java.io.Serializable
 
-/** What a picker came back with. Cancelled is not the same as picking silence. */
+/** What a picker came back with. */
 sealed interface Picked {
   data object Cancelled : Picked
 
-  /** [uri] is null when the user picked "Silent" in the ringtone picker. */
-  data class Sound(val uri: Uri?) : Picked
+  data class Sound(val uri: Uri) : Picked
 }
 
 data class RingtoneRequest(val title: String, val current: String?) : Serializable
 
-/** Android's own list of notification sounds. */
+/**
+ * Android's own list of notification sounds. It has no "Silent", which Werd
+ * offers itself: the list answers with that same null when OK is pressed with
+ * nothing marked, and alerts must not turn silent by that.
+ */
 class RingtoneContract : AppContextActivityResultContract<RingtoneRequest, Picked> {
   override fun createIntent(context: Context, input: RingtoneRequest): Intent =
     Intent(RingtoneManager.ACTION_RINGTONE_PICKER)
@@ -27,20 +30,19 @@ class RingtoneContract : AppContextActivityResultContract<RingtoneRequest, Picke
       .putExtra(RingtoneManager.EXTRA_RINGTONE_TITLE, input.title)
       .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
       .putExtra(RingtoneManager.EXTRA_RINGTONE_DEFAULT_URI, DEFAULT_SOUND)
-      .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, true)
-      // Null marks "Silent" in the list.
+      .putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
       .putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, input.current?.let(Uri::parse))
 
   override fun parseResult(input: RingtoneRequest, resultCode: Int, intent: Intent?): Picked {
     if (resultCode != Activity.RESULT_OK || intent == null) return Picked.Cancelled
     val key = RingtoneManager.EXTRA_RINGTONE_PICKED_URI
-    val uri =
+    val uri: Uri? =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         intent.getParcelableExtra(key, Uri::class.java)
       } else {
         @Suppress("DEPRECATION") intent.getParcelableExtra(key)
       }
-    return Picked.Sound(uri)
+    return if (uri == null) Picked.Cancelled else Picked.Sound(uri)
   }
 }
 

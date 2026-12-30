@@ -20,6 +20,7 @@ import {
   notificationPermission,
   removeUnusedSounds,
 } from './platform';
+import { deleteDroppedFiles } from './sound-files';
 
 export type SyncInput = {
   location: UserLocation | null;
@@ -128,7 +129,10 @@ async function runSync(
   const exact = await exactTimingAllowed();
   if (!allowed || !location || !preferences.enabled) {
     const cleared = await reconcile(scheduler, [], { exact, stop });
-    if (!cleared.stopped) tellWidgets([]);
+    if (!cleared.stopped) {
+      tellWidgets([]);
+      await deleteDroppedFiles(preferences);
+    }
     return cleared;
   }
   // Keys are built at run time, so the typed i18next function is widened here.
@@ -165,11 +169,12 @@ async function runSync(
   rearmed = true;
   tellWidgets(planned.map((n) => n.fireAt.getTime()));
   // Only once no alert uses them, and a late one may. At worst an unused channel
-  // stays in the system's list.
+  // stays in the system's list, and a file until the next sync.
   if (result.late.length === 0) {
     await removeUnusedSounds(soundsIn(preferences)).catch((error: unknown) =>
       console.warn('Unused sounds could not be removed', error),
     );
+    await deleteDroppedFiles(preferences);
   }
   await dismissOldAlerts(now).catch((error: unknown) =>
     console.warn('Old alerts could not be cleared', error),

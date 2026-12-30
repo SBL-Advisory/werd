@@ -6,6 +6,25 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.25] - 2026-12-30
+
+### Added
+
+- Settings say when alerts cannot come because no location is set, or because a category is turned off or silenced in the phone's settings (#88)
+- A hint for phones that stop apps you rarely open (#88)
+
+### Changed
+
+- Reminder times step past midnight (#88)
+- Allowing notifications in the phone's settings finishes turning them on in Werd (#88)
+
+### Fixed
+
+- Your own sound file stays when you pick it again from the phone's list (#88)
+- On Android 12, an alert whose sound is gone plays the default sound instead of not coming at all (#88)
+- The test on the settings page plays the sound you chose (#88)
+- Failures show beside their button (#88)
+
 ## [1.1.24] - 2026-12-30
 
 ### Added

@@ -3,7 +3,7 @@
  */
 import { DEFAULT_NOTIFICATIONS } from '@/features/notifications/domain/preferences';
 import { channelOf, DEFAULT_SOUND, type AlertSound } from '@/features/notifications/domain/sounds';
-import type { PermissionState } from '@/features/notifications/platform';
+import type { PermissionState } from '@/features/notifications/domain/alert-state';
 import type { SyncInput } from '@/features/notifications/sync';
 import { ar } from '@/i18n/ar';
 import { en } from '@/i18n/en';

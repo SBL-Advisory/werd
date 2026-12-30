@@ -4,6 +4,7 @@ import { Linking, Platform } from 'react-native';
 
 import { WerdSounds } from '../../../modules/werd-sounds';
 
+import type { CategoryLevel, CategoryLevels, PermissionState } from './domain/alert-state';
 import { CHANNELS, soundName, type Translate } from './domain/content';
 import { isPlannedId } from './domain/plan';
 import type { NotificationScheduler } from './domain/reconcile';
@@ -18,6 +19,12 @@ export const CAN_CHOOSE_SOUND = WerdSounds?.canChoose ?? false;
  * notification on time and has neither setting.
  */
 export const HAS_TIMING_CONTROLS = Platform.OS === 'android';
+
+/**
+ * Whether the phone stops apps that are not opened for some months: Android 12
+ * and later. Hearing alerts does not count as use.
+ */
+export const STOPS_UNUSED_APPS = Platform.OS === 'android' && Platform.Version >= 31;
 
 /**
  * Most alerts scheduled at once. iOS keeps only the 64 soonest of an app: 12
@@ -135,8 +142,10 @@ export async function ensureChannels(t: Translate): Promise<void> {
   });
 }
 
-/** The words Android's settings list a sound's channel under. */
-function channelName(sound: AlertSound, t: Translate): string {
+/** The words Android's settings list a sound's channel under, or the reminders' for null. */
+export function channelName(sound: AlertSound | null, t: Translate): string {
+  if (!sound) return t('notifications.channels.reminders');
+  if (sound.kind === 'default') return t('notifications.channels.prayers');
   return t('notifications.channels.prayersWithSound', { name: soundName(sound, t) });
 }
 
@@ -179,6 +188,22 @@ export async function removeUnusedSounds(sounds: AlertSound[]): Promise<void> {
   }
 }
 
+function levelOf({ importance, sound }: Notifications.NotificationChannel): CategoryLevel {
+  if (importance === AndroidImportance.NONE) return 'off';
+  // Below the default importance Android shows an alert without a sound.
+  const low = importance === AndroidImportance.MIN || importance === AndroidImportance.LOW;
+  // The user can also take the sound away alone. The channel for silence never has one.
+  const quiet = low || sound === null;
+  return quiet ? 'quiet' : 'on';
+}
+
+/** What the user left of each notification category in Android's settings. iPhone has none. */
+export async function categoryLevels(): Promise<CategoryLevels> {
+  if (Platform.OS !== 'android') return new Map();
+  const channels = await Notifications.getNotificationChannelsAsync();
+  return new Map(channels.map((channel) => [channel.id, levelOf(channel)]));
+}
+
 /** The chosen sounds that can no longer be played, by their address. */
 export async function missingSounds(sounds: AlertSound[]): Promise<Set<string>> {
   const missing = new Set<string>();
@@ -193,13 +218,6 @@ export async function missingSounds(sounds: AlertSound[]): Promise<Set<string>> 
   }
   return missing;
 }
-
-/**
- * `askable` covers both "never asked" and "refused once": Android 13 and later
- * report both as denied with `canAskAgain`, so they cannot be told apart.
- * `blocked` means the prompt will not show again and only system settings help.
- */
-export type PermissionState = 'granted' | 'askable' | 'blocked';
 
 function permissionState(p: Notifications.NotificationPermissionsStatus): PermissionState {
   if (p.granted) return 'granted';
@@ -238,14 +256,19 @@ export async function openBatterySettings(): Promise<void> {
   await Linking.sendIntent('android.settings.IGNORE_BATTERY_OPTIMIZATION_SETTINGS');
 }
 
-/** Shows a notification now, with the sound a prayer alert would play. */
+/**
+ * Shows a notification now, with the sound a prayer alert would play. Resolves
+ * to `hidden` when the user turned its category off, so that nothing would show.
+ */
 export async function sendTestNotification(
   t: Translate,
   color: string,
   sound: AlertSound = DEFAULT_SOUND,
-): Promise<void> {
+): Promise<'shown' | 'hidden'> {
   await ensureChannels(t);
   const playable = await ensureSounds(t, [sound]);
+  const channelId = channelOf(playable(sound));
+  if ((await categoryLevels()).get(channelId) === 'off') return 'hidden';
   await Notifications.scheduleNotificationAsync({
     identifier: 'test',
     content: {
@@ -254,6 +277,7 @@ export async function sendTestNotification(
       color,
       ...SOUND,
     },
-    trigger: { channelId: channelOf(playable(sound)) },
+    trigger: { channelId },
   });
+  return 'shown';
 }

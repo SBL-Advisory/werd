@@ -1,1 +1,18 @@
-<manifest />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application>
+    <!--
+      Enabled on Android 12 and 12L alone. The receiver of expo-notifications has
+      priority -1, so this one goes before it there. After a restart no alarm is
+      left to replace, so that is up to the library's receiver, as before.
+    -->
+    <receiver
+      android:name=".AlertService"
+      android:enabled="@bool/werd_checks_alert_sounds"
+      android:exported="false">
+      <intent-filter android:priority="1">
+        <action android:name="expo.modules.notifications.NOTIFICATION_EVENT" />
+        <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>

@@ -266,6 +266,22 @@ describe('planNotifications', () => {
     }
   });
 
+  it.each([
+    // Set to half past midnight the evening before: it comes this very night.
+    [at(MARCH_10, 21, 0, RIYADH), '2026-03-11'],
+    [at(MARCH_10, 0, 10, RIYADH), '2026-03-10'],
+    [at(MARCH_10, 0, 40, RIYADH), '2026-03-11'],
+  ])('plans a reminder after midnight for its own day, from %s', (now, first) => {
+    const preferences = prefs((p) => {
+      for (const prayer of PRAYER_NAMES) p.prayers[prayer].enabled = false;
+      p.reminders.sleep = { ...p.reminders.sleep, enabled: true, clockMinutes: 30 };
+    });
+    const [next] = planNotifications({ ...base, preferences, now });
+    expect(next!.id).toBe(`reminder:sleep:${first}`);
+    expect(next!.fireAt.getTime() - now.getTime()).toBeLessThan(24 * 60 * 60_000);
+    expect(zonedParts(next!.fireAt, RIYADH)).toMatchObject({ hour: 0, minute: 30 });
+  });
+
   it('stops at the cap, keeping the soonest', () => {
     const preferences = prefs((p) => {
       p.prayers.sunrise.enabled = true;

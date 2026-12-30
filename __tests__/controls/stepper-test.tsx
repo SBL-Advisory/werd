@@ -24,13 +24,19 @@ function slowSaves() {
 
 // Each test has a setting of its own, as some never finish saving.
 let setting = 0;
-const stepper = (value: number, save: (value: number) => Promise<boolean>, max = 10) => (
+const stepper = (
+  value: number,
+  save: (value: number) => Promise<boolean>,
+  max = 10,
+  wrap = false,
+) => (
   <Stepper
     id={`setting-${setting}`}
     label="Label"
     value={value}
     min={0}
     max={max}
+    wrap={wrap}
     display={(n) => `${n} min`}
     spoken={(n) => `${n} minutes`}
     onChange={save}
@@ -89,6 +95,19 @@ describe('taps while an earlier one is being saved', () => {
     expect(button('increase').props.accessibilityState).toMatchObject({ disabled: true });
     for (let tap = 0; tap < 4; tap++) await minus();
     expect(screen.getByText('0 min')).toBeTruthy();
+  });
+
+  it('go round the limits where the values do', async () => {
+    const { save, finish } = slowSaves();
+    await render(stepper(1, save, 2, true));
+    await plus();
+    await plus();
+    expect(screen.getByText('0 min')).toBeTruthy();
+    await minus();
+    expect(screen.getByText('2 min')).toBeTruthy();
+    expect(button('increase').props.accessibilityState).toMatchObject({ disabled: false });
+    await finish(true);
+    expect(save.mock.calls).toEqual([[2]]);
   });
 
   it('go back to the saved number when a save fails', async () => {

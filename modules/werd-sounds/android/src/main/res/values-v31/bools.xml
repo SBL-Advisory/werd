@@ -1,0 +1,4 @@
+<resources>
+  <!-- Android 12 and 12L refuse an alert whose sound is gone. -->
+  <bool name="werd_checks_alert_sounds">true</bool>
+</resources>

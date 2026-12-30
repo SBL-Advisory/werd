@@ -10,6 +10,7 @@ import {
 import { useEffect, useState } from 'react';
 
 export const setNotificationChannelAsync = jest.fn(async (..._: unknown[]) => null);
+export const getNotificationChannelsAsync = jest.fn(async () => []);
 export const getExactAlarmPermissionsAsync = jest.fn(async () => ({ granted: false }));
 export const requestExactAlarmPermissionsAsync = jest.fn(async () => ({ granted: false }));
 export const scheduleNotificationAsync = jest.fn(async (_: { content: object }) => 'id');

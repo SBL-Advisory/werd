@@ -1,0 +1,4 @@
+<resources>
+  <!-- From Android 13 on the system plays its default sound for such an alert. -->
+  <bool name="werd_checks_alert_sounds">false</bool>
+</resources>

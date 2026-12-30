@@ -99,6 +99,14 @@ export const en: DeepStrings<Strings> = {
     notNow: 'Not now',
     turnedOn: 'Notifications are on',
     turnedOff: 'Notifications are off',
+    needsLocation: 'No alerts until you set your location',
+    startWithLocation:
+      'Alerts start once you set your location, which prayer times are worked out from.',
+    someLimited: 'Some notifications are off or silent in the system settings',
+    categoryOff:
+      'The category "{{name}}" is off in the system settings, so its alerts do not show.',
+    categoryQuiet:
+      'The category "{{name}}" is silent in the system settings, so its alerts make no sound.',
     denied: 'Notifications were not allowed. Try again to be asked once more.',
     blocked: 'Notifications are turned off for Werd. Allow them in the system settings.',
     prayersSection: 'Prayers',
@@ -132,6 +140,8 @@ export const en: DeepStrings<Strings> = {
       tooLarge: 'This file is larger than 20 MB. Choose a smaller one.',
       refused: 'The phone does not let alerts play this sound. Choose another.',
       failed: 'The sound could not be chosen. Try again.',
+      copying: 'Copying the file...',
+      stopCopying: 'Stop copying',
     },
     sunriseNote: 'Not a prayer, so its alert starts off.',
     openSettings: 'Opens the notification settings',
@@ -159,7 +169,7 @@ export const en: DeepStrings<Strings> = {
     },
     reliability: 'On-time delivery',
     reliabilityBody:
-      'Android may delay notifications to save battery. These settings help them arrive on time.',
+      'Android may delay notifications to save battery. These settings help them arrive on time. If the phone has a screen lock (PIN, pattern or password), none arrives after a restart until it is unlocked for the first time.',
     reliabilityBodyIos:
       'Werd schedules your alerts ahead on the phone: about 12 days of the five prayers, or 7 days with every alert on. Open it at least once a week so they keep coming.',
     permissionOn: 'Notifications are allowed.',
@@ -170,10 +180,14 @@ export const en: DeepStrings<Strings> = {
     allowExact: 'Allow exact timing',
     battery: 'If alerts still come late, exclude Werd from battery optimization.',
     openBattery: 'Open battery settings',
+    unused:
+      "If you rarely open Werd, the phone may stop it after a few months, and its alerts with it. To prevent that, turn off the option that pauses or restricts unused apps, on Werd's page in the system settings.",
+    openAppPage: "Open Werd's page in the system settings",
     scheduled: 'Scheduled notifications: {{count}}',
     test: 'Send a test notification',
     testTitle: 'Test notification',
     testBody: 'This is how Werd notifications look.',
+    testHidden: 'The test did not show, because its category is off in the system settings.',
     alertTime: 'Alert time',
     actionFailed: 'That did not work. Try again, or check Werd in the system settings.',
     alertOn: 'Alert on',
