@@ -10,6 +10,7 @@ import { NavGroup } from '@/components/nav-group';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { CalendarLink } from '@/features/calendar/components/calendar-link';
 import { LocationActions } from '@/features/location/components/location-actions';
+import { TravelCard } from '@/features/location/components/travel-card';
 import { placeLabel } from '@/features/location/place';
 import { ExactTimingNotice } from '@/features/notifications/components/exact-timing-notice';
 import { useNotificationPermission } from '@/features/notifications/use-notification-actions';
@@ -99,6 +100,7 @@ export default function PrayerScreen() {
         </View>
       </View>
 
+      <TravelCard />
       <MethodOfferCard />
       {alerts ? <ExactTimingNotice /> : null}
 

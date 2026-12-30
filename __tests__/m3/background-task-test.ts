@@ -57,6 +57,26 @@ async function databaseAt(version: number) {
   return mockApp.db;
 }
 
+/** The database version of 1.1.9, the first version with alerts in the store. */
+const RELEASED_VERSION = 4;
+
+/** The location as that version saved it, without the columns added since. */
+function saveOldLocation(db: Database) {
+  return db.runAsync(
+    `INSERT INTO user_location (id, latitude, longitude, city_id, country_code, display_name,
+       display_name_ar, time_zone, source, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, '2026-12-01T00:00:00Z')`,
+    CAIRO.latitude,
+    CAIRO.longitude,
+    CAIRO.cityId,
+    CAIRO.countryCode,
+    CAIRO.displayName,
+    CAIRO.displayNameAr,
+    CAIRO.timeZone,
+    CAIRO.source,
+  );
+}
+
 let warn: jest.SpyInstance;
 beforeEach(() => {
   mockApp.syncNotifications.mockReset().mockResolvedValue(undefined);
@@ -68,20 +88,22 @@ afterEach(() => jest.restoreAllMocks());
 describe('the background top-up', () => {
   it.each([
     ['at the latest version', LATEST_VERSION],
-    ['before the first start after an update with a migration', LATEST_VERSION - 1],
+    ['before the first start after an update from version 1.1.9', RELEASED_VERSION],
   ])('plans the alerts and the widgets %s', async (_, version) => {
     const db = await databaseAt(version);
-    await saveLocation(db, CAIRO);
+    if (version === LATEST_VERSION) await saveLocation(db, CAIRO);
+    else await saveOldLocation(db);
     await saveAppSetting(db, 'onboarded', true);
     await saveAppSetting(db, 'language', 'en');
     await saveAppSetting(db, 'hijriAdjustment', 1);
     expect(await topUp()).toBe(BackgroundTask.BackgroundTaskResult.Success);
+    const location = expect.objectContaining(CAIRO);
     const calculation = expect.objectContaining({ methodId: 'Egyptian' });
     expect(mockApp.syncNotifications).toHaveBeenCalledWith(
-      expect.objectContaining({ location: CAIRO, calculation, language: 'en' }),
+      expect.objectContaining({ location, calculation, language: 'en' }),
     );
     expect(mockApp.syncWidgets).toHaveBeenCalledWith(
-      expect.objectContaining({ location: CAIRO, calculation, hijriAdjustment: 1 }),
+      expect.objectContaining({ location, calculation, hijriAdjustment: 1 }),
     );
     expect(await currentVersion(db)).toBe(LATEST_VERSION);
     expect(mockApp.db.closeAsync).toHaveBeenCalledTimes(1);

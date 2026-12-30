@@ -6,6 +6,25 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.21] - 2026-12-30
+
+### Added
+
+- Werd asks whether you are somewhere else when your phone's time zone changes (#85)
+- Settings can show your city's times in the phone's time zone when only the hours are wrong (#85)
+
+### Changed
+
+- You can set your location directly on Home and Qibla (#85)
+- You can choose a city while Werd is finding your location (#85)
+
+### Fixed
+
+- A position found late no longer replaces the city you chose (#85)
+- The message that location was not allowed goes away once a place is saved (#85)
+- Near some borders, times are no longer an hour off after the clocks change (#85)
+- Screen readers now announce the saved location, the answer about notifications, and failed saves (#85)
+
 ## [1.1.20] - 2026-12-30
 
 ### Added

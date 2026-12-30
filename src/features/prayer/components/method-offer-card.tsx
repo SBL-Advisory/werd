@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { ErrorText } from '@/components/error-text';
 import { placeLabel } from '@/features/location/place';
+import { useZoneToAskAbout } from '@/features/location/use-phone-zone';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { inTurn } from '@/state/save-in-turn';
 import { useSettings } from '@/state/settings-store';
@@ -17,7 +19,8 @@ import { countryMethod } from '../domain/methods';
  * location's country. It may have been a guess made before the location was
  * known, or the user may have moved. A saved method is never changed without
  * this answer. Shown on Home and Prayer, and an answer on one removes both.
- * Shows nothing when there is nothing to ask.
+ * Shows nothing when there is nothing to ask, or while it is not known whether
+ * the place still holds: `TravelCard` asks that first, and the method depends on it.
  */
 export function MethodOfferCard() {
   const { t } = useTranslation();
@@ -27,6 +30,7 @@ export function MethodOfferCard() {
   const keptMethods = useSettings((s) => s.keptMethods);
   const setSetting = useSettings((s) => s.setSetting);
   const setCalculation = useSettings((s) => s.setCalculation);
+  const placeInDoubt = useZoneToAskAbout() !== null;
   const { busy, failed, run } = useAsyncAction();
 
   const countryCode = location?.countryCode;
@@ -36,7 +40,7 @@ export function MethodOfferCard() {
     countryMethod(deviceRegion()),
     keptMethods,
   );
-  if (!offer || !calculation || !location || !countryCode) return null;
+  if (placeInDoubt || !offer || !calculation || !location || !countryCode) return null;
 
   const adjusted = Object.values(calculation.adjustmentsMinutes).some((minutes) => minutes !== 0);
   const names = {
@@ -80,7 +84,7 @@ export function MethodOfferCard() {
         disabled={busy}
         onPress={() => void keep()}
       />
-      {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
+      {failed ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
     </Card>
   );
 }

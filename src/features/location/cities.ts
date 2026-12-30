@@ -92,13 +92,17 @@ export function distanceKm(lat1: number, lon1: number, lat2: number, lon2: numbe
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
 }
 
+/** The nearest city, or the nearest of those in the zones that `inZone` accepts. */
 export function nearestCity(
   latitude: number,
   longitude: number,
+  inZone: (timeZone: string) => boolean = () => true,
 ): { city: City; km: number } | null {
+  const accepted = load().zones.map(inZone);
   let best: CityRow | null = null;
   let bestKm = Infinity;
   for (const row of load().cities) {
+    if (!accepted[row[7]]) continue;
     const km = distanceKm(latitude, longitude, row[4], row[5]);
     if (km < bestKm) {
       best = row;

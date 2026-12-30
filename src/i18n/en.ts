@@ -35,6 +35,20 @@ export const en: DeepStrings<Strings> = {
     changeGeneral: 'Use the {{suggested}} method',
     keep: 'Keep the current method',
   },
+  travel: {
+    title: 'Are you somewhere else now?',
+    body: "The phone's time zone has changed to {{zone}}. The prayer times, their alerts and the Qibla are still those of {{place}}.",
+    keep: 'Keep the saved place',
+    short: 'Somewhere else now?',
+    wrongClock: "If you only corrected the phone's clock, see the location in Settings.",
+    ownZoneTitle: "Use the city's own time again?",
+    ownZoneBody:
+      'The phone is on {{zone}}, the time zone of {{place}}, but Werd still shows its times in {{shown}}.',
+    useOwnZone: "Use the city's own time zone",
+    phoneZoneBody:
+      "Not for a journey: if you are in {{place}} and only its hours are wrong, show its times in the phone's time zone, {{zone}}.",
+    usePhoneZone: "Use the phone's time zone",
+  },
   prayers: {
     fajr: 'Fajr',
     sunrise: 'Sunrise',
@@ -51,6 +65,8 @@ export const en: DeepStrings<Strings> = {
     smallPlaces:
       'Small places are not in the list. Choose the nearest larger town, or use the device location.',
     timeZone: 'Time zone: {{zone}}',
+    wrongHours:
+      "If the hours are wrong, correct the time zone in the phone's settings, and leave its clock alone: moving the clock makes the alerts come at the wrong time.",
     credit: 'City data from GeoNames, licensed CC BY 4.0.',
   },
   prayerSettings: {
@@ -83,7 +99,7 @@ export const en: DeepStrings<Strings> = {
     notNow: 'Not now',
     turnedOn: 'Notifications are on',
     turnedOff: 'Notifications are off',
-    denied: 'Notifications were not allowed. You can allow them later in Settings.',
+    denied: 'Notifications were not allowed. Try again to be asked once more.',
     blocked: 'Notifications are turned off for Werd. Allow them in the system settings.',
     prayersSection: 'Prayers',
     prayersBody: 'Choose the prayers, and move each alert earlier or later in minutes.',
@@ -348,6 +364,7 @@ export const en: DeepStrings<Strings> = {
     nearFailed:
       'Werd could not find your position closely enough for the Qibla here. Check that location is on in your phone and that Werd may use the precise one, move near a window or outside, then try again.',
     approximate: 'Approximate direction',
+    fromPlace: 'The direction from {{place}}',
     maybeAhead: 'The Qibla may be ahead of you',
     noLocationBody:
       'The Qibla direction is worked out from where you are. Use the device location or choose your city.',
@@ -367,8 +384,11 @@ export const en: DeepStrings<Strings> = {
     locating: 'Finding your location...',
     locationSaved: 'Location saved',
     locationDenied:
-      'Location access was not allowed. You can continue and set it later in Settings.',
-    locationFailed: 'Your location could not be found. Turn on location services and try again.',
+      'Location access was not allowed. Try again to be asked once more, or choose your city.',
+    locationFailed:
+      'Your location could not be found. Move near a window or outside and try again, or choose your city.',
+    locationServicesOff:
+      'Location is switched off on this phone. Turn it on and try again, or choose your city.',
     locationBlocked:
       'Location access is turned off for Werd. Allow it in the system settings, then try again.',
     openSystemSettings: 'Open system settings',

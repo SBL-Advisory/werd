@@ -1,5 +1,4 @@
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
 import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AccessibilityInfo, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -8,7 +7,10 @@ import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { Screen, TAB_EDGES } from '@/components/screen';
+import { LocationActions } from '@/features/location/components/location-actions';
+import { TravelCard } from '@/features/location/components/travel-card';
 import { placeLabel } from '@/features/location/place';
+import { useIsPlaceInDoubt } from '@/features/location/use-phone-zone';
 import { CompassDial } from '@/features/qibla/components/compass-dial';
 import { ALIGNED_DEGREES, compassFollowsScreen, turnTo } from '@/features/qibla/domain/compass';
 import { decimalYear, magneticDeclination } from '@/features/qibla/domain/declination';
@@ -22,6 +24,7 @@ import { useHeading } from '@/features/qibla/use-heading';
 import { useLocationAccess } from '@/features/qibla/use-location-access';
 import { usePhonePosition } from '@/features/qibla/use-phone-position';
 import { useAppReturns } from '@/hooks/use-app-returns';
+import { useSpokenOnIos } from '@/hooks/use-spoken-on-ios';
 import { arabicNumerals, signedNumber } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
 import type { UserLocation } from '@/state/settings-types';
@@ -62,15 +65,6 @@ function useSpokenDirection(kind: string | null, direction: string, doubt: strin
   }, [kind, doubt]);
 }
 
-/** Reads a message aloud on iOS when it appears. Android does it by the live region. */
-function useSpokenOnIos(message: string | null) {
-  useEffect(() => {
-    if (Platform.OS === 'ios' && message !== null) {
-      AccessibilityInfo.announceForAccessibility(message);
-    }
-  }, [message]);
-}
-
 /** Whether the compass can be read against the top of the screen on this device. */
 function useCompassFollowsScreen(): boolean {
   const { width, height } = useWindowDimensions();
@@ -99,6 +93,7 @@ function useQiblaFrom(location: UserLocation | null, phone: PhonePosition | null
       // Null where no direction can be given.
       bearing: trust === 'unknown' ? null : qiblaBearing(latitude, longitude),
       sure: trust === 'sure',
+      saved: latitude === location.latitude && longitude === location.longitude,
       distanceKm: distanceToKaabaKm(latitude, longitude),
       declination: magneticDeclination(latitude, longitude, decimalYear(new Date())),
     };
@@ -138,10 +133,13 @@ export default function QiblaScreen() {
   const live = heading !== null && bearing !== null;
   const calibrate = live && compass.calibrate;
   const rough = from !== null && !from.sure;
+  // The user may be far from the saved place, where its direction is a wrong one,
+  // also after an answer that the place stays, or for a city saved from afar.
+  const elsewhere = useIsPlaceInDoubt() && from !== null && from.saved;
   const turn = live ? turnTo(heading, bearing) : 0;
   const ahead = Math.abs(turn) <= ALIGNED_DEGREES;
   // Only a compass and a position that can both be relied on say "facing".
-  const aligned = live && ahead && !calibrate && !rough;
+  const aligned = live && ahead && !calibrate && !rough && !elsewhere;
   const kind = !live ? null : aligned ? 'facing' : ahead ? 'ahead' : turn > 0 ? 'right' : 'left';
   const degrees = inDegrees(bearing ?? 0);
   const direction =
@@ -155,7 +153,15 @@ export default function QiblaScreen() {
               degrees: inDegrees(Math.abs(turn)),
             });
   // What keeps the direction from being relied on, said before it.
-  const doubt = calibrate ? t('qibla.calibrate') : rough ? t('qibla.approximate') : null;
+  const placeDoubt =
+    elsewhere && location
+      ? t('qibla.fromPlace', { place: placeLabel(location, language) })
+      : rough
+        ? t('qibla.approximate')
+        : null;
+  // Both are said: calibrating the compass does not bring the place back.
+  const doubts = [calibrate ? t('qibla.calibrate') : null, placeDoubt].filter((d) => d !== null);
+  const doubt = doubts.length > 0 ? doubts.join('\n') : null;
   useSpokenDirection(kind, direction, doubt);
   const positionFailed = access === 'granted' && rough && phone.overdue;
   useSpokenOnIos(positionFailed ? t('qibla.nearFailed') : null);
@@ -167,7 +173,7 @@ export default function QiblaScreen() {
           {t('qibla.title')}
         </AppText>
         <AppText color="muted">{t('qibla.noLocationBody')}</AppText>
-        <Button label={t('prayer.noLocationTitle')} onPress={() => router.navigate('/settings')} />
+        <LocationActions />
       </Screen>
     );
   }
@@ -182,6 +188,8 @@ export default function QiblaScreen() {
         </AppText>
         <AppText color="muted">{placeLabel(location, language)}</AppText>
       </View>
+
+      <TravelCard folded />
 
       {/* What is missing comes before the dial, where it is seen without scrolling. */}
       {access === 'askable' && (nearKaaba || compassNeedsAccess) ? (
@@ -230,9 +238,7 @@ export default function QiblaScreen() {
               degrees={degrees}
               aligned={aligned}
               label={t('qibla.dial', {
-                direction: [rough ? t('qibla.approximate') : null, t('qibla.bearing', { degrees })]
-                  .filter(Boolean)
-                  .join(': '),
+                direction: [placeDoubt, t('qibla.bearing', { degrees })].filter(Boolean).join(': '),
               })}
             />
           </View>

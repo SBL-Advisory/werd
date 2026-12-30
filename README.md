@@ -105,6 +105,8 @@ npm run cities:build -- --cities=path/to/cities15000.txt --alternates=path/to/al
 
 Then read the diff of `src/features/location/data/cities.json`: anyone can edit GeoNames, and a new row can have a wrong population or position. Those go in `scripts/cities/corrections.ts`, Arabic names that are missing or wrong in `scripts/cities/arabic-names.ts`, and other spellings people type in `scripts/cities/search-names.ts`. The build stops when one of these tables names a city that is no longer in the list.
 
+The table of time zone names, `src/features/location/data/zones.json`, is built from `zone.tab`, `backward` and `version` of https://data.iana.org/time-zones/tzdb/ with `npm run zones:build -- --from=path/to/folder`.
+
 Third-party data and its licenses are listed in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
 
 ### Windows

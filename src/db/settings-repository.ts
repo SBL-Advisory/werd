@@ -1,4 +1,5 @@
 import { deviceTimeZone } from '@/features/location/device-location';
+import { phoneZoneOfOldSave } from '@/features/location/phone-zone';
 import { usableTimeZone } from '@/features/location/place';
 import { normalizePreferences } from '@/features/notifications/domain/preferences';
 import { deviceRegion } from '@/features/prayer/domain/default-calculation';
@@ -8,6 +9,7 @@ import {
   suggestedMethod,
 } from '@/features/prayer/domain/methods';
 import { PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
+import { isValidTimeZone } from '@/features/prayer/domain/zoned-date';
 import { deviceLanguage } from '@/i18n/device-language';
 import type { AppSettings, CalculationSettings, UserLocation } from '@/state/settings-types';
 import { DEFAULT_SETTINGS, LANGUAGES } from '@/state/settings-types';
@@ -43,7 +45,10 @@ function readSetting(key: SettingKey, value: unknown): unknown {
     case 'language':
       return known(LANGUAGES, value, 'language');
     case 'keptMethods':
+    case 'keptNearbyZones':
       return Array.isArray(value) ? value.filter((v) => typeof v === 'string') : undefined;
+    case 'keptInZone':
+      return typeof value === 'string' ? value : null;
     default:
       return value;
   }
@@ -91,7 +96,9 @@ type LocationRow = {
   display_name: string;
   display_name_ar: string | null;
   time_zone: string;
+  phone_time_zone: string | null;
   source: 'device' | 'manual';
+  updated_at: string;
 };
 
 function readTimeZone(stored: string): string {
@@ -102,21 +109,33 @@ function readTimeZone(stored: string): string {
 
 export async function loadLocation(db: Database): Promise<UserLocation | null> {
   const row = await db.getFirstAsync<LocationRow>(
-    `SELECT latitude, longitude, city_id, country_code, display_name, display_name_ar, time_zone, source
+    `SELECT latitude, longitude, city_id, country_code, display_name, display_name_ar, time_zone,
+       phone_time_zone, source, updated_at
      FROM user_location WHERE id = 1`,
   );
-  return row
-    ? {
-        latitude: row.latitude,
-        longitude: row.longitude,
-        cityId: row.city_id,
-        countryCode: row.country_code,
-        displayName: row.display_name,
-        displayNameAr: row.display_name_ar,
-        timeZone: readTimeZone(row.time_zone),
-        source: row.source,
-      }
-    : null;
+  if (!row) return null;
+  const location: UserLocation = {
+    latitude: row.latitude,
+    longitude: row.longitude,
+    cityId: row.city_id,
+    countryCode: row.country_code,
+    displayName: row.display_name,
+    displayNameAr: row.display_name_ar,
+    timeZone: readTimeZone(row.time_zone),
+    source: row.source,
+  };
+  const phoneZone = row.phone_time_zone;
+  return {
+    ...location,
+    phoneTimeZone:
+      phoneZone !== null && isValidTimeZone(phoneZone)
+        ? phoneZone
+        : phoneZoneOfOldSave(location, new Date(row.updated_at), deviceTimeZone()),
+  };
+}
+
+export async function savePhoneZone(db: Database, phoneZone: string): Promise<void> {
+  await db.runAsync('UPDATE user_location SET phone_time_zone = ? WHERE id = 1', phoneZone);
 }
 
 export async function saveLocation(
@@ -126,12 +145,13 @@ export async function saveLocation(
 ): Promise<void> {
   await db.runAsync(
     `INSERT INTO user_location (id, latitude, longitude, city_id, country_code, display_name,
-       display_name_ar, time_zone, source, updated_at)
-     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       display_name_ar, time_zone, phone_time_zone, source, updated_at)
+     VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(id) DO UPDATE SET latitude = excluded.latitude, longitude = excluded.longitude,
        city_id = excluded.city_id, country_code = excluded.country_code,
        display_name = excluded.display_name, display_name_ar = excluded.display_name_ar,
-       time_zone = excluded.time_zone, source = excluded.source, updated_at = excluded.updated_at`,
+       time_zone = excluded.time_zone, phone_time_zone = excluded.phone_time_zone,
+       source = excluded.source, updated_at = excluded.updated_at`,
     location.latitude,
     location.longitude,
     location.cityId,
@@ -139,6 +159,7 @@ export async function saveLocation(
     location.displayName,
     location.displayNameAr,
     location.timeZone,
+    location.phoneTimeZone ?? null,
     location.source,
     now.toISOString(),
   );

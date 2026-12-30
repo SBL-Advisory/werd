@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { ErrorText } from '@/components/error-text';
 import { Screen } from '@/components/screen';
 import { useNotificationActions } from '@/features/notifications/use-notification-actions';
 import { useAsyncAction } from '@/hooks/use-async-action';
@@ -95,8 +96,8 @@ export default function NotificationsStep() {
         </View>
       ) : null}
 
-      {actionFailed ? <AppText color="danger">{t('notifications.actionFailed')}</AppText> : null}
-      {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
+      {actionFailed ? <ErrorText>{t('notifications.actionFailed')}</ErrorText> : null}
+      {failed ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
       <View style={styles.actions}>
         <Button
           label={enabled ? t('onboarding.finish') : t('notifications.notNow')}

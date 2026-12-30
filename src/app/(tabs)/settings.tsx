@@ -9,6 +9,7 @@ import { Screen, TAB_EDGES } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Segmented } from '@/components/segmented';
 import { LocationActions } from '@/features/location/components/location-actions';
+import { PhoneZoneChoice } from '@/features/location/components/phone-zone-choice';
 import { placeLabel } from '@/features/location/place';
 import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
 import { applyDirection } from '@/i18n/direction';
@@ -144,6 +145,14 @@ export default function SettingsScreen() {
             )}
           </View>
           <LocationActions primary={location ? 'city' : 'device'} />
+          {location ? (
+            <View style={styles.choice}>
+              <AppText variant="small" color="muted">
+                {t('location.wrongHours')}
+              </AppText>
+              <PhoneZoneChoice />
+            </View>
+          ) : null}
           <AppText variant="label" color="muted">
             {t('location.credit')}
           </AppText>

@@ -13,6 +13,7 @@ import {
   searchCities,
 } from '@/features/location/cities';
 import {
+  coordinatesLabel,
   cityDetails,
   locationAtPosition,
   locationOfCity,
@@ -320,13 +321,82 @@ describe('places', () => {
       displayName: '47.250° N, 68.590° W',
       displayNameAr: '\u206647.250°\u2069 ش، \u206668.590°\u2069 غ',
       timeZone: 'America/New_York',
+      phoneTimeZone: 'America/New_York',
       source: 'device',
     });
-    // Valencia de Alcantara, Spain: the nearest is Portalegre, Portugal.
-    expect(locationAtPosition(39.41, -7.24, 'Europe/Madrid', now)).toMatchObject({
-      cityId: null,
-      timeZone: 'Europe/Madrid',
+  });
+
+  describe('near a border', () => {
+    const july = new Date('2027-07-01T12:00:00Z');
+    const december = new Date('2027-12-01T12:00:00Z');
+
+    it.each([
+      // [place, latitude, longitude, the phone's zone, country]; the nearest city is
+      // Warwick in Queensland, one in Turkey, and Portalegre in Portugal.
+      ['Tenterfield', -29.05, 152.02, 'Australia/Sydney', 'AU'],
+      ['Soufli', 41.19, 26.3, 'Europe/Athens', 'GR'],
+      ['Valencia de Alcantara', 39.41, -7.24, 'Europe/Madrid', 'ES'],
+    ])('%s takes a city of the phone zone in every season', (_, lat, lon, phone, country) => {
+      for (const day of [july, december]) {
+        expect(locationAtPosition(lat, lon, phone, day)).toMatchObject({
+          cityId: expect.any(Number),
+          countryCode: country,
+          timeZone: phone,
+        });
+      }
     });
+
+    it.each([
+      // [place, latitude, longitude, the phone's zone]; the only city of that zone in reach is
+      // Madaba in Jordan, Sharm el Sheikh in Egypt, and one in Greece.
+      ['Jerusalem', 31.778, 35.235, 'Asia/Amman'],
+      ['Duba in Saudi Arabia', 27.35, 35.69, 'Africa/Cairo'],
+      ['Edirne in Turkey', 41.67, 26.56, 'Europe/Athens'],
+      // The nearest city is Eilat, and none of Egypt is within 150 km.
+      ['Taba in Egypt', 29.49, 34.89, 'Africa/Cairo'],
+    ])('%s names no country when the phone is on the other side', (_, lat, lon, phone) => {
+      for (const day of [july, december]) {
+        expect(locationAtPosition(lat, lon, phone, day)).toMatchObject({
+          cityId: null,
+          countryCode: null,
+          displayName: coordinatesLabel(lat, lon, 'en'),
+          timeZone: phone,
+        });
+      }
+    });
+
+    it('takes the nearest city for a phone whose offset was set by hand', () => {
+      expect(locationAtPosition(31.778, 35.235, 'Etc/GMT-3', december)).toMatchObject({
+        cityId: expect.any(Number),
+        timeZone: 'Asia/Jerusalem',
+      });
+    });
+
+    it('takes the nearest city where the clocks are the same all year', () => {
+      // Kehl in Germany, with a phone still on the time of Strasbourg across the Rhine.
+      expect(locationAtPosition(48.57, 7.82, 'Europe/Paris', july)).toMatchObject({
+        countryCode: 'DE',
+        timeZone: 'Europe/Berlin',
+      });
+    });
+
+    it('knows a zone of the phone under its older name', () => {
+      // Raxaul in India, on the border with Nepal, a quarter of an hour ahead.
+      for (const phone of ['Asia/Calcutta', 'Asia/Kolkata']) {
+        expect(locationAtPosition(26.98, 84.85, phone, july).countryCode).toBe('IN');
+      }
+    });
+  });
+
+  it('is Medina for a phone on Cairo time while the clocks agree', () => {
+    const at = (day: string) => locationAtPosition(24.47, 39.6, 'Africa/Cairo', new Date(day));
+    expect(at('2027-07-01')).toMatchObject({
+      countryCode: 'SA',
+      timeZone: 'Asia/Riyadh',
+      phoneTimeZone: 'Africa/Cairo',
+    });
+    // An hour apart in winter: only the phone's zone can be trusted, until it changes.
+    expect(at('2027-12-01')).toMatchObject({ cityId: null, timeZone: 'Africa/Cairo' });
   });
 
   it('fall back to the phone zone when a city zone is unknown to the phone', () => {

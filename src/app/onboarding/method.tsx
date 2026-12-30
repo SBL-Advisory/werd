@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { ErrorText } from '@/components/error-text';
 import { MethodPicker } from '@/components/method-picker';
 import { OptionRow } from '@/components/option-row';
 import { Screen } from '@/components/screen';
@@ -55,7 +56,7 @@ export default function MethodStep() {
           onPress={() => setPicked({ ...picked, asrMethod: asr })}
         />
       ))}
-      {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
+      {failed ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
       <Button label={t('onboarding.continue')} busy={busy} onPress={() => void next()} />
     </Screen>
   );

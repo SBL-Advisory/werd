@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
+import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { space } from '@/theme/theme';
 
@@ -16,7 +17,7 @@ type Props = {
 export function LocationActions({ primary = 'device' }: Props) {
   const { t } = useTranslation();
   const router = useRouter();
-  const { status, locate } = useDeviceLocate();
+  const { status, locate, cancel } = useDeviceLocate();
   const locating = status === 'locating';
 
   return (
@@ -30,9 +31,12 @@ export function LocationActions({ primary = 'device' }: Props) {
       <Button
         label={t('location.chooseCity')}
         kind={primary === 'city' ? 'primary' : 'secondary'}
-        disabled={locating}
-        onPress={() => router.push('/location-search')}
+        onPress={() => {
+          cancel();
+          router.push('/location-search');
+        }}
       />
+      {locating ? <AppText color="muted">{t('onboarding.locating')}</AppText> : null}
       <LocateMessage status={status} />
     </View>
   );

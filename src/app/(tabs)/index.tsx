@@ -1,13 +1,13 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Button } from '@/components/button';
 import { Rosette } from '@/components/rosette';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { HomeAzkarCard } from '@/features/azkar/components/home-azkar-card';
 import { CalendarLink } from '@/features/calendar/components/calendar-link';
+import { LocationActions } from '@/features/location/components/location-actions';
+import { TravelCard } from '@/features/location/components/travel-card';
 import { deviceTimeZone } from '@/features/location/device-location';
 import { placeLabel } from '@/features/location/place';
 import { DayRing } from '@/features/prayer/components/day-ring';
@@ -41,6 +41,8 @@ export default function HomeScreen() {
         <CalendarLink date={today} />
       </View>
 
+      <TravelCard />
+
       {location && day ? (
         <View>
           <DayRing day={day} now={now} timeZone={location.timeZone} />
@@ -51,10 +53,7 @@ export default function HomeScreen() {
       ) : (
         <View style={styles.noLocation}>
           <AppText color="muted">{t('prayer.noLocationBody')}</AppText>
-          <Button
-            label={t('prayer.noLocationTitle')}
-            onPress={() => router.navigate('/settings')}
-          />
+          <LocationActions />
         </View>
       )}
 

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { ErrorText } from '@/components/error-text';
 import { LinkRow } from '@/components/link-row';
 import { NavGroup } from '@/components/nav-group';
 import { OptionRow } from '@/components/option-row';
@@ -105,9 +106,7 @@ export default function NotificationSettings() {
         {actions.permission === 'blocked' ? (
           <AppText color="muted">{t('notifications.blocked')}</AppText>
         ) : null}
-        {actions.failed ? (
-          <AppText color="danger">{t('notifications.actionFailed')}</AppText>
-        ) : null}
+        {actions.failed ? <ErrorText>{t('notifications.actionFailed')}</ErrorText> : null}
       </Section>
 
       {preferences.enabled ? (
