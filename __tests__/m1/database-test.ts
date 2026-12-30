@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { LATEST_VERSION, MIGRATIONS, currentVersion, migrate } from '@/db/migrations';
+import { LATEST_VERSION, MIGRATIONS, currentVersion, migrate, migrateOnce } from '@/db/migrations';
 import {
   loadAppSettings,
   loadCalculation,
@@ -93,6 +93,38 @@ describe('migrations', () => {
       "SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'partial'",
     );
     expect(partial).toBeNull();
+  });
+});
+
+describe('migrateOnce', () => {
+  /** Real databases answer later, which lets two migrations run into each other. */
+  function slow(db: ReturnType<typeof memoryDatabase>) {
+    const wait = () => new Promise((resolve) => setImmediate(resolve));
+    const { execAsync, getFirstAsync } = db;
+    db.execAsync = (sql) => wait().then(() => execAsync(sql));
+    db.getFirstAsync = (sql, ...params) =>
+      wait().then(() => getFirstAsync(sql, ...params)) as never;
+    return db;
+  }
+
+  it('lets the app and the background task ask at the same time', async () => {
+    const db = slow(memoryDatabase());
+    expect(await Promise.all([migrateOnce(db), migrateOnce(db)])).toEqual([
+      LATEST_VERSION,
+      LATEST_VERSION,
+    ]);
+  });
+
+  it('tries again after a failure', async () => {
+    const db = memoryDatabase();
+    const { execAsync } = db;
+    db.execAsync = async () => {
+      throw new Error('disk full');
+    };
+    const failing = migrateOnce(db);
+    await expect(failing).rejects.toThrow('disk full');
+    db.execAsync = execAsync;
+    expect(await migrateOnce(db)).toBe(LATEST_VERSION);
   });
 });
 

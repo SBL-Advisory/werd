@@ -48,6 +48,12 @@ describe('buildAppConfig', () => {
     expect(ios?.privacyManifests?.NSPrivacyTracking).toBe(false);
   });
 
+  it('may send time sensitive notifications on iPhone, and no pushes', () => {
+    expect(buildAppConfig(undefined).ios?.entitlements).toEqual({
+      'com.apple.developer.usernotifications.time-sensitive': true,
+    });
+  });
+
   it("tints notifications in the app's cobalt", () => {
     const plugins = buildAppConfig(undefined).plugins ?? [];
     const notifications = plugins.find((p) => Array.isArray(p) && p[0] === 'expo-notifications');

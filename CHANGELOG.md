@@ -6,6 +6,20 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.18] - 2026-12-30
+
+### Changed
+
+- Prayer alerts and the prayer widgets now keep going for 30 days without opening Werd, even offline (#83)
+- Tapping an alert closes screens left open, so Back no longer repeats old ones (#83)
+- On iPhone, prayer alerts can come through a Focus that allows time sensitive notifications (#83)
+
+### Fixed
+
+- New prayer alerts no longer stop when old ones are left uncleared (#83)
+- An alert that Android delivers late is no longer lost when you open Werd before it arrives (#83)
+- Alerts and widgets stay up to date after an app update, even before you open Werd (#83)
+
 ## [1.1.17] - 2026-12-30
 
 ### Fixed

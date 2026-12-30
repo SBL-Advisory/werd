@@ -6,15 +6,17 @@ import type { AppColor } from '@/theme/app-color';
 import { WerdWidgets } from '../../../modules/werd-widgets';
 
 import { notificationColor, requestFor, type Translate } from './domain/content';
-import { planNotifications } from './domain/plan';
+import { justDue, planNotifications } from './domain/plan';
 import type { NotificationPreferences } from './domain/preferences';
 import { reconcile, type NotificationScheduler, type ReconcileResult } from './domain/reconcile';
 import { playedSound, soundsIn } from './domain/sounds';
 import {
+  dismissOldAlerts,
   ensureChannels,
   ensureSounds,
   exactTimingAllowed,
   expoScheduler,
+  MAX_SCHEDULED,
   notificationPermission,
   removeUnusedSounds,
 } from './platform';
@@ -30,10 +32,24 @@ export type SyncInput = {
 
 let queue: Promise<unknown> = Promise.resolve();
 
+type Sync = {
+  input: SyncInput;
+  scheduler: NotificationScheduler;
+  started: boolean;
+  /** Finishes once the phone has these settings, or newer ones. */
+  run: Promise<ReconcileResult>;
+  /** The sync right after this one, with newer settings. */
+  next: Sync | null;
+};
+
+/** The sync asked for last, unless an action was asked for after it. */
+let last: Sync | null = null;
+
 /**
  * Whether this process has set every alarm again. The first sync in each
  * process does, since a force-stop (which some phones do when the app is
  * swiped away) drops the alarms while the scheduler's record keeps them.
+ * It costs no storage: Android writes the record's file only when it changes.
  */
 let rearmed = false;
 
@@ -48,15 +64,34 @@ export function onSynced(listener: () => void): () => void {
 /**
  * Brings the scheduled notifications in line with the settings. Runs one at a
  * time: a launch, a return to the foreground and a settings change can all ask
- * at once, and each must see the result of the one before.
+ * at once, and each must see the result of the one before. Only the last of
+ * several quick changes counts: a sync that is still waiting takes the newest
+ * settings, and one that is running stops and leaves the rest to it.
  */
 export function syncNotifications(
   input: SyncInput,
   scheduler: NotificationScheduler = expoScheduler,
 ): Promise<ReconcileResult> {
-  const run = queue.then(() => runSync(input, scheduler));
-  queue = run.catch(() => undefined).then(() => listeners.forEach((listener) => listener()));
-  return run;
+  const previous = last?.scheduler === scheduler ? last : null;
+  if (previous && !previous.started) {
+    previous.input = input;
+    return previous.run;
+  }
+  const own = queue.then(() => {
+    sync.started = true;
+    return runSync(sync.input, scheduler, () => sync.next !== null);
+  });
+  queue = own.catch(() => undefined).then(() => listeners.forEach((listener) => listener()));
+  const sync: Sync = {
+    input,
+    scheduler,
+    started: false,
+    run: own.then((result) => (result.stopped && sync.next ? sync.next.run : result)),
+    next: null,
+  };
+  if (previous) previous.next = sync;
+  last = sync;
+  return sync.run;
 }
 
 /**
@@ -65,6 +100,8 @@ export function syncNotifications(
  * which could be the one a sound was just chosen for.
  */
 export function afterSyncs<T>(action: () => Promise<T>): Promise<T> {
+  // Later syncs must not join one that runs before the action, nor stop it.
+  last = null;
   const run = queue.then(action);
   queue = run.catch(() => undefined);
   return run;
@@ -82,25 +119,22 @@ function tellWidgets(times: number[]) {
 async function runSync(
   { location, calculation, preferences, language, color, now = new Date() }: SyncInput,
   scheduler: NotificationScheduler,
+  stop: () => boolean,
 ): Promise<ReconcileResult> {
+  const startedAt = Date.now();
   const allowed = (await notificationPermission()) === 'granted';
-  const options = { exact: await exactTimingAllowed(), force: !rearmed };
+  const exact = await exactTimingAllowed();
   if (!allowed || !location || !preferences.enabled) {
-    const cleared = await reconcile(scheduler, [], options);
-    tellWidgets([]);
+    const cleared = await reconcile(scheduler, [], { exact, stop });
+    if (!cleared.stopped) tellWidgets([]);
     return cleared;
   }
   // Keys are built at run time, so the typed i18next function is widened here.
   const t = (await readyI18n(language)).getFixedT(language) as unknown as Translate;
   await ensureChannels(t);
   const playable = await ensureSounds(t, soundsIn(preferences));
-  const planned = planNotifications({
-    provider: adhanProvider,
-    location,
-    calculation,
-    preferences,
-    now,
-  });
+  const plan = { provider: adhanProvider, location, calculation, preferences, now };
+  const planned = planNotifications({ ...plan, limit: MAX_SCHEDULED });
   const result = await reconcile(
     scheduler,
     planned.map((n) => ({
@@ -114,13 +148,28 @@ async function runSync(
       ),
       color: notificationColor(color),
     })),
-    options,
+    {
+      exact,
+      force: !rearmed,
+      due: justDue(plan),
+      clock: () => now.getTime() + Date.now() - startedAt,
+      limit: MAX_SCHEDULED,
+      stop,
+    },
   );
+  // The sync that made this one stop does all of the rest.
+  if (result.stopped) return result;
   rearmed = true;
   tellWidgets(planned.map((n) => n.fireAt.getTime()));
-  // Only now that no alert uses them. At worst an unused channel stays in the system's list.
-  await removeUnusedSounds(soundsIn(preferences)).catch((error: unknown) =>
-    console.warn('Unused sounds could not be removed', error),
+  // Only once no alert uses them, and a late one may. At worst an unused channel
+  // stays in the system's list.
+  if (result.late.length === 0) {
+    await removeUnusedSounds(soundsIn(preferences)).catch((error: unknown) =>
+      console.warn('Unused sounds could not be removed', error),
+    );
+  }
+  await dismissOldAlerts(now).catch((error: unknown) =>
+    console.warn('Old alerts could not be cleared', error),
   );
   return result;
 }

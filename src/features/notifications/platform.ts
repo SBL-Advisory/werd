@@ -5,6 +5,7 @@ import { Linking, Platform } from 'react-native';
 import { WerdSounds } from '../../../modules/werd-sounds';
 
 import { CHANNELS, soundName, type Translate } from './domain/content';
+import { isPlannedId } from './domain/plan';
 import type { NotificationScheduler } from './domain/reconcile';
 import { channelOf, DEFAULT_SOUND, isPrayerChannel, type AlertSound } from './domain/sounds';
 
@@ -19,10 +20,26 @@ export const CAN_CHOOSE_SOUND = WerdSounds?.canChoose ?? false;
 export const HAS_TIMING_CONTROLS = Platform.OS === 'android';
 
 /**
+ * Most alerts scheduled at once. iOS keeps only the 64 soonest of an app: 12
+ * days of the five prayers, or 7 days with sunrise and every reminder on.
+ * Android 12 and later refuse more than 500 alarms per app, and each alert is
+ * one. 30 days with everything on are 270 alerts, which leaves room for the
+ * widgets' alarms and those of the libraries.
+ */
+export const MAX_SCHEDULED = Platform.OS === 'ios' ? 64 : 300;
+
+/**
  * iOS plays no sound for a local notification unless its content asks for
  * one. On Android the channel decides the sound, so nothing is added there.
  */
 const SOUND = Platform.OS === 'ios' ? { sound: 'default' } : {};
+
+/**
+ * On iPhone a prayer alert is time sensitive, so that a Focus such as Sleep
+ * does not silence it and the notification summary does not hold it back. It
+ * needs the entitlement in app.config.ts, and the user can turn it off.
+ */
+const PRAYER_LEVEL = Platform.OS === 'ios' ? ({ interruptionLevel: 'timeSensitive' } as const) : {};
 
 /**
  * expo-notifications on Android (checked in its source, version 58):
@@ -51,6 +68,7 @@ export const expoScheduler: NotificationScheduler = {
         color: request.color,
         data: { signature },
         ...SOUND,
+        ...(isPrayerChannel(request.channelId) ? PRAYER_LEVEL : {}),
       },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.DATE,
@@ -63,7 +81,29 @@ export const expoScheduler: NotificationScheduler = {
   async cancel(id) {
     await Notifications.cancelScheduledNotificationAsync(id);
   },
+  async cancelAll() {
+    await Notifications.cancelAllScheduledNotificationsAsync();
+  },
 };
+
+const DAY_MS = 24 * 60 * 60_000;
+
+/**
+ * Clears Werd's alerts that have been on the phone for more than a day. Android
+ * shows at most 25 notifications of an app up to early Android 11, and 50 from
+ * then on; past that it drops new ones without a word, and each alert is a
+ * notification of its own. iOS has no such limit.
+ */
+export async function dismissOldAlerts(now: Date): Promise<void> {
+  if (Platform.OS !== 'android') return;
+  const oldest = now.getTime() - DAY_MS;
+  for (const { date, request } of await Notifications.getPresentedNotificationsAsync()) {
+    // By when it was shown: the day in its ID is the prayer's, and Isha can come after midnight.
+    if (isPlannedId(request.identifier) && date < oldest) {
+      await Notifications.dismissNotificationAsync(request.identifier);
+    }
+  }
+}
 
 /** Shows notifications that arrive while the app is open, as when it is closed. */
 export function setForegroundHandler(): void {

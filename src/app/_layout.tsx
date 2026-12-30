@@ -8,7 +8,7 @@ import { I18nManager } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { StartupError } from '@/components/startup-error';
-import { migrate } from '@/db/migrations';
+import { migrateOnce } from '@/db/migrations';
 import { attachAzkarDatabase } from '@/features/azkar/azkar-store';
 import { useAzkarDay } from '@/features/azkar/use-azkar';
 import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-repository';
@@ -33,7 +33,7 @@ setForegroundHandler();
 
 // Defined once: SQLiteProvider reopens the database whenever onInit changes identity.
 async function initDatabase(db: SQLiteDatabase) {
-  await migrate(db);
+  await migrateOnce(db);
 }
 
 /**

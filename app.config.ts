@@ -249,6 +249,9 @@ export function buildAppConfig(
       config: { usesNonExemptEncryption: false },
       // Lets the system dialogs use the Arabic strings from `locales`.
       infoPlist: { CFBundleAllowMixedLocalizations: true },
+      // Lets prayer alerts through a Focus and the notification summary. EAS
+      // turns the capability on for the app ID when it builds.
+      entitlements: { 'com.apple.developer.usernotifications.time-sensitive': true },
       privacyManifests: IOS_PRIVACY_MANIFEST,
     },
     locales: {

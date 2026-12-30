@@ -17,8 +17,11 @@ import type { ThemePreference } from '@/theme/theme';
 
 import type { WidgetAppearance } from './appearance';
 
-/** Days of prayer times handed to the widgets, so they stay right if the app is not opened for a while. */
-export const WIDGET_DAYS = 7;
+/**
+ * Days of prayer times handed to the widgets, as many as the alerts are planned
+ * for, so they stay right if the app is not opened for long.
+ */
+export const WIDGET_DAYS = 30;
 
 /**
  * Bumped when the shape changes; the widget ignores a snapshot it does not know.
