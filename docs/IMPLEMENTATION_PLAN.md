@@ -440,6 +440,10 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] The documents no longer ask for a closed test, and say what the privacy policy, the precise location declaration, tags and permission letters need
 - [ ] Owner: send the three permission letters, and the precise location declaration by 2027-01-27
 
+### The chosen option stays rounded (#110)
+
+- [x] An option chosen in Settings is a rounded pill at once, and a test keeps its view there before it is chosen
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

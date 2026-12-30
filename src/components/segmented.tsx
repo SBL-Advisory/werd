@@ -41,6 +41,9 @@ export function Segmented<T extends string>({ label, options, value, onChange }:
           >
             {({ pressed }) => (
               <View
+                // Android leaves out a view that draws nothing, and makes it
+                // without its rounded corners once it gets a background.
+                collapsable={false}
                 style={[
                   styles.pill,
                   selected && { backgroundColor: colors.accent },
