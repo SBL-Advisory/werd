@@ -187,7 +187,6 @@ export const en: DeepStrings<Strings> = {
     copied: 'Copied with its reference.',
     share: 'Share',
     evidence: 'Evidence',
-    hideEvidence: 'Hide evidence',
     references: 'References',
     verses: 'From the Quran',
     versesSource: 'Quran text from Tanzil (tanzil.net)',

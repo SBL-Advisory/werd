@@ -52,7 +52,10 @@ export const ZikrCard = memo(function ZikrCard({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
+  // Both start closed, so a list reads as its azkar and their counters.
   const [showEvidence, setShowEvidence] = useState(false);
+  const [showReferences, setShowReferences] = useState(false);
+  const hasReferences = zikr.references.length > 0;
   const done = count >= target;
   const zikrStyle = { fontFamily: fonts.text, fontSize, lineHeight: Math.round(fontSize * 1.9) };
 
@@ -115,46 +118,67 @@ export const ZikrCard = memo(function ZikrCard({
         <Action icon="share" label={t('azkar.share')} onPress={onShare} />
       </View>
 
-      {zikr.evidence ? (
-        <View style={styles.block}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ expanded: showEvidence }}
-            onPress={() => setShowEvidence((v) => !v)}
-            style={styles.toggle}
-          >
-            <AppText variant="small" color="accent">
-              {showEvidence ? t('azkar.hideEvidence') : t('azkar.evidence')}
-            </AppText>
-            <Icon
-              name={showEvidence ? 'chevronUp' : 'chevronDown'}
-              color={colors.accent}
-              size={18}
-            />
-          </Pressable>
-          {showEvidence ? (
+      {hasReferences || zikr.evidence ? (
+        <View style={[styles.sources, { borderTopColor: colors.line }]}>
+          <View style={styles.toggles}>
+            {zikr.evidence ? (
+              <Toggle
+                label={t('azkar.evidence')}
+                expanded={showEvidence}
+                onPress={() => setShowEvidence((v) => !v)}
+              />
+            ) : null}
+            {hasReferences ? (
+              <Toggle
+                label={t('azkar.references')}
+                expanded={showReferences}
+                onPress={() => setShowReferences((v) => !v)}
+              />
+            ) : null}
+          </View>
+          {showEvidence && zikr.evidence ? (
             <AppText variant="body" selectable>
               {zikr.evidence}
             </AppText>
           ) : null}
-        </View>
-      ) : null}
-
-      {zikr.references.length > 0 ? (
-        <View style={[styles.block, styles.references, { borderTopColor: colors.line }]}>
-          <AppText variant="label" color="muted">
-            {t('azkar.references')}
-          </AppText>
-          {zikr.references.map((r) => (
-            <AppText key={r.sourceId} variant="small" color="muted" selectable>
-              {sourceName(r.source, language)}: {r.text}
-            </AppText>
-          ))}
+          {showReferences
+            ? zikr.references.map((r) => (
+                <AppText key={r.sourceId} variant="small" color="muted" selectable>
+                  {sourceName(r.source, language)}: {r.text}
+                </AppText>
+              ))
+            : null}
         </View>
       ) : null}
     </View>
   );
 });
+
+/** Opens and closes one part of what the sources say. */
+function Toggle({
+  label,
+  expanded,
+  onPress,
+}: {
+  label: string;
+  expanded: boolean;
+  onPress(): void;
+}) {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded }}
+      onPress={onPress}
+      style={styles.toggle}
+    >
+      <AppText variant="small" color="accent" style={styles.toggleLabel}>
+        {label}
+      </AppText>
+      <Icon name={expanded ? 'chevronUp' : 'chevronDown'} color={colors.accent} size={18} />
+    </Pressable>
+  );
+}
 
 function Action({
   icon,
@@ -201,7 +225,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: space.xs,
   },
-  block: { gap: space.xs },
+  sources: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.xs, gap: space.sm },
+  toggles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xl },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: touchTarget },
-  references: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.sm },
+  // Taller than the variant's own line, which cuts the tail of the last letter of المراجع.
+  toggleLabel: { lineHeight: 28 },
 });
