@@ -50,3 +50,8 @@ export function fixtureBundle(): AzkarBundle {
     ],
   };
 }
+
+const shared = fixtureBundle();
+
+/** Stands in for `@/features/azkar/content`: CI has no bundle, only a developer's computer has. */
+export const contentMock = { azkarBundle: () => shared };
