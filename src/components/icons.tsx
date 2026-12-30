@@ -18,6 +18,7 @@ const PATHS = {
   chevronStart: 'M15 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6 6 18',
   refresh: 'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',
+  undo: 'M8 5L4 9l4 4M4 9h10.5a5 5 0 0 1 0 10H8',
   library: 'M5 4h3v16H5zM10 4h3v16h-3zM15 5l3-.8 3.4 15.6-3 .8z',
   /** Two sliders, for settings that tune something. */
   sliders:
@@ -30,7 +31,7 @@ const PATHS = {
 export type IconName = keyof typeof PATHS;
 
 /** Drawn for left to right. `Icon` turns them around in a right-to-left layout. */
-const ALONG_THE_LINE: readonly IconName[] = ['chevronEnd', 'chevronStart', 'arrowEnd'];
+const ALONG_THE_LINE: readonly IconName[] = ['chevronEnd', 'chevronStart', 'arrowEnd', 'undo'];
 
 export function Icon({
   name,

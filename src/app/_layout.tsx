@@ -150,43 +150,57 @@ function Navigator() {
         {/* These show no header, but an iPhone names the back button of the next screen after them. */}
         <Stack.Screen name="(tabs)" options={{ title: i18n.t('app.name') }} />
         <Stack.Screen name="onboarding" options={{ title: i18n.t('app.name') }} />
+        {/* Singular, so that a second tap on what opens a screen does not open it twice. */}
         <Stack.Screen
           name="prayer-settings"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('prayerSettings.title') }}
         />
         <Stack.Screen
           name="notification-settings"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('notifications.title') }}
         />
         <Stack.Screen
           name="notification-sound"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('notifications.prayerSound') }}
         />
         <Stack.Screen
           name="widget-settings"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('widgets.title') }}
         />
-        <Stack.Screen name="azkar/[list]" options={{ headerShown: true }} />
+        <Stack.Screen name="azkar/[list]" dangerouslySingular options={{ headerShown: true }} />
         <Stack.Screen
           name="library"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('azkar.library') }}
         />
-        <Stack.Screen name="library/[node]" options={{ headerShown: true }} />
+        <Stack.Screen name="library/[node]" dangerouslySingular options={{ headerShown: true }} />
         <Stack.Screen
           name="my-werd"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('azkar.lists.my-werd') }}
         />
         <Stack.Screen
           name="calendar"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('calendar.title') }}
         />
-        <Stack.Screen name="about" options={{ headerShown: true, title: i18n.t('about.title') }} />
+        <Stack.Screen
+          name="about"
+          dangerouslySingular
+          options={{ headerShown: true, title: i18n.t('about.title') }}
+        />
         <Stack.Screen
           name="licenses"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('about.licenses.title') }}
         />
         <Stack.Screen
           name="location-search"
+          dangerouslySingular
           options={{ headerShown: true, title: i18n.t('location.chooseCity') }}
         />
       </Stack>

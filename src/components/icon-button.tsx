@@ -10,11 +10,14 @@ export function IconButton({
   icon,
   label,
   disabled = false,
+  plain = false,
   onPress,
 }: {
   icon: IconName;
   label: string;
   disabled?: boolean;
+  /** Without the round ground, as in a screen's header. */
+  plain?: boolean;
   onPress(): void;
 }) {
   const { colors } = useTheme();
@@ -27,7 +30,10 @@ export function IconButton({
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
-        { backgroundColor: colors.surface2, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 },
+        {
+          backgroundColor: plain ? undefined : colors.surface2,
+          opacity: disabled ? 0.4 : pressed ? 0.7 : 1,
+        },
       ]}
     >
       <Icon name={icon} color={colors.ink} size={22} />

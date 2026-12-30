@@ -37,6 +37,17 @@ export async function saveCount(
   );
 }
 
+/** Removes a count, as if the zikr had not been begun in that round. */
+export async function clearCount(db: Database, round: Round, itemId: string): Promise<void> {
+  await db.runAsync(
+    'DELETE FROM azkar_progress WHERE day = ? AND list_id = ? AND part = ? AND item_id = ?',
+    round.day,
+    round.listId,
+    round.part,
+    itemId,
+  );
+}
+
 export async function resetRound(db: Database, round: Round): Promise<void> {
   await db.runAsync(
     'DELETE FROM azkar_progress WHERE day = ? AND list_id = ? AND part = ?',

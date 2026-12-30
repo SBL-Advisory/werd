@@ -133,6 +133,30 @@ describe('azkar store', () => {
     expect(counted(SLEEP)).toEqual({ 'dorar-1': 3 });
   });
 
+  it('takes counts back in the order made, also in what is saved', async () => {
+    const db = await freshDatabase();
+    attachAzkarDatabase(db);
+    await load();
+    const { count, undo } = useAzkar.getState();
+    const shown = ['dorar-1', 'dorar-2'];
+    count(SLEEP, 'dorar-1', 3);
+    count(SLEEP, 'dorar-1', 3);
+    count(SLEEP, 'dorar-2', 1);
+    count(SLEEP, 'dorar-3', 1);
+    // One that has left the list is passed over.
+    expect(undo(SLEEP, shown)).toBe('dorar-2');
+    expect(undo(SLEEP, shown)).toBe('dorar-1');
+    expect(counted(SLEEP)).toEqual({ 'dorar-1': 1, 'dorar-3': 1 });
+    await settle();
+    expect(await loadCounts(db, SLEEP.day)).toEqual([
+      { ...SLEEP, itemId: 'dorar-1', count: 1 },
+      { ...SLEEP, itemId: 'dorar-3', count: 1 },
+    ]);
+    expect(undo(SLEEP, shown)).toBe('dorar-1');
+    expect(undo(SLEEP, shown)).toBeNull();
+    expect(undo({ ...SLEEP, day: '2026-06-09' }, shown)).toBeNull();
+  });
+
   it('does not count before what is saved was read', () => {
     useAzkar.getState().count(SLEEP, 'dorar-1', 3);
     expect(useAzkar.getState().progress).toEqual({});

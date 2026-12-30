@@ -33,7 +33,7 @@ Each of these is used only on the phone:
 - **Notifications.** Optional. They are used for the prayer and azkar reminders you turn on, which are scheduled on the phone.
 - **Alarms and reminders.** They make the reminders and the home screen widgets update on time.
 - **Run at start-up.** It sets the reminders again after the phone restarts.
-- **Vibration.** It is used for reminders.
+- **Vibration.** It is used for reminders, and to let you feel that the count of a zikr is complete. You can turn the second off in Settings.
 - **Keep the phone awake briefly, and view network state.** Android's scheduling libraries that deliver the reminders on time declare these. Werd sends nothing over the network.
 
 The Qibla compass reads the phone's direction. If your saved place is within about 170 km of the Kaaba, the Qibla depends on exactly where you stand, so Werd also reads your phone's position while the Qibla tab is open, if you allow it. It uses that position only to work out the direction and the distance to Makkah, does not save it, and forgets it when you leave the tab. Your saved place does not change.
@@ -102,7 +102,7 @@ If this policy changes, the new version is published here with a new date. For q
 - **الإشعارات:** اختيارية. تُستعمل لتنبيهات الصلاة والأذكار التي تفعّلها، وتُجدول على الهاتف.
 - **المنبهات والتذكيرات:** تجعل التنبيهات وأدوات الشاشة الرئيسية تتحدث في وقتها.
 - **التشغيل عند بدء الهاتف:** يعيد ضبط التنبيهات بعد إعادة تشغيل الهاتف.
-- **الاهتزاز:** يُستعمل للتنبيهات.
+- **الاهتزاز:** يُستعمل للتنبيهات، ولتشعر باكتمال عدّ الذكر، ويمكنك إيقاف الثاني من الإعدادات.
 - **إبقاء الهاتف مستيقظًا لحظات، ومعرفة حالة الشبكة:** تطلبهما مكتبات الجدولة في Android التي توصل التنبيهات في وقتها. ولا يرسل ورد شيئًا عبر الشبكة.
 
 وبوصلة القبلة تقرأ اتجاه الهاتف. وإن كان مكانك المحفوظ على بعد نحو 170 كم أو أقل من الكعبة، فاتجاه القبلة يتغير بحسب موضعك بالضبط، ولذلك يقرأ ورد أيضًا موقع هاتفك ما دامت صفحة القبلة مفتوحة، إن سمحت بذلك. ولا يستعمله إلا لحساب الاتجاه والمسافة إلى مكة المكرمة، ولا يحفظه، وينساه حين تغادر الصفحة. ولا يتغير مكانك المحفوظ.

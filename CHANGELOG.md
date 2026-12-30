@@ -6,6 +6,30 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.24] - 2026-12-30
+
+### Added
+
+- A button at the top of the azkar reader takes back the last count (#89)
+- The phone vibrates when a repeated zikr is complete, with a switch in Settings (#89)
+- The screen stays on while you read azkar, until five minutes pass without a touch (#89)
+- An empty My Werd or Favorites list has a button to the library (#89)
+
+### Changed
+
+- A list you have started opens at the first zikr left (#89)
+- Removing a zikr from My Werd or Favorites asks first (#89)
+- In the My Werd editor, tap a zikr, then use the buttons at the bottom (#89)
+- Screen readers say which zikr comes next and give each a numbered heading (#89)
+
+### Fixed
+
+- Extra taps after a finished count no longer count the next zikr (#89)
+- Touching anything else after a finished count keeps the list in place (#89)
+- Evidence and references stay open when you scroll away (#89)
+- Tapping a row twice quickly no longer opens its screen twice (#89)
+- Long library sections open faster (#89)
+
 ## [1.1.23] - 2026-12-30
 
 ### Added

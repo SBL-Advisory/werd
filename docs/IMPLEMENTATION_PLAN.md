@@ -272,7 +272,7 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 ### Evidence and references closed by default, and moving on to the next zikr (#74)
 
 - [x] In the reader, the evidence and the references of each zikr start closed, behind two toggles on one line
-- [x] Finishing a zikr's count scrolls the list to the next one, unless the reader drags it first (`src/features/azkar/use-scroll-to-next.ts`)
+- [x] Finishing a zikr's count scrolls the list to the next one, unless the reader drags it or touches anything else first (`src/features/azkar/use-scroll-to-next.ts`)
 - [x] Tests that render the card, in Arabic and English, and the reader (`__tests__/m12/`)
 - [x] Seen on the emulator (API 36, a release build) on 2026-12-30, in Arabic, light mode: both closed when a list opens, each opening and closing on its own without adding a count; the whole sleep list counted through, with the next zikr at the top each time, a drag in the pause that kept the list where it was, and the last zikr staying put
 - [ ] On a phone: the two toggles in English, in dark mode and at large text; moving on to the next zikr with TalkBack, and with less motion asked for
@@ -414,6 +414,15 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Android no longer offers a language setting for Werd that changed nothing
 - [ ] Phone: the theme on a phone with three buttons, a release build on each platform with every screen opened
 - [ ] iPhone: the name, the back titles, the tab beads in Arabic, dialogs in the chosen theme
+
+### Reading azkar without losing the place or a count (#89)
+
+- [x] Extra taps after a finished count do not count the next zikr, and any other touch keeps the list in place
+- [x] The last count can be taken back, one at a time, and the list goes to the zikr it was taken from
+- [x] A list that was started opens at the first zikr left. The screen stays on while reading
+- [x] Removing from My Werd and Favorites asks first, and empty lists lead to the library
+- [x] Long lists draw only what is near the screen
+- [ ] Phone: vibration, the screen staying on, opening speed, TalkBack and VoiceOver in the reader and the My Werd editor
 
 ## Verification
 

@@ -8,6 +8,7 @@ import { NavGroup, type NavRow } from '@/components/nav-group';
 import { Screen, TAB_EDGES } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Segmented } from '@/components/segmented';
+import { ToggleRow } from '@/components/toggle-row';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { PhoneZoneChoice } from '@/features/location/components/phone-zone-choice';
 import { placeLabel } from '@/features/location/place';
@@ -43,6 +44,7 @@ export default function SettingsScreen() {
   const setSetting = useSettings((s) => s.setSetting);
   const calculation = useCalculationSettings();
   const notificationsOn = useSettings((s) => s.notifications.enabled);
+  const azkarVibration = useSettings((s) => s.azkarVibration);
 
   const changeLanguage = (next: Language) =>
     saveInTurn(async () => {
@@ -177,6 +179,15 @@ export default function SettingsScreen() {
               onPress: () => router.push('/prayer-settings'),
             },
           ]}
+        />
+      </Section>
+
+      <Section title={t('tabs.azkar')}>
+        <ToggleRow
+          label={t('azkar.vibration')}
+          detail={t('azkar.vibrationDetail')}
+          value={azkarVibration}
+          onChange={(on) => void saveInTurn(() => setSetting('azkarVibration', on))}
         />
       </Section>
 

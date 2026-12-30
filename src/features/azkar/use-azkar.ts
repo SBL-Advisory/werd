@@ -7,9 +7,10 @@ import { showMessage } from '@/components/show-message';
 import { dateKey } from '@/features/prayer/domain/zoned-date';
 import { useSettings } from '@/state/settings-store';
 
+import { askToRemove } from './ask-to-remove';
 import { useAzkar } from './azkar-store';
 import { azkarBundle } from './content';
-import { listItems, listProgress } from './domain/lists';
+import { FAVORITES, listItems, listProgress, MY_WERD } from './domain/lists';
 import { roundAt, roundId, type Round } from './domain/rounds';
 import type { Zikr } from './domain/schema';
 import { shareText, targetCount } from './domain/text';
@@ -104,14 +105,24 @@ export function useZikrActions(round: Round) {
     () => ({
       count: (zikr: Zikr) => count(round, zikr.id, targetCount(zikr)),
       favorite: (zikr: Zikr) => {
-        toggleFavorite(zikr.id).catch(fail);
+        const isFavorite = () => useAzkar.getState().favorites.includes(zikr.id);
+        if (round.listId === FAVORITES && isFavorite()) {
+          askToRemove(t('azkar.unfavorite'), t('azkar.unfavoriteConfirm'), () => {
+            if (isFavorite()) toggleFavorite(zikr.id).catch(fail);
+          });
+        } else {
+          toggleFavorite(zikr.id).catch(fail);
+        }
       },
       werd: (zikr: Zikr) => {
-        const current = useAzkar.getState().myWerd;
-        const next = current.includes(zikr.id)
-          ? current.filter((id) => id !== zikr.id)
-          : [...current, zikr.id];
-        setMyWerd(next).catch(fail);
+        const { myWerd } = useAzkar.getState();
+        const remove = () => {
+          const others = useAzkar.getState().myWerd.filter((id) => id !== zikr.id);
+          setMyWerd(others).catch(fail);
+        };
+        if (!myWerd.includes(zikr.id)) setMyWerd([...myWerd, zikr.id]).catch(fail);
+        else if (round.listId !== MY_WERD) remove();
+        else askToRemove(t('azkar.removeFromWerd'), t('azkar.removeWerdConfirm'), remove);
       },
       copy: (zikr: Zikr) => {
         Clipboard.setStringAsync(shareText(zikr, language))

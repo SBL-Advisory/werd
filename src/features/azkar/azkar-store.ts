@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import {
+  clearCount,
   loadCounts,
   loadFavorites,
   loadMyWerd,
@@ -31,6 +32,8 @@ type AzkarState = {
    * reader open across midnight or a prayer keeps its own.
    */
   progress: Record<string, Progress>;
+  /** The items counted since the app started, by round, in the order counted. Undo goes back along it. */
+  counted: Record<string, string[]>;
   favorites: string[];
   myWerd: string[];
   /** Reads the personal lists and the counts of these days. Moves what is saved under a merged ID. */
@@ -39,6 +42,8 @@ type AzkarState = {
   prune(today: CalendarDate): Promise<void>;
   /** Counts one repetition, up to the target. True when this one reached it. */
   count(round: Round, itemId: string, target: number): boolean;
+  /** Takes back the last count made on one of these items. Returns the item, or null without one. */
+  undo(round: Round, itemIds: string[]): string | null;
   reset(round: Round): Promise<void>;
   toggleFavorite(itemId: string): Promise<void>;
   /** Replaces My Werd's order, for adding, removing and moving items. */
@@ -85,6 +90,11 @@ function db(): Database {
 /** Days read back: a night belongs to the day before it, and a journey west can go back one more. */
 const LOAD_DAYS = 2;
 
+/** The place of the last count that can be taken back, or -1. */
+export function lastCounted(counted: string[] | undefined, itemIds: string[]): number {
+  return counted?.findLastIndex((id) => itemIds.includes(id)) ?? -1;
+}
+
 export const useAzkar = create<AzkarState>((set, get) => {
   /** A change on top of lists that were not read would replace the saved ones. */
   const mustBeLoaded = () => {
@@ -115,6 +125,7 @@ export const useAzkar = create<AzkarState>((set, get) => {
     set({
       loaded: true,
       progress: byRound([...counts.filter((c) => c.part !== WHOLE_DAY), ...placed]),
+      counted: {},
       ...personal,
     });
 
@@ -129,9 +140,15 @@ export const useAzkar = create<AzkarState>((set, get) => {
     if (old.length > 0) void later((to) => placeWholeDays(to, placed));
   };
 
+  /** Saves a count already shown. A lost save only loses a count, which the reader can redo. */
+  const store = (save: (db: Database) => Promise<void>) => {
+    write(save).catch((error: unknown) => console.warn('Azkar progress could not be saved', error));
+  };
+
   return {
     loaded: false,
     progress: {},
+    counted: {},
     favorites: [],
     myWerd: [],
 
@@ -148,26 +165,49 @@ export const useAzkar = create<AzkarState>((set, get) => {
       write((to) => pruneProgress(to, dateKey(addDays(today, -PROGRESS_KEEP_DAYS)))),
 
     count: (round, itemId, target) => {
-      const { loaded, progress } = get();
+      const { loaded, progress, counted } = get();
       if (!loaded) return false;
       const id = roundId(round);
       const current = progress[id]?.[itemId] ?? 0;
       if (current >= target) return false;
       const next = current + 1;
-      // Shown at once; a lost save only loses a count, which the reader can redo.
-      set({ progress: { ...progress, [id]: { ...progress[id], [itemId]: next } } });
-      write((to) => saveCount(to, round, itemId, next)).catch((error: unknown) =>
-        console.warn('Azkar progress could not be saved', error),
-      );
+      set({
+        progress: { ...progress, [id]: { ...progress[id], [itemId]: next } },
+        counted: { ...counted, [id]: [...(counted[id] ?? []), itemId] },
+      });
+      store((to) => saveCount(to, round, itemId, next));
       return next === target;
+    },
+
+    undo: (round, itemIds) => {
+      const id = roundId(round);
+      const { progress, counted } = get();
+      const made = counted[id] ?? [];
+      const last = lastCounted(made, itemIds);
+      const itemId = made[last];
+      const count = itemId === undefined ? 0 : (progress[id]?.[itemId] ?? 0);
+      if (itemId === undefined || count === 0) return null;
+      const { [itemId]: _, ...others } = progress[id] ?? {};
+      const counts = count > 1 ? { ...others, [itemId]: count - 1 } : others;
+      const { [id]: __, ...rounds } = progress;
+      set({
+        // A round with nothing counted is one not begun.
+        progress: Object.keys(counts).length > 0 ? { ...rounds, [id]: counts } : rounds,
+        counted: { ...counted, [id]: made.filter((_id, i) => i !== last) },
+      });
+      store((to) =>
+        count > 1 ? saveCount(to, round, itemId, count - 1) : clearCount(to, round, itemId),
+      );
+      return itemId;
     },
 
     reset: async (round) => {
       mustBeLoaded();
       const id = roundId(round);
       const { [id]: cleared, ...rest } = get().progress;
+      const { [id]: _, ...counted } = get().counted;
       // Before it is saved, so that a count made meanwhile starts from nothing.
-      set({ progress: rest });
+      set({ progress: rest, counted });
       try {
         await write((to) => resetRound(to, round));
       } catch (error) {

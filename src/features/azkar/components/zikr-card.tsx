@@ -1,9 +1,10 @@
-import { memo, useState } from 'react';
+import { memo, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View, type HostInstance } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Icon, type IconName } from '@/components/icons';
+import { i18n } from '@/i18n';
 import { useSettings } from '@/state/settings-store';
 import { radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
@@ -21,13 +22,26 @@ export function azkarFontSize(step: number): number {
   return AZKAR_TEXT_SIZES[index] ?? AZKAR_TEXT_SIZES[1];
 }
 
+/** Which parts of what the sources say are open. */
+export type OpenParts = { evidence: boolean; references: boolean };
+
+const CLOSED: OpenParts = { evidence: false, references: false };
+
 type Props = {
   zikr: Zikr;
+  /** The place in the list, such as "Zikr 3 of 27": the card's heading for screen readers. */
+  heading: string;
   count: number;
   target: number;
   fontSize: number;
   favorite: boolean;
   inWerd: boolean;
+  /** The parts open at first, and what to call when that changes. */
+  open?: OpenParts;
+  onOpen?(open: OpenParts): void;
+  /** The counter, to know where it is on the screen. */
+  counterRef?: Ref<HostInstance>;
+  /** Every tap on the counter, those after the last count too. */
   onCount(): void;
   onFavorite(): void;
   onWerd(): void;
@@ -38,11 +52,15 @@ type Props = {
 /** One zikr: its text as supplied, a counter, and what the sources say about it. */
 export const ZikrCard = memo(function ZikrCard({
   zikr,
+  heading,
   count,
   target,
   fontSize,
   favorite,
   inWerd,
+  open = CLOSED,
+  onOpen,
+  counterRef,
   onCount,
   onFavorite,
   onWerd,
@@ -53,8 +71,12 @@ export const ZikrCard = memo(function ZikrCard({
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
   // Both start closed, so a list reads as its azkar and their counters.
-  const [showEvidence, setShowEvidence] = useState(false);
-  const [showReferences, setShowReferences] = useState(false);
+  const [shown, setShown] = useState(open);
+  const toggle = (part: keyof OpenParts) => {
+    const next = { ...shown, [part]: !shown[part] };
+    setShown(next);
+    onOpen?.(next);
+  };
   const hasReferences = zikr.references.length > 0;
   const done = count >= target;
 
@@ -65,6 +87,12 @@ export const ZikrCard = memo(function ZikrCard({
         { backgroundColor: colors.surface, borderColor: done ? colors.bead : colors.line },
       ]}
     >
+      <View
+        accessible
+        accessibilityRole="header"
+        accessibilityLabel={heading}
+        style={styles.heading}
+      />
       {displayParts(zikr).map((part, i) =>
         part.kind === 'wording' ? (
           <SourceText key={i} variant="zikr" size={fontSize} selectable>
@@ -98,7 +126,7 @@ export const ZikrCard = memo(function ZikrCard({
         </View>
       ) : null}
 
-      <BeadCounter count={count} target={target} onCount={onCount} />
+      <BeadCounter ref={counterRef} count={count} target={target} onCount={onCount} />
 
       <View style={styles.actions}>
         <Action
@@ -123,24 +151,24 @@ export const ZikrCard = memo(function ZikrCard({
             {zikr.evidence ? (
               <Toggle
                 label={t('azkar.evidence')}
-                expanded={showEvidence}
-                onPress={() => setShowEvidence((v) => !v)}
+                expanded={shown.evidence}
+                onPress={() => toggle('evidence')}
               />
             ) : null}
             {hasReferences ? (
               <Toggle
                 label={t('azkar.references')}
-                expanded={showReferences}
-                onPress={() => setShowReferences((v) => !v)}
+                expanded={shown.references}
+                onPress={() => toggle('references')}
               />
             ) : null}
           </View>
-          {showEvidence && zikr.evidence ? (
+          {shown.evidence && zikr.evidence ? (
             <SourceText variant="body" selectable>
               {zikr.evidence}
             </SourceText>
           ) : null}
-          {showReferences
+          {shown.references
             ? zikr.references.map((r) => (
                 <SourceText key={r.sourceId} variant="small" color="muted" selectable>
                   {sourceName(r.source, language)}: {r.text}
@@ -152,6 +180,19 @@ export const ZikrCard = memo(function ZikrCard({
     </View>
   );
 });
+
+/**
+ * TalkBack offers to expand or collapse whatever has an expanded state, and only marks it as done
+ * unless the app does it. iOS has no such offer, and would read the name out as an action.
+ */
+const toggleActions = (expanded: boolean) =>
+  Platform.OS === 'android'
+    ? [
+        expanded
+          ? { name: 'collapse', label: i18n.t('azkar.close') }
+          : { name: 'expand', label: i18n.t('azkar.open') },
+      ]
+    : undefined;
 
 /** Opens and closes one part of what the sources say. */
 function Toggle({
@@ -168,6 +209,8 @@ function Toggle({
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ expanded }}
+      accessibilityActions={toggleActions(expanded)}
+      onAccessibilityAction={onPress}
       onPress={onPress}
       style={styles.toggle}
     >
@@ -212,6 +255,8 @@ function Action({
 
 const styles = StyleSheet.create({
   card: { borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: space.md },
+  // In the card's own padding, so it is there for screen readers and takes no room.
+  heading: { position: 'absolute', top: 0, start: 0, end: 0, height: space.lg },
   verses: { borderRadius: radius.sm, padding: space.md, gap: space.xs },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   action: {
