@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 
 import { ZikrCard } from '@/features/azkar/components/zikr-card';
 import type { Zikr } from '@/features/azkar/domain/schema';
@@ -98,5 +99,42 @@ describe.each([
     await fireEvent.press(screen.getAllByRole('button', references)[0]!);
     expect(screen.getByText(FIRST)).toBeTruthy();
     expect(screen.queryByText(/Reference for dorar-2/)).toBeNull();
+  });
+});
+
+describe('with large system text', () => {
+  const styleOf = (text: string | RegExp) => StyleSheet.flatten(screen.getByText(text).props.style);
+
+  beforeEach(async () => {
+    useSettings.setState({ language: 'en' });
+    await readyI18n('en');
+  });
+
+  // Left to Android, the letters grow by more than the lines and the lines run into each other.
+  it('sizes the letters and the lines of every source text together', async () => {
+    // The window that Jest's React Native preset stands in for.
+    expect(Dimensions.get('window').fontScale).toBe(2);
+    await show({ ...both, verses: [{ surah: 1, ayah: 1, text: 'Verse text' }] });
+    await fireEvent.press(screen.getByRole('button', { name: en.azkar.evidence }));
+    await fireEvent.press(screen.getByRole('button', { name: en.azkar.references }));
+
+    const sizes: [string | RegExp, number, number][] = [
+      [/^Wording of/, 48, 92],
+      [/^Verse text/, 48, 92],
+      [/Three times/, 26, 40],
+      [EVIDENCE, 30, 48],
+      [FIRST, 26, 40],
+    ];
+    for (const [text, fontSize, lineHeight] of sizes) {
+      expect(screen.getByText(text).props.allowFontScaling).toBe(false);
+      expect(screen.getByText(text).props.selectable).toBe(true);
+      expect(styleOf(text)).toMatchObject({ fontSize, lineHeight });
+    }
+  });
+
+  it('keeps the toggles above the texts they open, which reach up over them on iOS', async () => {
+    await show(both);
+    const toggles = screen.getByRole('button', { name: en.azkar.evidence }).parent!;
+    expect(StyleSheet.flatten(toggles.props.style).zIndex).toBe(1);
   });
 });

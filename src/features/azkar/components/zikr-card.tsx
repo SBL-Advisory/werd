@@ -7,11 +7,11 @@ import { Icon, type IconName } from '@/components/icons';
 import { useSettings } from '@/state/settings-store';
 import { radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
-import { fonts } from '@/theme/typography';
 
 import type { Zikr } from '../domain/schema';
 import { displayParts, sourceName } from '../domain/text';
 import { BeadCounter } from './bead-counter';
+import { SourceText } from './source-text';
 
 /** The Azkar text size scale; the setting is a step on it. */
 export const AZKAR_TEXT_SIZES = [20, 24, 28, 33, 39] as const;
@@ -57,7 +57,6 @@ export const ZikrCard = memo(function ZikrCard({
   const [showReferences, setShowReferences] = useState(false);
   const hasReferences = zikr.references.length > 0;
   const done = count >= target;
-  const zikrStyle = { fontFamily: fonts.text, fontSize, lineHeight: Math.round(fontSize * 1.9) };
 
   return (
     <View
@@ -68,34 +67,34 @@ export const ZikrCard = memo(function ZikrCard({
     >
       {displayParts(zikr).map((part, i) =>
         part.kind === 'wording' ? (
-          <AppText key={i} style={zikrStyle} selectable>
+          <SourceText key={i} variant="zikr" size={fontSize} selectable>
             {part.text}
-          </AppText>
+          </SourceText>
         ) : (
-          <AppText
+          <SourceText
             key={i}
             variant="small"
             color={part.kind === 'count' ? 'accent' : 'muted'}
             selectable
           >
             {part.text}
-          </AppText>
+          </SourceText>
         ),
       )}
 
       {zikr.verses.length > 0 ? (
         <View style={[styles.verses, { backgroundColor: colors.surface2 }]}>
-          <AppText variant="label" color="muted">
+          <SourceText variant="label" color="muted">
             {t('azkar.verses')}
-          </AppText>
+          </SourceText>
           {zikr.verses.map((v) => (
-            <AppText key={`${v.surah}:${v.ayah}`} style={zikrStyle} selectable>
+            <SourceText key={`${v.surah}:${v.ayah}`} variant="zikr" size={fontSize} selectable>
               {v.text} ({t('azkar.verse', { surah: v.surah, ayah: v.ayah })})
-            </AppText>
+            </SourceText>
           ))}
-          <AppText variant="label" color="muted">
+          <SourceText variant="label" color="muted">
             {t('azkar.versesSource')}
-          </AppText>
+          </SourceText>
         </View>
       ) : null}
 
@@ -137,15 +136,15 @@ export const ZikrCard = memo(function ZikrCard({
             ) : null}
           </View>
           {showEvidence && zikr.evidence ? (
-            <AppText variant="body" selectable>
+            <SourceText variant="body" selectable>
               {zikr.evidence}
-            </AppText>
+            </SourceText>
           ) : null}
           {showReferences
             ? zikr.references.map((r) => (
-                <AppText key={r.sourceId} variant="small" color="muted" selectable>
+                <SourceText key={r.sourceId} variant="small" color="muted" selectable>
                   {sourceName(r.source, language)}: {r.text}
-                </AppText>
+                </SourceText>
               ))
             : null}
         </View>
@@ -172,7 +171,7 @@ function Toggle({
       onPress={onPress}
       style={styles.toggle}
     >
-      <AppText variant="small" color="accent" style={styles.toggleLabel}>
+      <AppText variant="small" color="accent">
         {label}
       </AppText>
       <Icon name={expanded ? 'chevronUp' : 'chevronDown'} color={colors.accent} size={18} />
@@ -226,8 +225,7 @@ const styles = StyleSheet.create({
     gap: space.xs,
   },
   sources: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.xs, gap: space.sm },
-  toggles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xl },
+  // Above the texts they open, whose views on iOS reach up over them.
+  toggles: { flexDirection: 'row', flexWrap: 'wrap', columnGap: space.xl, zIndex: 1 },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: space.xs, minHeight: touchTarget },
-  // Taller than the variant's own line, which cuts the tail of the last letter of المراجع.
-  toggleLabel: { lineHeight: 28 },
 });

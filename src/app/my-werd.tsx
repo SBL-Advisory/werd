@@ -5,11 +5,15 @@ import { AppText } from '@/components/app-text';
 import { Icon, type IconName } from '@/components/icons';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { useAzkar } from '@/features/azkar/azkar-store';
+import { SourceText } from '@/features/azkar/components/source-text';
 import { azkarBundle } from '@/features/azkar/content';
 import { itemIndex } from '@/features/azkar/domain/lists';
 import { displayParts } from '@/features/azkar/domain/text';
 import { radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
+
+/** Larger text would break many words in the middle: the buttons leave the preview a short line. */
+const MAX_PREVIEW_SCALE = 1.5;
 
 /** The wording of a zikr, cut to three lines on screen, to tell the items apart. */
 function preview(id: string): string {
@@ -46,9 +50,14 @@ export default function MyWerdScreen() {
           key={id}
           style={[styles.row, { backgroundColor: colors.surface, borderColor: colors.line }]}
         >
-          <AppText style={styles.text} numberOfLines={3}>
+          <SourceText
+            variant="body"
+            maxScale={MAX_PREVIEW_SCALE}
+            style={styles.text}
+            numberOfLines={3}
+          >
             {preview(id)}
-          </AppText>
+          </SourceText>
           <RowButton
             icon="chevronUp"
             label={t('azkar.moveUp')}
