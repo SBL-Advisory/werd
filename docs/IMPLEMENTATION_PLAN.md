@@ -322,6 +322,16 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] iPad: that Werd knows it is on one, held upright and sideways, before the App Store release
 - [ ] Owner: publish the changed privacy policy together with the release
 
+### City names and search in Arabic and English (#81)
+
+- [x] The city list rebuilt from the GeoNames files of 2026-12-30, with Arabic names from Wikidata and a reviewed table for Arab countries, and corrections by GeoNames id (`scripts/cities/`)
+- [x] Everyday spellings are found, and a city's own name comes before a hidden spelling
+- [x] Cities that share a name show their region; the search says that small places are not in the list
+- [x] The results stay above the keyboard
+- [x] Every capital, the largest Arab cities and each added spelling tested in both languages
+- [ ] Owner: skim the names written by hand (`REVIEWED_NAMES` in `scripts/cities/arabic-names.ts`); 28 small cities of Arab countries still have only their English name
+- [ ] On a phone: the results above the keyboard on Android and iPhone, right-to-left rows with coordinates, the search on a slow phone
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

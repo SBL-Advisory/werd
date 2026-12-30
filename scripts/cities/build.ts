@@ -2,8 +2,10 @@
  * Builds the bundled offline city list from GeoNames.
  *
  *   1. Download and unzip, from https://download.geonames.org/export/dump/ :
- *      cities15000.zip and alternateNamesV2.zip
- *   2. npm run cities:build -- --cities=/path/cities15000.txt --alternates=/path/alternateNamesV2.txt
+ *      cities15000.zip, alternateNamesV2.zip and admin1CodesASCII.txt
+ *   2. npm run cities:build -- --cities=/path/cities15000.txt --alternates=/path/alternateNamesV2.txt \
+ *        --regions=/path/admin1CodesASCII.txt
+ *   3. Read the diff: GeoNames is edited by anyone, and mistakes go in corrections.ts.
  *
  * GeoNames data is licensed CC BY 4.0 (credited in the app and in docs/THIRD_PARTY.md).
  */
@@ -11,7 +13,15 @@ import { createReadStream, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 
-import { addAlternate, buildCities, parseCities, serializeCities, type Alternates } from './lib';
+import {
+  addAlternate,
+  buildCities,
+  checkTables,
+  parseCities,
+  parseRegions,
+  serializeCities,
+  type Alternates,
+} from './lib';
 
 const OUTPUT = resolve('src/features/location/data/cities.json');
 
@@ -23,7 +33,9 @@ function arg(name: string): string {
 
 async function main() {
   const places = parseCities(readFileSync(arg('cities'), 'utf8'));
-  const ids = new Set(places.map((p) => p.id));
+  checkTables(places);
+  const regions = parseRegions(readFileSync(arg('regions'), 'utf8'));
+  const ids = new Set([...places.map((p) => p.id), ...[...regions.values()].map((r) => r.id)]);
   const alternates: Alternates = new Map();
   const lines = createInterface({
     input: createReadStream(arg('alternates'), 'utf8'),
@@ -34,7 +46,8 @@ async function main() {
   const data = buildCities(
     places,
     alternates,
-    'GeoNames cities15000 and alternateNamesV2 (https://www.geonames.org), CC BY 4.0. Country names from CLDR.',
+    regions,
+    'GeoNames cities15000, alternateNamesV2 and admin1CodesASCII (https://www.geonames.org), CC BY 4.0, with changes. Some Arabic names from Wikidata, CC0. Country names from CLDR.',
   );
   writeFileSync(OUTPUT, serializeCities(data));
   const withArabic = data.cities.filter((c) => c[2] !== '').length;

@@ -78,11 +78,13 @@ Without access, `npm run content:placeholder` writes a bundle with placeholder t
 
 ### City list
 
-The offline city list is committed, built from GeoNames data. To rebuild it, download `cities15000.zip` and `alternateNamesV2.zip` from https://download.geonames.org/export/dump/, unzip them and run:
+The offline city list is committed, built from GeoNames data. To rebuild it, download `cities15000.zip`, `alternateNamesV2.zip` and `admin1CodesASCII.txt` from https://download.geonames.org/export/dump/, unzip them and run:
 
 ```bash
-npm run cities:build -- --cities=path/to/cities15000.txt --alternates=path/to/alternateNamesV2.txt
+npm run cities:build -- --cities=path/to/cities15000.txt --alternates=path/to/alternateNamesV2.txt --regions=path/to/admin1CodesASCII.txt
 ```
+
+Then read the diff of `src/features/location/data/cities.json`: anyone can edit GeoNames, and a new row can have a wrong population or position. Those go in `scripts/cities/corrections.ts`, Arabic names that are missing or wrong in `scripts/cities/arabic-names.ts`, and other spellings people type in `scripts/cities/search-names.ts`. The build stops when one of these tables names a city that is no longer in the list.
 
 Third-party data and its licenses are listed in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
 

@@ -48,7 +48,9 @@ export const en: DeepStrings<Strings> = {
     chooseCity: 'Choose a city',
     searchPlaceholder: 'Type a city name',
     searchHint: 'Search in Arabic or English.',
-    noResults: 'No city matches that name.',
+    noResults: 'No city matches that name. Try another spelling.',
+    smallPlaces:
+      'Small places are not in the list. Choose the nearest larger town, or use the device location.',
     timeZone: 'Time zone: {{zone}}',
     credit: 'City data from GeoNames, licensed CC BY 4.0.',
   },

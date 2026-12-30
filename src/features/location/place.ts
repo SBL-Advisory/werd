@@ -1,7 +1,7 @@
 import { isValidTimeZone, utcOffsetMinutes } from '@/features/prayer/domain/zoned-date';
 import type { Language, UserLocation } from '@/state/settings-types';
 
-import { cityName, countryName, nearestCity, type City } from './cities';
+import { cityArea, cityName, nearestCity, type City } from './cities';
 
 /**
  * Within this distance a device position takes the nearest city's name and time
@@ -50,12 +50,30 @@ export function coordinatesLabel(latitude: number, longitude: number, language: 
   return `${part(latitude, north, south)}${separator}${part(longitude, east, west)}`;
 }
 
+/**
+ * The line under each city of a result list, by city id: where it is, and its
+ * coordinates too when another result would read the same, as two places of one
+ * name in one region do.
+ */
+export function cityDetails(cities: readonly City[], language: Language): Map<number, string> {
+  const label = (city: City) => `${cityName(city, language)}|${cityArea(city, language)}`;
+  const uses = new Map<string, number>();
+  for (const city of cities) uses.set(label(city), (uses.get(label(city)) ?? 0) + 1);
+  return new Map(
+    cities.map((city) => {
+      const area = cityArea(city, language);
+      const position = coordinatesLabel(city.latitude, city.longitude, language);
+      return [city.id, uses.get(label(city)) === 1 ? area : `${area} · ${position}`];
+    }),
+  );
+}
+
 function namedAfter(city: City) {
   return {
     cityId: city.id,
     countryCode: city.countryCode,
-    displayName: `${cityName(city, 'en')}, ${countryName(city.countryCode, 'en')}`,
-    displayNameAr: `${cityName(city, 'ar')}، ${countryName(city.countryCode, 'ar')}`,
+    displayName: `${cityName(city, 'en')}, ${cityArea(city, 'en')}`,
+    displayNameAr: `${cityName(city, 'ar')}، ${cityArea(city, 'ar')}`,
   };
 }
 
@@ -100,7 +118,10 @@ export function locationOfCity(city: City, deviceTimeZone: string): UserLocation
   };
 }
 
-/** "City, Country" in the interface language. Reads only the saved location, not the city list. */
+/**
+ * "City, Country" in the interface language, with the region between them where the
+ * country has another city of that name. Reads only the saved location, not the city list.
+ */
 export function placeLabel(location: UserLocation, language: Language): string {
   return language === 'ar' && location.displayNameAr
     ? location.displayNameAr

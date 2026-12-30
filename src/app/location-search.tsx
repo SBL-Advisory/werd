@@ -1,13 +1,21 @@
 import { useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { useDeferredValue, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import {
+  FlatList,
+  KeyboardAvoidingView,
+  Pressable,
+  StyleSheet,
+  TextInput,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
-import { cityName, countryName, searchCities, type City } from '@/features/location/cities';
+import { cityName, searchCities, type City } from '@/features/location/cities';
 import { deviceTimeZone } from '@/features/location/device-location';
-import { locationOfCity } from '@/features/location/place';
+import { cityDetails, locationOfCity } from '@/features/location/place';
 import { useAsyncAction } from '@/hooks/use-async-action';
 import { useSettings } from '@/state/settings-store';
 import { contentColumn, radius, space, touchTarget } from '@/theme/theme';
@@ -18,6 +26,7 @@ import { fonts } from '@/theme/typography';
 export default function LocationSearch() {
   const { t } = useTranslation();
   const router = useRouter();
+  const headerHeight = useHeaderHeight();
   const { colors } = useTheme();
   const language = useSettings((s) => s.language);
   const setLocation = useSettings((s) => s.setLocation);
@@ -25,6 +34,8 @@ export default function LocationSearch() {
   const [query, setQuery] = useState('');
   const deferred = useDeferredValue(query);
   const results = useMemo(() => searchCities(deferred), [deferred]);
+  const details = useMemo(() => cityDetails(results, language), [results, language]);
+  const searched = deferred.trim() !== '';
 
   const choose = (city: City) =>
     run(async () => {
@@ -32,66 +43,80 @@ export default function LocationSearch() {
       router.back();
     });
 
+  // The window does not shrink for the keyboard, which would cover the results.
   return (
-    <SafeAreaView
-      edges={['left', 'right', 'bottom']}
-      style={[styles.fill, { backgroundColor: colors.bg }]}
+    <KeyboardAvoidingView
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
+      style={styles.fill}
     >
-      <View style={styles.top}>
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          autoFocus
-          autoCorrect={false}
-          autoComplete="off"
-          returnKeyType="search"
-          placeholder={t('location.searchPlaceholder')}
-          placeholderTextColor={colors.muted}
-          accessibilityLabel={t('location.searchPlaceholder')}
-          style={[
-            styles.input,
-            { color: colors.ink, backgroundColor: colors.surface, borderColor: colors.line },
-          ]}
-        />
-        {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
-      </View>
-      <FlatList
-        data={results}
-        keyExtractor={(city) => String(city.id)}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.list}
-        ListEmptyComponent={
-          <AppText color="muted">
-            {deferred.trim() === '' ? t('location.searchHint') : t('location.noResults')}
-          </AppText>
-        }
-        ListFooterComponent={
-          <AppText variant="label" color="muted" style={styles.credit}>
-            {t('location.credit')}
-          </AppText>
-        }
-        renderItem={({ item }) => (
-          <Pressable
-            accessibilityRole="button"
-            disabled={busy}
-            onPress={() => void choose(item)}
-            style={({ pressed }) => [
-              styles.row,
-              {
-                backgroundColor: colors.surface,
-                borderColor: colors.line,
-                opacity: pressed ? 0.8 : 1,
-              },
+      <SafeAreaView
+        edges={['left', 'right', 'bottom']}
+        style={[styles.fill, { backgroundColor: colors.bg }]}
+      >
+        <View style={styles.top}>
+          <TextInput
+            value={query}
+            onChangeText={setQuery}
+            autoFocus
+            autoCorrect={false}
+            autoComplete="off"
+            returnKeyType="search"
+            placeholder={t('location.searchPlaceholder')}
+            placeholderTextColor={colors.muted}
+            accessibilityLabel={t('location.searchPlaceholder')}
+            style={[
+              styles.input,
+              { color: colors.ink, backgroundColor: colors.surface, borderColor: colors.line },
             ]}
-          >
-            <AppText variant="heading">{cityName(item, language)}</AppText>
-            <AppText variant="small" color="muted">
-              {countryName(item.countryCode, language)}
+          />
+          {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
+        </View>
+        <FlatList
+          data={results}
+          keyExtractor={(city) => String(city.id)}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={styles.list}
+          ListEmptyComponent={
+            <AppText color="muted">
+              {searched ? t('location.noResults') : t('location.searchHint')}
             </AppText>
-          </Pressable>
-        )}
-      />
-    </SafeAreaView>
+          }
+          ListFooterComponent={
+            <View style={styles.footer}>
+              {searched ? (
+                <AppText variant="small" color="muted">
+                  {t('location.smallPlaces')}
+                </AppText>
+              ) : null}
+              <AppText variant="label" color="muted">
+                {t('location.credit')}
+              </AppText>
+            </View>
+          }
+          renderItem={({ item }) => (
+            <Pressable
+              accessibilityRole="button"
+              disabled={busy}
+              onPress={() => void choose(item)}
+              style={({ pressed }) => [
+                styles.row,
+                {
+                  backgroundColor: colors.surface,
+                  borderColor: colors.line,
+                  opacity: pressed ? 0.8 : 1,
+                },
+              ]}
+            >
+              <AppText variant="heading">{cityName(item, language)}</AppText>
+              <AppText variant="small" color="muted">
+                {details.get(item.id)}
+              </AppText>
+            </Pressable>
+          )}
+        />
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -115,5 +140,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.lg,
     paddingVertical: space.sm,
   },
-  credit: { marginTop: space.lg },
+  footer: { marginTop: space.lg, gap: space.lg },
 });
