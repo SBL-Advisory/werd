@@ -23,7 +23,7 @@ One thing is kept outside the app, only if you ask for it: **your own prayer sou
 - No account and no sign-in.
 - No ads, no analytics, no crash reporting and no tracking.
 - No sending, sharing or selling of data.
-- No backups: Werd's data is not included in your phone's backup to your Google account.
+- No backups: Werd's data is not included in your phone's backup to your Google account. When you set up a new phone by copying directly from the old one, some makers' phones with Android 12 or later copy Werd's data too, from phone to phone. That copy is yours, and Werd sends nothing itself.
 
 ## Permissions
 
@@ -92,7 +92,7 @@ If this policy changes, the new version is published here with a new date. For q
 - لا حساب ولا تسجيل دخول.
 - لا إعلانات، ولا تحليلات، ولا تقارير أعطال، ولا تتبع.
 - لا يرسل البيانات ولا يشاركها ولا يبيعها.
-- لا نسخ احتياطي: لا تُضم بيانات ورد إلى النسخة الاحتياطية لهاتفك في حساب Google.
+- لا نسخ احتياطي: لا تُضم بيانات ورد إلى النسخة الاحتياطية لهاتفك في حساب Google. لكن حين تجهّز هاتفًا جديدًا بالنقل المباشر من هاتفك القديم، تنقل بعض الهواتف التي تعمل بنظام Android 12 أو أحدث بيانات ورد أيضًا من هاتف إلى هاتف. وهذه النسخة لك، ولا يرسل ورد شيئًا بنفسه.
 
 ## الأذونات
 

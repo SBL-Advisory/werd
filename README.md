@@ -2,7 +2,7 @@
 
 A daily portion of remembrance and worship. A free, offline, Arabic-first app for Android and iPhone, for prayer times, daily Azkar and the Qibla. No ads, accounts, tracking or backend.
 
-Status: in development. See [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
+Status: version 1 is out as production builds for Google Play and TestFlight, and is being worked on. [CHANGELOG.md](CHANGELOG.md) says what each version changed, and [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md) what is done and what is next.
 
 - Product spec: [docs/PRODUCT_SPEC.md](docs/PRODUCT_SPEC.md)
 - Decisions: [docs/DECISIONS.md](docs/DECISIONS.md)
@@ -87,7 +87,13 @@ Commit the bump through a pull request. Then, on `main`, rebuild the Azkar bundl
 npm run content:release-check
 ```
 
-If it says the content is not signed off, follow [Signing off](docs/CONTENT_SOURCES.md#signing-off): only the owner does that. A production build refuses a bundle that is not signed off or is older than the decisions in the checkout. When the check passes, build, and paste the version's changelog notes into the Play release notes. Release it to internal testing first: install that build from Play, start it and open the five tabs, then promote it. R8 can remove code that only a release build misses, so no test or development build shows such a crash. After the build, tag the commit it was made from (`git tag v<version> && git push origin v<version>`).
+If it says the content is not signed off, follow [Signing off](docs/CONTENT_SOURCES.md#signing-off): only the owner does that. A production build refuses a bundle that is not signed off or is older than the decisions in the checkout. When the check passes, build, and paste the version's changelog notes into the Play release notes. Release it to internal testing first: install that build from Play, start it and open the five tabs, then promote it. R8 can remove code that only a release build misses, so no test or development build shows such a crash. After the build, tag the commit it was made from. `npx eas-cli@latest build:list` names that commit for each build:
+
+```bash
+git tag v<version> <commit> && git push origin v<version>
+```
+
+Only versions that were built have a tag: a version number that was raised but never built, as 1.1.8 and 1.1.9 were, has none.
 
 ### Content
 

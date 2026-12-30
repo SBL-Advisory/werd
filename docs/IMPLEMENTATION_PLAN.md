@@ -132,7 +132,8 @@ Native Android widgets that work without opening the app, offline, in Arabic and
 - [x] Signing and the build: EAS project `werd` (account sbl-advisory) with `eas.json` profiles. EAS holds the upload key and the version code. The first production AAB (0.1.0, version code 2) has no internet permission
 - [x] Store listing, Data safety answers and screenshots (production build, both languages, phone and tablets) drafted in the private content repo, `store/PLAY_CONSOLE_GUIDE.md`
 - [ ] In the Play Console (owner): create the app, fill in the listing and App content from the guide, upload the AAB to internal testing
-- [ ] Closed test with at least 12 testers for 14 days in a row before production can be requested. Line up the testers early
+- [x] Closed test: not needed. That rule is for newer personal accounts, and Werd is on an organization account (owner's confirmation, 2026-12-23)
+- [ ] In the Play Console (owner): the declaration for precise location, mandatory from 2027-01-27. The answers are in the guide, section 2.13
 - [x] Release gate green with content signed off (2026-12-12): `npm run content:release-check` passes
 
 ### Step 11 - Calendar and widget date
@@ -432,6 +433,12 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Reminder times go past midnight, onto the right day
 - [x] The test alert plays the chosen sound
 - [ ] Phone: Android 12, the update from 1.1.7, the sound lists of Samsung and Pixel, TalkBack
+
+### Every screen opened by a test, and the documents (#92)
+
+- [x] One test opens every screen, in both languages, as on Android and as on iPhone. It reads the routes from the folder, so a new screen is opened too
+- [x] The documents no longer ask for a closed test, and say what the privacy policy, the precise location declaration, tags and permission letters need
+- [ ] Owner: send the three permission letters, and the precise location declaration by 2027-01-27
 
 ## Verification
 
