@@ -341,6 +341,15 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] Owner: run `npm run hooks:enable` once in the clone, for the check before each push
 - [ ] Owner: once this is in `main`, require `test-west-of-utc` and `android` there as well as `check`
 
+### Widgets correct and readable (#80)
+
+- [x] Text sizes in the widgets are worked out from the room there is, with the phone's text size and bold text
+- [x] Redraws use alarms that Battery Saver lets through and that never hold back a prayer alert
+- [x] Turning off exact alarms is noticed without opening the app, and the alerts are set again as inexact ones
+- [x] Kotlin tests for the alarm plan and for the fit of the texts
+- [ ] Owner: confirm that small widgets switch to dark text from 30% transparency in light mode; over a dark wallpaper it reads worse
+- [ ] Phone: a whole day in Battery Saver, a turned home screen, a launcher of another maker
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

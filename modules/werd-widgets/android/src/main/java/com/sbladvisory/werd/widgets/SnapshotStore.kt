@@ -4,7 +4,7 @@ import android.content.Context
 import android.util.Log
 import org.json.JSONObject
 
-private const val PREFS = "werd_widgets"
+internal const val PREFS = "werd_widgets"
 private const val KEY = "snapshot"
 private const val AZKAR_KEY = "azkar"
 private const val VERSION = 1

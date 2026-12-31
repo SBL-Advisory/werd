@@ -69,6 +69,7 @@
       android:layout_width="wrap_content"
       android:layout_height="wrap_content"
       android:id="@+id/werd_w_chrono"
+      android:maxLines="1"
       android:textSize="13sp"
       android:visibility="gone"
       android:fontFamily="sans-serif-medium" />
