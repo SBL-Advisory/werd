@@ -30,6 +30,7 @@ async function show(...items: Zikr[]) {
         <ZikrCard
           key={item.id}
           zikr={item}
+          heading={`Heading of ${item.id}`}
           count={0}
           target={3}
           fontSize={24}
@@ -92,6 +93,23 @@ describe.each([
     await show(zikr('dorar-3', { references: [] }));
     expect(screen.queryByRole('button', evidence)).toBeNull();
     expect(screen.queryByRole('button', references)).toBeNull();
+  });
+
+  it("opens and closes a part from TalkBack's menu of actions too", async () => {
+    await show(both);
+    const toggle = () => screen.getByRole('button', evidence);
+    const act = (actionName: string) =>
+      fireEvent(toggle(), 'accessibilityAction', { nativeEvent: { actionName } });
+    expect(toggle().props.accessibilityActions).toEqual([
+      { name: 'expand', label: strings.azkar.open },
+    ]);
+    await act('expand');
+    expect(screen.getByText(EVIDENCE)).toBeTruthy();
+    expect(toggle().props.accessibilityActions).toEqual([
+      { name: 'collapse', label: strings.azkar.close },
+    ]);
+    await act('collapse');
+    expect(screen.queryByText(EVIDENCE)).toBeNull();
   });
 
   it('leaves the other cards closed', async () => {

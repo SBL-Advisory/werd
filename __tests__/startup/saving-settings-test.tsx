@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, Alert } from 'react-native';
 
 import AzkarReader from '@/app/azkar/[list]';
+import SettingsScreen from '@/app/(tabs)/settings';
 import NotificationSettings from '@/app/notification-settings';
 import PrayerSettings from '@/app/prayer-settings';
 import WidgetSettings from '@/app/widget-settings';
@@ -9,6 +10,7 @@ import { SPEAK_PAUSE } from '@/components/stepper';
 import { migrate } from '@/db/migrations';
 import { loadAppSettings, loadCalculation } from '@/db/settings-repository';
 import type { Database } from '@/db/types';
+import { useAzkar } from '@/features/azkar/azkar-store';
 import { MethodOfferCard } from '@/features/prayer/components/method-offer-card';
 import { MAX_ADJUSTMENT_MINUTES } from '@/features/prayer/domain/prayer-calculation';
 import { readyI18n } from '@/i18n';
@@ -47,6 +49,7 @@ jest.mock('expo-router', () => ({
   router: { push: () => {} },
   useRouter: () => ({ push: () => {} }),
   Stack: { Screen: () => null },
+  useIsFocused: () => true,
   useLocalSearchParams: () => ({ list: 'sleep' }),
 }));
 jest.mock('react-native-safe-area-context', () => ({
@@ -76,7 +79,7 @@ const inCairo = {
 jest.setTimeout(60_000);
 
 let db: Database;
-const press = (name: string, role: 'button' | 'radio' | 'switch' = 'button') =>
+const press = (name: string | RegExp, role: 'button' | 'radio' | 'switch' = 'button') =>
   fireEvent.press(screen.getByRole(role, { name }));
 const failSaves = () => {
   jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -99,6 +102,13 @@ beforeEach(async () => {
 });
 
 afterEach(() => jest.restoreAllMocks());
+
+it('saves that the end of a count is not to be felt', async () => {
+  await render(<SettingsScreen />);
+  await press(new RegExp(en.azkar.vibration), 'switch');
+  expect(useSettings.getState().azkarVibration).toBe(false);
+  expect((await loadAppSettings(db)).azkarVibration).toBe(false);
+});
 
 describe('the prayer settings', () => {
   const increaseFajr = en.prayerSettings.increase.replace('{{name}}', en.prayers.fajr);
@@ -297,6 +307,7 @@ describe('taps faster than the phone saves', () => {
   it('all count for the text size of the reader, and a failure is said', async () => {
     const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
     const release = holdSaves();
+    useAzkar.setState({ loaded: true });
     await render(<AzkarReader />);
     await tap(en.azkar.larger, 2);
     await release();

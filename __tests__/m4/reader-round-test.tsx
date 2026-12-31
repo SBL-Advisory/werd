@@ -33,6 +33,7 @@ jest.mock('@/features/location/device-location', () => ({ deviceTimeZone: () => 
 jest.mock('expo-router', () => ({
   router: { push: () => {} },
   Stack: { Screen: () => null },
+  useIsFocused: () => true,
   useLocalSearchParams: () => mockParams,
 }));
 jest.mock('react-native-safe-area-context', () => ({

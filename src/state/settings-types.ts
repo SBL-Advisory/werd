@@ -37,6 +37,8 @@ export type AppSettings = {
   keptNearbyZones: string[];
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
+  /** Whether the phone vibrates when a zikr said more than once is counted to its end. */
+  azkarVibration: boolean;
   widgetDate: WidgetDate;
   /** Whether the prayer widgets that list the day's times include sunrise. */
   widgetSunrise: boolean;
@@ -57,6 +59,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   keptInZone: null,
   keptNearbyZones: [],
   azkarTextSize: 1,
+  azkarVibration: true,
   widgetDate: 'both',
   widgetSunrise: true,
   widgetTransparency: 0,

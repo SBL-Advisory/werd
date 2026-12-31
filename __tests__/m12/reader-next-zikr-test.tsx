@@ -32,6 +32,7 @@ jest.mock('@/db/azkar-repository', () => ({
 jest.mock('expo-router', () => ({
   router: { push: () => {} },
   Stack: { Screen: () => null },
+  useIsFocused: () => true,
   useLocalSearchParams: () => ({ list: mockList }),
 }));
 jest.mock('@/features/location/device-location', () => ({ deviceTimeZone: () => 'UTC' }));

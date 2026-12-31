@@ -1,5 +1,5 @@
 import type { ComponentRef, PropsWithChildren, Ref } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
 import { contentColumn, space } from '@/theme/theme';
@@ -11,25 +11,34 @@ export const TAB_EDGES: Edge[] = ['top', 'left', 'right'];
 export const HEADER_EDGES: Edge[] = ['left', 'right', 'bottom'];
 const ALL_EDGES: Edge[] = ['top', 'left', 'right', 'bottom'];
 
+/** The column of a screen's content, for a screen that brings its own list. */
+export const screenContent = {
+  ...contentColumn,
+  paddingHorizontal: space.xl,
+  paddingVertical: space.lg,
+  gap: space.lg,
+} as const;
+
 type Props = PropsWithChildren<{
-  scroll?: boolean;
+  /** The children fill the screen from edge to edge, such as a list with `screenContent` of its own. */
+  bare?: boolean;
   edges?: Edge[];
   /** The page itself, to scroll it from code. */
   scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 }>;
 
-export function Screen({ children, scroll = true, edges = ALL_EDGES, scrollRef }: Props) {
+export function Screen({ children, bare = false, edges = ALL_EDGES, scrollRef }: Props) {
   const { colors } = useTheme();
-  const body = scroll ? (
+  const body = bare ? (
+    children
+  ) : (
     <ScrollView
       ref={scrollRef}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={screenContent}
       keyboardShouldPersistTaps="handled"
     >
       {children}
     </ScrollView>
-  ) : (
-    <View style={[styles.content, styles.fill]}>{children}</View>
   );
   return (
     <SafeAreaView edges={edges} style={[styles.fill, { backgroundColor: colors.bg }]}>
@@ -40,10 +49,4 @@ export function Screen({ children, scroll = true, edges = ALL_EDGES, scrollRef }
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  content: {
-    ...contentColumn,
-    paddingHorizontal: space.xl,
-    paddingVertical: space.lg,
-    gap: space.lg,
-  },
 });

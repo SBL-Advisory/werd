@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Animated,
@@ -8,6 +8,7 @@ import {
   StyleSheet,
   useAnimatedValue,
   View,
+  type HostInstance,
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
@@ -21,8 +22,11 @@ import { useTheme } from '@/theme/theme-provider';
 import { fonts } from '@/theme/typography';
 
 type Props = {
+  /** The panel, to know where it is on the screen. */
+  ref?: Ref<HostInstance>;
   count: number;
   target: number;
+  /** Every tap, those after the last count too. */
   onCount(): void;
 };
 
@@ -42,7 +46,7 @@ const THREAD_HEIGHT = 24;
  * thread, from the beads to come over to the beads counted. The whole panel
  * is the button.
  */
-export function BeadCounter({ count, target, onCount }: Props) {
+export function BeadCounter({ ref, count, target, onCount }: Props) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const reduce = useReduceMotion();
@@ -80,14 +84,18 @@ export function BeadCounter({ count, target, onCount }: Props) {
 
   return (
     <Pressable
+      ref={ref}
       accessibilityRole="button"
       accessibilityLabel={done ? t('azkar.done') : t('azkar.countA11y', { count, target })}
+      // For screen readers only: taps go on arriving, so that the reader knows when they stop.
       accessibilityState={{ disabled: done }}
-      disabled={done}
       onPress={onCount}
       style={({ pressed }) => [
         styles.panel,
-        { backgroundColor: done ? colors.surface2 : colors.accent, opacity: pressed ? 0.9 : 1 },
+        {
+          backgroundColor: done ? colors.surface2 : colors.accent,
+          opacity: pressed && !done ? 0.9 : 1,
+        },
       ]}
     >
       <View style={styles.top}>
