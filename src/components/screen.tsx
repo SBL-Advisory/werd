@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from 'react';
+import type { ComponentRef, PropsWithChildren, Ref } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView, type Edge } from 'react-native-safe-area-context';
 
@@ -14,12 +14,18 @@ const ALL_EDGES: Edge[] = ['top', 'left', 'right', 'bottom'];
 type Props = PropsWithChildren<{
   scroll?: boolean;
   edges?: Edge[];
+  /** The page itself, to scroll it from code. */
+  scrollRef?: Ref<ComponentRef<typeof ScrollView>>;
 }>;
 
-export function Screen({ children, scroll = true, edges = ALL_EDGES }: Props) {
+export function Screen({ children, scroll = true, edges = ALL_EDGES, scrollRef }: Props) {
   const { colors } = useTheme();
   const body = scroll ? (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      ref={scrollRef}
+      contentContainerStyle={styles.content}
+      keyboardShouldPersistTaps="handled"
+    >
       {children}
     </ScrollView>
   ) : (

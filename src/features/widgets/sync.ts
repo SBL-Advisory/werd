@@ -30,6 +30,8 @@ export type WidgetSyncInput = {
   calculation: CalculationSettings;
   hijriAdjustment: number;
   language: Language;
+  /** Whether times are written on the 24-hour clock. */
+  hour24: boolean;
   theme: ThemePreference;
   color: AppColor;
   widgetTransparency: number;
@@ -72,6 +74,7 @@ export async function syncWidgets(input: WidgetSyncInput): Promise<void> {
     calculation: input.calculation,
     hijriAdjustment: input.hijriAdjustment,
     language,
+    hour24: input.hour24,
     theme: input.theme,
     appearance: widgetAppearance(input.color, input.widgetTransparency),
     place: placeLabel(location, language),

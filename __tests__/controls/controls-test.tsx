@@ -141,7 +141,7 @@ describe('words for screen readers', () => {
   it('count days', () => {
     expect([1, 2, 3, 11].map((n) => daysWords(n, 'ar'))).toEqual([
       'يوم واحد',
-      'يومان',
+      'يومين',
       '3 أيام',
       '11 يومًا',
     ]);

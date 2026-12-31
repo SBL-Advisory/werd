@@ -8,13 +8,13 @@ import { Card } from '@/components/card';
 import { IconButton } from '@/components/icon-button';
 import { NavGroup } from '@/components/nav-group';
 import { Screen, TAB_EDGES } from '@/components/screen';
+import { CalendarLink } from '@/features/calendar/components/calendar-link';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { placeLabel } from '@/features/location/place';
 import { ExactTimingNotice } from '@/features/notifications/components/exact-timing-notice';
 import { useNotificationPermission } from '@/features/notifications/use-notification-actions';
 import { MethodOfferCard } from '@/features/prayer/components/method-offer-card';
 import { PrayerThread } from '@/features/prayer/components/prayer-thread';
-import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { useCalculationSettings, usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
 import { listSeparator } from '@/i18n/punctuation';
@@ -29,7 +29,6 @@ export default function PrayerScreen() {
   const day = usePrayerDay(now);
   const location = useSettings((s) => s.location);
   const language = useSettings((s) => s.language);
-  const hijriAdjustment = useSettings((s) => s.hijriAdjustment);
   const calculation = useCalculationSettings();
   const notifications = useSettings((s) => s.notifications);
   const permission = useNotificationPermission();
@@ -66,7 +65,6 @@ export default function PrayerScreen() {
     );
   }
 
-  const hijri = formatHijri(day.date, hijriAdjustment, language);
   const separator = listSeparator(language);
 
   return (
@@ -82,17 +80,7 @@ export default function PrayerScreen() {
             onPress={() => router.push('/prayer-settings')}
           />
         </View>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityHint={t('calendar.open')}
-          onPress={() => router.push('/calendar')}
-          style={styles.date}
-        >
-          <AppText color="muted">
-            {formatGregorian(day.date, language)}
-            {hijri ? `${separator}${hijri}` : ''}
-          </AppText>
-        </Pressable>
+        <CalendarLink date={day.date} />
         <View style={styles.place}>
           <AppText variant="small" color="muted" style={styles.placeText}>
             {t('prayer.location', { place: placeLabel(location, language) })}
@@ -152,6 +140,5 @@ const styles = StyleSheet.create({
   title: { flex: 1 },
   place: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   placeText: { flexShrink: 1 },
-  change: { minHeight: touchTarget, justifyContent: 'center' },
-  date: { minHeight: touchTarget, justifyContent: 'center' },
+  change: { minWidth: touchTarget, minHeight: touchTarget, justifyContent: 'center' },
 });

@@ -7,6 +7,7 @@ import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-re
 import { defaultCalculation, deviceRegion } from '@/features/prayer/domain/default-calculation';
 
 import { syncWidgets } from '@/features/widgets/sync';
+import { uses24HourClock } from '@/i18n/clock';
 
 import { syncNotifications } from './sync';
 
@@ -35,6 +36,7 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
       ]);
       if (!settings.onboarded) return BackgroundTask.BackgroundTaskResult.Success;
       const calculation = saved ?? defaultCalculation(location?.countryCode ?? deviceRegion());
+      const hour24 = uses24HourClock();
       // Each runs even if the other fails: for people who rarely open the app
       // this task is what keeps both the alarms and the widgets current.
       const results = await Promise.allSettled([
@@ -43,6 +45,7 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
           calculation,
           preferences: settings.notifications,
           language: settings.language,
+          hour24,
           color: settings.color,
         }),
         // The widgets hold a month of times; topping them up here keeps them right.
@@ -51,6 +54,7 @@ TaskManager.defineTask(TOP_UP_TASK, async () => {
           calculation,
           hijriAdjustment: settings.hijriAdjustment,
           language: settings.language,
+          hour24,
           theme: settings.theme,
           widgetDate: settings.widgetDate,
           widgetSunrise: settings.widgetSunrise,

@@ -105,10 +105,11 @@ describe('useNotificationSync', () => {
   ] as const)('syncs with a new %s, once', async (key, state) => {
     useSettings.setState({ language: 'ar' });
     await renderHook(() => useNotificationSync());
+    const listening = listeners.size;
     await change(state as never);
     expect(alerts).toHaveBeenCalledTimes(2);
     expect(alerts.mock.lastCall![0][key]).toEqual(Object.values(state)[0]);
-    expect(listeners.size).toBe(1);
+    expect(listeners.size).toBe(listening);
     // Nothing to do with the alerts.
     await change({ theme: 'dark' });
     expect(alerts).toHaveBeenCalledTimes(2);

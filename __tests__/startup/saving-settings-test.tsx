@@ -20,6 +20,15 @@ import { DEFAULT_SETTINGS, type CalculationSettings } from '@/state/settings-typ
 import { memoryDatabase } from '../helpers/node-sqlite';
 import { platformMock } from '../helpers/quiet-platform';
 
+// Jest's own stand-in is a phone on the 24-hour clock.
+jest.mock('expo-localization', () => {
+  const calendars = () => [{ timeZone: 'Africa/Cairo', uses24hourClock: false }];
+  return {
+    ...jest.requireActual<object>('expo-localization'),
+    getCalendars: calendars,
+    useCalendars: calendars,
+  };
+});
 jest.mock('@/features/azkar/content', () => {
   return jest.requireActual('../helpers/azkar-fixture').contentMock;
 });
@@ -327,9 +336,9 @@ describe('taps faster than the phone saves', () => {
         await act(async () => jest.advanceTimersByTime(SPEAK_PAUSE));
         return announce.mock.lastCall?.[0];
       };
-      expect(await spokenAfter(later, 2)).toBe('الزيادة: دقيقتان');
+      expect(await spokenAfter(later, 2)).toBe('زيادة دقيقتين');
       expect(await spokenAfter(earlier, 2)).toBe(ar.prayerSettings.unchanged);
-      expect(await spokenAfter(earlier, 5)).toBe('الإنقاص: 5 دقائق');
+      expect(await spokenAfter(earlier, 5)).toBe('إنقاص 5 دقائق');
       expect(announce).toHaveBeenCalledTimes(3);
     } finally {
       jest.useRealTimers();

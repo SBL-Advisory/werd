@@ -1,4 +1,5 @@
 import { isValidTimeZone, utcOffsetMinutes } from '@/features/prayer/domain/zoned-date';
+import { signedNumber } from '@/i18n/numbers';
 import type { Language, UserLocation } from '@/state/settings-types';
 
 import { cityArea, cityName, nearestCity, type City } from './cities';
@@ -45,7 +46,7 @@ export function coordinatesLabel(latitude: number, longitude: number, language: 
   const [north, south, east, west, separator] =
     language === 'ar' ? ['ش', 'ج', 'ق', 'غ', '، '] : ['N', 'S', 'E', 'W', ', '];
   const part = (value: number, positive: string, negative: string) => {
-    return `${Math.abs(value).toFixed(3)}° ${value < 0 ? negative : positive}`;
+    return `${signedNumber(`${Math.abs(value).toFixed(3)}°`, language)} ${value < 0 ? negative : positive}`;
   };
   return `${part(latitude, north, south)}${separator}${part(longitude, east, west)}`;
 }
@@ -123,6 +124,15 @@ export function locationOfCity(city: City, deviceTimeZone: string): UserLocation
  * country has another city of that name. Reads only the saved location, not the city list.
  */
 export function placeLabel(location: UserLocation, language: Language): string {
+  // A position away from any city is named by its coordinates. They are written anew,
+  // since an earlier version saved them in Arabic without the marks signedNumber adds.
+  if (
+    location.source === 'device' &&
+    location.cityId === null &&
+    location.displayName.includes('°')
+  ) {
+    return coordinatesLabel(location.latitude, location.longitude, language);
+  }
   return language === 'ar' && location.displayNameAr
     ? location.displayNameAr
     : location.displayName;

@@ -67,6 +67,10 @@ describe('strings', () => {
     expect(keys(en).sort()).toEqual(keys(ar).sort());
   });
 
+  it('leave degrees and percent signs to signedNumber, which keeps them on the right side', () => {
+    expect(JSON.stringify(ar)).not.toMatch(/(\}\}|\d)\s?[°%]/);
+  });
+
   it('have the same placeholders in Arabic and English', () => {
     const placeholders = (o: object) =>
       Object.fromEntries(

@@ -22,7 +22,7 @@ import { useHeading } from '@/features/qibla/use-heading';
 import { useLocationAccess } from '@/features/qibla/use-location-access';
 import { usePhonePosition } from '@/features/qibla/use-phone-position';
 import { useAppReturns } from '@/hooks/use-app-returns';
-import { arabicNumerals } from '@/i18n/numbers';
+import { arabicNumerals, signedNumber } from '@/i18n/numbers';
 import { useSettings } from '@/state/settings-store';
 import type { UserLocation } from '@/state/settings-types';
 import { radius, space } from '@/theme/theme';
@@ -128,6 +128,7 @@ export default function QiblaScreen() {
   const from = useQiblaFrom(location, phone.position);
   const format = useMemo(() => new Intl.NumberFormat(`${language}-u-nu-latn`), [language]);
   const number = (value: number) => arabicNumerals(format.format(Math.round(value)));
+  const inDegrees = (value: number) => signedNumber(`${number(value)}°`, language);
 
   const bearing = from?.bearing ?? null;
   const heading =
@@ -142,7 +143,7 @@ export default function QiblaScreen() {
   // Only a compass and a position that can both be relied on say "facing".
   const aligned = live && ahead && !calibrate && !rough;
   const kind = !live ? null : aligned ? 'facing' : ahead ? 'ahead' : turn > 0 ? 'right' : 'left';
-  const degrees = number(bearing ?? 0);
+  const degrees = inDegrees(bearing ?? 0);
   const direction =
     kind === null
       ? t('qibla.bearing', { degrees })
@@ -151,7 +152,7 @@ export default function QiblaScreen() {
         : kind === 'ahead'
           ? t('qibla.maybeAhead')
           : t(kind === 'right' ? 'qibla.turnRight' : 'qibla.turnLeft', {
-              degrees: number(Math.abs(turn)),
+              degrees: inDegrees(Math.abs(turn)),
             });
   // What keeps the direction from being relied on, said before it.
   const doubt = calibrate ? t('qibla.calibrate') : rough ? t('qibla.approximate') : null;
@@ -226,7 +227,7 @@ export default function QiblaScreen() {
               size={dialSize}
               heading={heading}
               bearing={bearing}
-              degrees={`${degrees}°`}
+              degrees={degrees}
               aligned={aligned}
               label={t('qibla.dial', {
                 direction: [rough ? t('qibla.approximate') : null, t('qibla.bearing', { degrees })]

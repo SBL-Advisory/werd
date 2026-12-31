@@ -14,14 +14,29 @@ export function arabicNumerals(text: string): string {
     .replace(/\u066c/g, ',');
 }
 
+/**
+ * A number with the sign that belongs to it, such as "-1", "45°" or "100%", kept
+ * together and in this order. Without the marks, the sign lands on the other
+ * side of the number in a line of Arabic.
+ */
+export function signedNumber(text: string, language: Language): string {
+  return language === 'ar' ? `\u2066${text}\u2069` : text;
+}
+
+/** An adjustment with its sign, such as "+2" or "-1", or "0". */
+export function adjustmentText(value: number, language: Language): string {
+  return signedNumber(value > 0 ? `+${value}` : String(value), language);
+}
+
 type Unit = 'day' | 'hour' | 'minute';
 
 // Arabic counted nouns: 1 and 2 have their own forms, 3 to 10 take the plural,
-// 11 and above take the singular.
+// 11 and above take the singular. The form for 2 is the one that follows بعد (in, after)
+// and زيادة (adding), as wherever a count of 2 is written.
 const ARABIC_UNITS: Record<Unit, { one: string; two: string; few: string; many: string }> = {
-  day: { one: 'يوم واحد', two: 'يومان', few: 'أيام', many: 'يومًا' },
-  hour: { one: 'ساعة واحدة', two: 'ساعتان', few: 'ساعات', many: 'ساعة' },
-  minute: { one: 'دقيقة واحدة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة' },
+  day: { one: 'يوم واحد', two: 'يومين', few: 'أيام', many: 'يومًا' },
+  hour: { one: 'ساعة واحدة', two: 'ساعتين', few: 'ساعات', many: 'ساعة' },
+  minute: { one: 'دقيقة واحدة', two: 'دقيقتين', few: 'دقائق', many: 'دقيقة' },
 };
 
 function arabicCount(n: number, unit: Unit): string {

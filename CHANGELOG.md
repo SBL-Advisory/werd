@@ -6,6 +6,25 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.20] - 2026-12-30
+
+### Added
+
+- Press a day in the calendar to see its prayer times (#86)
+
+### Changed
+
+- The Hijri date can be adjusted in the calendar itself, which says when an adjustment is in use (#86)
+- The date on Home and Prayer has an arrow to show that it opens the calendar (#86)
+
+### Fixed
+
+- Times follow the phone's 24-hour clock in the app, alerts and widgets (#86)
+- Prayer names and times around the ring on Home no longer cover each other in northern countries (#86)
+- Signs such as -1 and 45° are on the right side of the number in Arabic (#86)
+- Arabic wording of alert offsets and of the spoken countdown (#86)
+- Screen readers read the ring's times in order and say which month the calendar shows (#86)
+
 ## [1.1.19] - 2026-12-30
 
 ### Changed

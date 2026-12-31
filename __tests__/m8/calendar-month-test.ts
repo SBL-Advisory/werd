@@ -59,6 +59,36 @@ describe('Hijri months', () => {
     expect(nextMonth(previousMonth(month, 0), 0)).toEqual(month);
   });
 
+  it.each([-2, -1, 0, 1, 2])('agree with the Hijri date line for years, moved by %i', (moved) => {
+    let month = monthOf({ year: 2026, month: 1, day: 1 }, 'hijri', moved);
+    for (let i = 0; i < 36; i++) {
+      expect(month.days.map((d) => d.day)).toEqual(
+        month.days.map((d) => hijriParts(d.date, moved)?.day),
+      );
+      expect(month.days[0]?.day).toBe(1);
+      const next = nextMonth(month, moved);
+      expect(next.start).toEqual(addDays(month.start, month.length));
+      expect(previousMonth(next, moved)).toEqual(month);
+      // From any day of the month, its edges included, the same month is found.
+      for (const day of [0, 14, month.length - 1]) {
+        expect(monthOf(month.days[day]!.date, 'hijri', moved)).toEqual(month);
+      }
+      month = next;
+    }
+  });
+
+  it.each([-2, -1, 1, 2])('are shown right inside Gregorian months, moved by %i', (moved) => {
+    let month = monthOf({ year: 2026, month: 1, day: 1 }, 'gregorian', moved);
+    for (let i = 0; i < 24; i++) {
+      expect(month.days.map((d) => d.other)).toEqual(
+        month.days.map((d) => hijriParts(d.date, moved)?.day),
+      );
+      const next = nextMonth(month, moved);
+      expect(previousMonth(next, moved)).toEqual(month);
+      month = next;
+    }
+  });
+
   it('move with the adjustment', () => {
     const plain = monthOf(MARCH_8, 'hijri', 0);
     const later = monthOf(MARCH_8, 'hijri', -1);
