@@ -330,6 +330,11 @@ export const en: DeepStrings<Strings> = {
     version: 'Version {{version}} ({{build}})',
     code: 'Source code on GitHub',
     codeDetail: 'Free and open source, MIT license',
+    licenses: {
+      title: 'Open source licenses',
+      detail: 'The libraries in Werd and their license texts',
+      body: 'Werd is built with these libraries. The license texts are as their authors wrote them.',
+    },
     linkFailed: 'This link could not be opened. Copy it and open it in your browser:',
     copyLink: 'Copy link',
     close: 'Close',

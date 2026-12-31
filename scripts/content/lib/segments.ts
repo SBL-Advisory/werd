@@ -1,4 +1,4 @@
-import { isCountNote } from './counts';
+import { bareNumber, isCountNote, isLongCountNote, parseCount } from './counts';
 
 /**
  * Character ranges over a source string. Ranges never change the text: joined in
@@ -45,6 +45,22 @@ export function segmentText(
   }
   if (at < text.length) segments.push({ kind: 'wording', start: at, end: text.length });
   return segments;
+}
+
+/** A bracket that gives a count but is not marked as a count note, so the reader shows it as wording. */
+export type UnmarkedCount = {
+  note: string;
+  /** bare: only a number. long: a count note too long to be one. */
+  kind: 'bare' | 'long';
+  count: number | null;
+};
+
+export function unmarkedCounts(text: string): UnmarkedCount[] {
+  return [...text.matchAll(SINGLE_PARENS)].flatMap(([note]): UnmarkedCount[] => {
+    if (isLongCountNote(note)) return [{ note, kind: 'long', count: parseCount(note) }];
+    const count = bareNumber(note);
+    return count === null ? [] : [{ note, kind: 'bare', count }];
+  });
 }
 
 /** Throws unless the segments cover the text exactly, in order, without gaps. */

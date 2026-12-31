@@ -2,15 +2,18 @@
  * Review decisions on proposed disputed items.
  *
  * The pipeline proposes a dispute when a Dorar row that names a narration as weak
- * or not authentic quotes a zikr's wording. A confirmed proposal removes the zikr
- * from the app: from the library and from every list (the owner's decision of
- * 2026-12-12), together with the source rows merged into it as the same wording. Proposals not yet decided keep the zikr where it is, and block the
- * release (npm run content:release-check) unless the owner's sign-off accepts them.
+ * or not authentic quotes a zikr's wording, and when a zikr's own row does so. A
+ * confirmed proposal removes the zikr from the app: from the library and from every
+ * list (the owner's decision of 2026-12-12), together with the source rows merged
+ * into it as the same wording. A rejected one keeps it. Proposals not yet decided
+ * keep the zikr where it is, and block the release (npm run content:release-check)
+ * unless the owner's sign-off accepts them. A decision that no proposal stands
+ * behind any more stops the build.
  */
 export type DisputeDecision = {
   /** The zikr's source ID, dorar-<row_id> or hisn-<chapter>-<position>. */
   itemId: string;
-  /** The Dorar row that names the narration as weak or not authentic. */
+  /** The row that names the narration as weak or not authentic: a Dorar row, or the zikr's own. */
   dorarRow: string;
   decision: 'confirmed' | 'rejected';
 };

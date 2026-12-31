@@ -16,6 +16,7 @@ export const SOURCE_FILES = {
 export const GENERATED_DIR = path.join(REPO_ROOT, 'src', 'content', 'generated');
 export const BUNDLE_PATH = path.join(GENERATED_DIR, 'azkar-bundle.json');
 export const ANNOTATIONS_PATH = path.join(REPO_ROOT, 'src', 'content', 'annotations.json');
+export const HISN_IDS_PATH = path.join(REPO_ROOT, 'src', 'content', 'hisn-ids.json');
 export const QURAN_DIR = path.join(REPO_ROOT, 'content-public', 'quran');
 
 /** The review report holds source text, so it is written to the private repo only. */

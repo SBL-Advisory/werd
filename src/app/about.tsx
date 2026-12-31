@@ -1,6 +1,7 @@
 import * as Application from 'expo-application';
-import { useTranslation } from 'react-i18next';
 import * as Clipboard from 'expo-clipboard';
+import { useRouter } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 import { Linking, Platform } from 'react-native';
 
 import { AppText } from '@/components/app-text';
@@ -13,6 +14,7 @@ import { ListRow } from '@/features/azkar/components/list-row';
 /** Privacy in short, the sources and their credits, and the app's version and build. */
 export default function AboutScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
   // Links open in the browser: the app itself has no internet access.
   const open = (url: string) =>
     Linking.openURL(url).catch((error: unknown) => {
@@ -63,6 +65,11 @@ export default function AboutScreen() {
           title={t('about.code')}
           detail={t('about.codeDetail')}
           onPress={() => void open(SOURCE_CODE_URL)}
+        />
+        <ListRow
+          title={t('about.licenses.title')}
+          detail={t('about.licenses.detail')}
+          onPress={() => router.push('/licenses')}
         />
       </Section>
     </Screen>

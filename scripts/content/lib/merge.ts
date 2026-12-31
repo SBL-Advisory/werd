@@ -7,13 +7,20 @@ import type {
   Zikr,
 } from '../../../src/features/azkar/domain/schema';
 import { classifyDorar, type ClassifiedDorarRow } from './classify';
-import { parseCount } from './counts';
-import { proposeDisputes, type DisputeProposal } from './disputes';
+import { mentionsTimes, parseCount } from './counts';
+import {
+  canBeChecked,
+  namesBukhariOrMuslim,
+  phraseIsBesideQuote,
+  proposeDisputes,
+  proposeOwnRow,
+  type DisputeProposal,
+} from './disputes';
 import { duplicatePairs, matchAll, type Match, type Pair } from './match';
-import { pendingReview } from './validate';
-import { normalizeArabic } from './normalize';
+import { approvalHash, pendingReview } from './validate';
+import { normalizeArabic, normalizedWords } from './normalize';
 import { findVerseRuns, indexByOpening, verseKey, type Quran } from './quran';
-import { segmentText, textOf } from './segments';
+import { segmentText, textOf, unmarkedCounts } from './segments';
 import type { DorarRow, HisnRow, LoadedSource } from './sources';
 
 export type Decisions = {
@@ -25,17 +32,21 @@ export type Decisions = {
   confirmedVerses: Record<string, { surah: number; from: number; to: number }[]>;
   /** Items whose automatically detected verses were checked in review. */
   reviewedVerseItems: string[];
+  /** Counts taken from brackets that are not count notes, by stored ID. */
+  bracketCounts: Record<string, number[]>;
 };
 
 /**
  * The owner's sign-off of the review report, or null: the source hashes it was
- * given against, and how many review items of each kind (as named by
- * pendingReview) were still open and accepted as they stand.
+ * given against, how many review items of each kind (as named by pendingReview)
+ * were still open and accepted as they stand, and the hash of all that was
+ * approved (approvalHash).
  */
 export type SignOff = {
   hisnSha256: string;
   dorarSha256: string;
   acceptedOpenItems: Record<string, number>;
+  approvedSha256: string;
 } | null;
 
 export type CollectionSources = Record<
@@ -57,6 +68,15 @@ export type BuildInput = {
   signOff: SignOff;
 };
 
+/** A removed zikr whose removal rests on grounds the report did not show at first. */
+export type RemovedToRecheck = {
+  itemId: string;
+  /** Its own Dorar row cites al-Bukhari or Muslim and holds no weakness phrase. */
+  ownRowCites: boolean;
+  /** In every row that led to the removal, the phrase stands beside another passage. */
+  phraseIsElsewhere: boolean;
+};
+
 export type Review = {
   dorarKinds: Record<string, number>;
   hisnMatches: Match[];
@@ -66,11 +86,42 @@ export type Review = {
   dorarNearPairs: Pair[];
   crossNearPairs: Pair[];
   disputeProposals: (DisputeProposal & { decision: 'confirmed' | 'rejected' | 'pending' })[];
+  /** Decisions in disputed.ts that no proposal stands behind any more. Any fails the build. */
+  unmatchedDecisions: DisputeProposal[];
+  /**
+   * Stored azkar with both confirmed and rejected lines in disputed.ts. One
+   * confirmed line removes the zikr, so the rejected ones would do nothing.
+   * Any fails the build.
+   */
+  mixedDecisions: { id: string; lines: (DisputeProposal & { decision: string })[] }[];
+  /**
+   * IDs with recorded annotations that are neither stored nor removed by a
+   * decision, with the zikr they are part of now, if any. Any fails the build.
+   */
+  vanished: { id: string; nowIn: string | null }[];
+  removedToRecheck: RemovedToRecheck[];
+  /** Stored azkar too short to be looked for in the grading notes. */
+  tooShortToCheck: string[];
+  /** The daily lists as they would be with no zikr removed, to show where a removed one belongs. */
+  listsWithRemoved: Collection[];
   countDisagreements: { id: string; counts: { sourceId: string; count: number }[] }[];
   autoVerses: { id: string; refs: string }[];
   /** Pairs left separate because their counts differ. Listed so review can confirm. */
   sameWordingDifferentCounts: Pair[];
   unreadCounts: { id: string; note: string }[];
+  /** What the source's brackets say for azkar not listed in bracket-counts.ts yet. */
+  bracketCountsToApprove: Record<string, number[]>;
+  /** Counts that differ from what the source's brackets say now. Any fails the build. */
+  wrongBracketCounts: { id: string; listed: number[]; source: (number | null)[] }[];
+  /** Numbers in brackets beside a count note that already gave the count. */
+  extraNumbers: { id: string; note: string }[];
+  /**
+   * Azkar without a count whose own sentence, or only whose evidence, says how
+   * often. It may speak of something else, so the owner decides.
+   */
+  possibleCounts: { id: string; where: 'text' | 'evidence' }[];
+  /** Brackets that say how often but are too long to be count notes. */
+  longCountNotes: { id: string; words: number }[];
   incompleteEnglish: string[];
   missingReferences: string[];
   citedEarlier: string[];
@@ -79,7 +130,13 @@ export type Review = {
   merges: { canonical: string; members: string[] }[];
 };
 
-export type BuildResult = { bundle: AzkarBundle; review: Review; annotations: Annotation[] };
+export type BuildResult = {
+  bundle: AzkarBundle;
+  review: Review;
+  annotations: Annotation[];
+  /** What a sign-off of this build records as approvedSha256. */
+  approvedSha256: string;
+};
 
 const ITEM_KINDS = new Set(['wording', 'wording-unconfirmed', 'descriptive']);
 // Verses attach when they make up most of the item, or half of a long item.
@@ -123,7 +180,7 @@ export function looksComplete(english: string): boolean {
   return /[.!?)"'\]\u201D\u2019\u00BB]$/.test(english.trim());
 }
 
-function sortIds(ids: string[]): string[] {
+export function sortIds(ids: string[]): string[] {
   const rank = (id: string): [number, number, number] => {
     const d = /^dorar-(\d+)$/.exec(id);
     if (d) return [0, Number(d[1]), 0];
@@ -222,19 +279,57 @@ export function buildBundle(input: BuildInput): BuildResult {
   // 5. Disputes: proposals from Dorar's grading notes. A confirmed one removes the
   // stored zikr from the app (the stored azkar, the library and the daily lists),
   // with every source row merged into it, since those are the same wording.
-  const proposals = proposeDisputes(dorarAll, [
-    ...dorarIncluded.map((r) => ({ id: r.id, key: r.key })),
-    ...hisn.map((h) => ({ id: h.row.id, key: h.key })),
-  ]);
+  const proposals = [
+    ...proposeDisputes(dorarAll, [
+      ...dorarIncluded.map((r) => ({ id: r.id, key: r.key })),
+      ...hisn.map((h) => ({ id: h.row.id, key: h.key })),
+    ]),
+    ...proposeOwnRow(
+      dorarIncluded,
+      hisn.map((h) => h.row),
+    ),
+  ];
   const decisionOf = (p: DisputeProposal): 'confirmed' | 'rejected' | 'pending' =>
     decisions.disputeDecisions.find((d) => d.itemId === p.itemId && d.dorarRow === p.dorarRow)
       ?.decision ?? 'pending';
-  const disputeProposals = proposals.map((p) => ({ ...p, decision: decisionOf(p) }));
-  const disputedIds = new Set(
-    disputeProposals
-      .filter((p) => p.decision === 'confirmed')
-      .map((p) => canonicalOf.get(p.itemId) ?? p.itemId),
+  const decided = proposals.map((p) => ({ ...p, decision: decisionOf(p) }));
+  const storedAs = (p: DisputeProposal): string => canonicalOf.get(p.itemId) ?? p.itemId;
+  const disputedIds = new Set(decided.filter((p) => p.decision === 'confirmed').map(storedAs));
+  // A zikr already removed on other grounds raises no question about its own row.
+  const disputeProposals = decided.filter(
+    (p) => p.itemId !== p.dorarRow || p.decision !== 'pending' || !disputedIds.has(storedAs(p)),
   );
+
+  const mixedDecisions = [
+    ...Map.groupBy(
+      decided.filter((p) => p.decision !== 'pending'),
+      storedAs,
+    ),
+  ]
+    .filter(([, lines]) => new Set(lines.map((l) => l.decision)).size > 1)
+    .map(([id, lines]) => ({ id, lines }));
+
+  const keyOf = (id: string): string => (dorarById.get(id) ?? hisnById.get(id))!.key;
+  const removedToRecheck = [
+    ...Map.groupBy(
+      disputeProposals.filter((p) => p.decision === 'confirmed'),
+      (p) => p.itemId,
+    ),
+  ]
+    .map(([itemId, grounds]): RemovedToRecheck => {
+      const own = dorarById.get(itemId);
+      const ownRowIsWeak = proposals.some((p) => p.itemId === itemId && p.dorarRow === itemId);
+      return {
+        itemId,
+        ownRowCites: !!own && namesBukhariOrMuslim(own.references) && !ownRowIsWeak,
+        phraseIsElsewhere: grounds.every(
+          (p) =>
+            p.dorarRow !== itemId &&
+            phraseIsBesideQuote(dorarById.get(p.dorarRow)!, keyOf(itemId)) === false,
+        ),
+      };
+    })
+    .filter((r) => r.ownRowCites || r.phraseIsElsewhere);
 
   // 6. Build stored azkar.
   const review: Review = {
@@ -246,10 +341,28 @@ export function buildBundle(input: BuildInput): BuildResult {
     dorarNearPairs: dorarDupes.near.filter((p) => !distinct.has(pairKey(p.a, p.b))),
     crossNearPairs: [],
     disputeProposals,
+    unmatchedDecisions: decisions.disputeDecisions
+      .filter((d) => !proposals.some((p) => p.itemId === d.itemId && p.dorarRow === d.dorarRow))
+      .map(({ itemId, dorarRow }) => ({ itemId, dorarRow })),
+    mixedDecisions,
+    vanished: [...input.annotations.keys()]
+      .filter((id) => canonicalOf.get(id) !== id)
+      .map((id) => ({ id, nowIn: canonicalOf.get(id) ?? null }))
+      .filter(({ nowIn }) => !nowIn || !disputedIds.has(nowIn)),
+    removedToRecheck,
+    tooShortToCheck: groupList
+      .filter((g) => !disputedIds.has(g[0]!) && !g.some((id) => canBeChecked(keyOf(id))))
+      .map((g) => g[0]!),
+    listsWithRemoved: buildCollections(input, canonicalOf, new Set(), dorarIncluded),
     countDisagreements: [],
     autoVerses: [],
     sameWordingDifferentCounts: countsDiffer.filter((p) => !distinct.has(pairKey(p.a, p.b))),
     unreadCounts: [],
+    bracketCountsToApprove: {},
+    wrongBracketCounts: [],
+    extraNumbers: [],
+    possibleCounts: [],
+    longCountNotes: [],
     incompleteEnglish: [],
     missingReferences: [],
     citedEarlier: [],
@@ -300,6 +413,42 @@ export function buildBundle(input: BuildInput): BuildResult {
       .filter((m): m is { sourceId: string; count: number } => m.count !== null);
     if (new Set(memberCounts.map((m) => m.count)).size > 1) {
       review.countDisagreements.push({ id, counts: memberCounts });
+    }
+    // Numbers in brackets that are not count notes: only those listed by ID count.
+    const marks = group.flatMap((member) =>
+      unmarkedCounts(dorarById.get(member)?.title ?? hisnById.get(member)!.row.arabic).map((m) => ({
+        ...m,
+        member,
+      })),
+    );
+    for (const m of marks) {
+      if (m.kind === 'long') {
+        review.longCountNotes.push({ id: m.member, words: normalizedWords(m.note).length });
+      }
+    }
+    const noteCount = ownCount ?? memberCounts[0]?.count ?? null;
+    const inBrackets = marks.filter((m) => m.member === id).map((m) => m.count);
+    const listed = decisions.bracketCounts[id];
+    let bracketCount: number | null = null;
+    if (listed) {
+      if (JSON.stringify(inBrackets) !== JSON.stringify(listed)) {
+        review.wrongBracketCounts.push({ id, listed, source: inBrackets });
+      }
+      bracketCount = listed.reduce((sum, n) => sum + n, 0);
+    } else {
+      const notes = marks.map((m) => ({ id: m.member, note: m.note }));
+      if (noteCount !== null) {
+        review.extraNumbers.push(...notes);
+      } else {
+        review.unreadCounts.push(...notes);
+        const numbers = inBrackets.filter((n) => n !== null);
+        if (numbers.length > 0) review.bracketCountsToApprove[id] = numbers;
+      }
+    }
+    if (noteCount === null && !listed && marks.length === 0) {
+      if (mentionsTimes(arabic)) review.possibleCounts.push({ id, where: 'text' });
+      else if (dorarRow && mentionsTimes(dorarRow.text))
+        review.possibleCounts.push({ id, where: 'evidence' });
     }
     const hisnMember = group.map((m) => hisnById.get(m)).find(Boolean);
 
@@ -359,7 +508,7 @@ export function buildBundle(input: BuildInput): BuildResult {
       arabic,
       arabicSource: dorarRow ? 'dorar' : 'hisn',
       segments,
-      count: ownCount ?? memberCounts[0]?.count ?? null,
+      count: bracketCount ?? noteCount,
       english,
       evidence: dorarRow?.text.trim() ? dorarRow.text : null,
       references,
@@ -367,6 +516,11 @@ export function buildBundle(input: BuildInput): BuildResult {
       verses,
       sourceUrl: dorarRow?.sourceUrl || null,
     });
+  }
+
+  const storedIds = new Set(items.map((i) => i.id));
+  for (const [id, listed] of Object.entries(decisions.bracketCounts)) {
+    if (!storedIds.has(id)) review.wrongBracketCounts.push({ id, listed, source: [] });
   }
 
   // 7. Hisn items found only inside Dorar's evidence text, for review.
@@ -406,41 +560,49 @@ export function buildBundle(input: BuildInput): BuildResult {
     );
   }
 
+  const content = {
+    sources: [
+      { name: 'hisn' as const, file: input.hisn.file, sha256: input.hisn.sha256 },
+      { name: 'dorar' as const, file: input.dorar.file, sha256: input.dorar.sha256 },
+    ],
+    quran: { file: quran.file, sha256: quran.sha256 },
+    items,
+    collections: buildCollections(input, canonicalOf, disputedIds, dorarIncluded),
+    library: buildLibrary(
+      dorarIncluded,
+      hisn.map((h) => h.row),
+      canonicalOf,
+      disputedIds,
+    ),
+  };
+  const approvedSha256 = approvalHash(content, review, input.hash);
   return {
     bundle: {
       schemaVersion: 1,
       placeholder: false,
-      signedOff: isSignedOff(input, review),
-      sources: [
-        { name: 'hisn', file: input.hisn.file, sha256: input.hisn.sha256 },
-        { name: 'dorar', file: input.dorar.file, sha256: input.dorar.sha256 },
-      ],
-      quran: { file: quran.file, sha256: quran.sha256 },
-      items,
-      collections: buildCollections(input, canonicalOf, disputedIds, dorarIncluded),
-      library: buildLibrary(
-        dorarIncluded,
-        hisn.map((h) => h.row),
-        canonicalOf,
-        disputedIds,
-      ),
+      signedOff: isSignedOff(input, review, approvedSha256),
+      inputsSha256: null,
+      bundleSha256: null,
+      ...content,
     },
     review,
     annotations: sortIds(annotations.map((a) => a.id)).map((id) =>
       annotations.find((a) => a.id === id)!,
     ),
+    approvedSha256,
   };
 }
 
 /**
- * True while the sign-off matches both sources and no kind of review item has
- * more open than the owner accepted. A new open item voids it.
+ * True while the sign-off matches both sources, no kind of review item has more
+ * open than the owner accepted, and the content is the one the owner approved.
  */
-function isSignedOff(input: BuildInput, review: Review): boolean {
+function isSignedOff(input: BuildInput, review: Review, approvedSha256: string): boolean {
   const signOff = input.signOff;
   if (!signOff) return false;
   if (signOff.hisnSha256 !== input.hisn.sha256 || signOff.dorarSha256 !== input.dorar.sha256)
     return false;
+  if (signOff.approvedSha256 !== approvedSha256) return false;
   return Object.entries(pendingReview(review)).every(
     ([kind, open]) => open <= (signOff.acceptedOpenItems[kind] ?? 0),
   );

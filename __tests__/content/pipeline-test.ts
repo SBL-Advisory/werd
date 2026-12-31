@@ -5,6 +5,8 @@
 import { createHash } from 'node:crypto';
 
 import { classifyDorar } from '../../scripts/content/lib/classify';
+import { phraseIsBesideQuote, proposeOwnRow } from '../../scripts/content/lib/disputes';
+import { checkHisnIds } from '../../scripts/content/lib/hisn-ids';
 import { duplicatePairs, matchAll } from '../../scripts/content/lib/match';
 import {
   buildBundle,
@@ -18,9 +20,26 @@ import {
   parseTanzil,
   type Quran,
 } from '../../scripts/content/lib/quran';
-import { parseSums } from '../../scripts/content/lib/sources';
+import { renderReport } from '../../scripts/content/lib/report';
+import { parseHisn, parseSums, splitRetired } from '../../scripts/content/lib/sources';
 import type { DorarRow, HisnRow } from '../../scripts/content/lib/sources';
-import { pendingReview, validateBundle } from '../../scripts/content/lib/validate';
+import {
+  openItems,
+  pendingReview,
+  shippingErrors,
+  validateBundle,
+  withoutEnglish,
+} from '../../scripts/content/lib/validate';
+
+// Stands for a reference that names one of the two collectors. No made-up
+// sentence here is given their names, so the real matcher has its own test.
+const CITED = 'CITED';
+jest.mock('../../scripts/content/lib/disputes', () => {
+  const actual = jest.requireActual<typeof import('../../scripts/content/lib/disputes')>(
+    '../../scripts/content/lib/disputes',
+  );
+  return { ...actual, namesBukhariOrMuslim: jest.fn((text: string) => text.includes('CITED')) };
+});
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 
@@ -99,6 +118,7 @@ const noDecisions: Decisions = {
   disputeDecisions: [],
   confirmedVerses: {},
   reviewedVerseItems: [],
+  bracketCounts: {},
 };
 
 function input(overrides: Partial<BuildInput> = {}): BuildInput {
@@ -235,7 +255,7 @@ describe('looksComplete', () => {
 });
 
 describe('buildBundle', () => {
-  const { bundle, review } = buildBundle(input());
+  const { bundle, review, approvedSha256 } = buildBundle(input());
   const byId = new Map(bundle.items.map((i) => [i.id, i]));
 
   it('stores one copy for exact duplicates across and within sources', () => {
@@ -349,11 +369,13 @@ describe('buildBundle', () => {
     expect(bundle.signedOff).toBe(false);
     const acceptedOpenItems = pendingReview(review);
     const ok = buildBundle(
-      input({ signOff: { hisnSha256: 'h', dorarSha256: 'd', acceptedOpenItems } }),
+      input({ signOff: { hisnSha256: 'h', dorarSha256: 'd', acceptedOpenItems, approvedSha256 } }),
     );
     expect(ok.bundle.signedOff).toBe(true);
     const stale = buildBundle(
-      input({ signOff: { hisnSha256: 'h', dorarSha256: 'old', acceptedOpenItems } }),
+      input({
+        signOff: { hisnSha256: 'h', dorarSha256: 'old', acceptedOpenItems, approvedSha256 },
+      }),
     );
     expect(stale.bundle.signedOff).toBe(false);
   });
@@ -364,9 +386,33 @@ describe('buildBundle', () => {
     const [kind, n] = open!;
     const fewer = { ...pendingReview(review), [kind]: n - 1 };
     const result = buildBundle(
-      input({ signOff: { hisnSha256: 'h', dorarSha256: 'd', acceptedOpenItems: fewer } }),
+      input({
+        signOff: { hisnSha256: 'h', dorarSha256: 'd', acceptedOpenItems: fewer, approvedSha256 },
+      }),
     );
     expect(result.bundle.signedOff).toBe(false);
+  });
+
+  it('voids the sign-off when the content changes and the number of open items does not', () => {
+    const signOff = {
+      hisnSha256: 'h',
+      dorarSha256: 'd',
+      acceptedOpenItems: pendingReview(review),
+      approvedSha256,
+    };
+    const split = buildBundle(
+      input({
+        signOff,
+        decisions: { ...noDecisions, rejectedMerges: [['dorar-10', 'dorar-11']] },
+      }),
+    );
+    expect(pendingReview(split.review)).toEqual(pendingReview(review));
+    expect(split.bundle.signedOff).toBe(false);
+
+    const annotations = new Map(buildBundle(input()).annotations.map((a) => [a.id, a]));
+    const text = dorarRows[1]!.title;
+    annotations.get('dorar-10')!.segments = [{ kind: 'wording', start: 0, end: text.length }];
+    expect(buildBundle(input({ signOff, annotations })).bundle.signedOff).toBe(false);
   });
 
   it('lists automatically detected verses until they are reviewed', () => {
@@ -424,5 +470,306 @@ describe('validateBundle', () => {
     const broken = structuredClone(bundle);
     broken.items[0]!.segments = [{ kind: 'wording', start: 0, end: 2 }];
     expect(validateBundle(broken).some((e) => e.includes('Segments end at 2'))).toBe(true);
+  });
+});
+
+describe('counts in brackets that are not count notes', () => {
+  const BARE = 'جلس الجد (ثلاثا وثلاثين) ثم نام (أربعا)';
+  const withRow = (bracketCounts: Record<string, number[]>, arabic = BARE) =>
+    buildBundle(
+      input({
+        hisn: { file: 'hisn.csv', sha256: 'h', rows: [...hisnRows, hisnRow(4, 1, arabic)] },
+        decisions: { ...noDecisions, bracketCounts },
+      }),
+    );
+  const stored = (result: ReturnType<typeof withRow>) =>
+    result.bundle.items.find((i) => i.id === 'hisn-4-1')!;
+
+  it('are open for review until they are listed by ID', () => {
+    const result = withRow({});
+    expect(stored(result).count).toBeNull();
+    expect(result.review.unreadCounts.map((u) => u.id)).toEqual(['hisn-4-1', 'hisn-4-1']);
+    expect(result.review.bracketCountsToApprove).toEqual({ 'hisn-4-1': [33, 4] });
+  });
+
+  it('give the counter their sum once listed, and stay in the text', () => {
+    const result = withRow({ 'hisn-4-1': [33, 4] });
+    expect(stored(result).count).toBe(37);
+    expect(stored(result).segments).toEqual([{ kind: 'wording', start: 0, end: BARE.length }]);
+    expect(result.review.unreadCounts).toEqual([]);
+    expect(result.review.wrongBracketCounts).toEqual([]);
+  });
+
+  it('are refused when the list and the source differ, or the zikr is not there', () => {
+    expect(withRow({ 'hisn-4-1': [33, 5] }).review.wrongBracketCounts).toEqual([
+      { id: 'hisn-4-1', listed: [33, 5], source: [33, 4] },
+    ]);
+    expect(withRow({ 'hisn-4-1': [33, 4], 'hisn-9-9': [3] }).review.wrongBracketCounts).toEqual([
+      { id: 'hisn-9-9', listed: [3], source: [] },
+    ]);
+  });
+
+  it('include a note too long to be a count note, which is shown as wording', () => {
+    const long = `جلس الجد (${'كلمة '.repeat(12)}ثلاث مرات)`;
+    const result = withRow({ 'hisn-4-1': [3] }, long);
+    expect(stored(result).count).toBe(3);
+    expect(stored(result).segments).toEqual([{ kind: 'wording', start: 0, end: long.length }]);
+    expect(result.review.longCountNotes).toEqual([{ id: 'hisn-4-1', words: 14 }]);
+  });
+});
+
+describe('the grounds of a dispute', () => {
+  const key = 'شرب القط الصغير الحليب الدافي في المطبخ الكبير صباحا';
+  const OTHER = 'نام الكلب الكبير تحت الشجرة في الحديقة البعيدة مساء';
+
+  it('tells a phrase beside the quoted words from one beside another passage', () => {
+    const at = (references: string, text = `قال ((${DRANK})) [1] وقال ((${OTHER})) [2]`) =>
+      phraseIsBesideQuote({ text, references }, key);
+    expect(at('[1] ضعيف [2] مرجع')).toBe(true);
+    expect(at('[1] مرجع [2] ضعيف')).toBe(false);
+    // Two markers on the same words, and a remark that opens the next passage.
+    expect(at('[1] مرجع [2] ضعيف', `قال ((${DRANK})) [1] [2] وقال ((${OTHER}))`)).toBe(true);
+    expect(at('[1] مرجع', `قال ((${DRANK})) [1] لا يصح`)).toBe(true);
+    expect(at('[1] ضعيف', `قال ((${OTHER})) [1]`)).toBeNull();
+  });
+
+  const accuser = dorarRow(
+    20,
+    'باب الأذكار',
+    103,
+    'فائدة:',
+    `قال ((${DRANK})) [5] وقال ((${OTHER})) [6]`,
+    '[5] مرجع [6] ضعيف',
+  );
+  const cited = dorarRow(
+    21,
+    'باب الأذكار',
+    104,
+    `1- ${OTHER}`,
+    `قال ((${OTHER})) [7]`,
+    `[7] ${CITED}`,
+  );
+  const ownWeak = dorarRow(
+    22,
+    'باب الأذكار',
+    105,
+    '1- ركض الحصان السريع',
+    'قال ((ركض الحصان السريع)) [8]',
+    '[8] ضعيف',
+  );
+  const build = (disputeDecisions: Decisions['disputeDecisions']) =>
+    buildBundle(
+      input({
+        dorar: {
+          file: 'dorar.csv',
+          sha256: 'd',
+          rows: [...dorarRows.filter((r) => r.rowId !== 12), accuser, cited, ownWeak],
+        },
+        decisions: { ...noDecisions, disputeDecisions },
+      }),
+    );
+  const confirmed = [
+    { itemId: 'hisn-1-2', dorarRow: 'dorar-20', decision: 'confirmed' as const },
+    { itemId: 'dorar-21', dorarRow: 'dorar-20', decision: 'confirmed' as const },
+  ];
+
+  it('asks for a second look at removals whose grounds are weak', () => {
+    const { review, bundle } = build(confirmed);
+    expect(review.removedToRecheck).toEqual([
+      { itemId: 'dorar-21', ownRowCites: true, phraseIsElsewhere: false },
+      { itemId: 'hisn-1-2', ownRowCites: false, phraseIsElsewhere: true },
+    ]);
+    expect(pendingReview(review)['Removed azkar to decide again']).toBe(2);
+    // The question alone brings nothing back.
+    expect(bundle.items.map((i) => i.id)).not.toContain('dorar-21');
+    const kept = build(confirmed.map((d) => ({ ...d, decision: 'rejected' as const })));
+    expect(kept.review.removedToRecheck).toEqual([]);
+    expect(kept.bundle.items.map((i) => i.id)).toEqual(
+      expect.arrayContaining(['dorar-21', 'hisn-1-2']),
+    );
+  });
+
+  it('asks about a zikr whose own row holds a weakness phrase, however short it is', () => {
+    const { review, bundle } = build(confirmed);
+    const kind = 'Azkar whose own row holds a weakness phrase, not decided';
+    expect(openItems(review)[kind]).toEqual(['dorar-22']);
+    expect(bundle.items.map((i) => i.id)).toContain('dorar-22');
+    expect(review.tooShortToCheck).toContain('dorar-22');
+
+    const removed = build([
+      ...confirmed,
+      { itemId: 'dorar-22', dorarRow: 'dorar-22', decision: 'confirmed' },
+    ]);
+    expect(openItems(removed.review)[kind]).toEqual([]);
+    expect(removed.bundle.items.map((i) => i.id)).not.toContain('dorar-22');
+  });
+
+  it('reads the English references of Hisn for the same phrase', () => {
+    const row = (reference: string) => ({ ...hisnRow(5, 1, WENT), reference });
+    expect(proposeOwnRow([], [row('Someone said it is weak.')])).toHaveLength(1);
+    expect(proposeOwnRow([], [row('Reported in the weekly notes.')])).toEqual([]);
+  });
+
+  it('stops at a zikr with both confirmed and rejected lines, whichever merged row they name', () => {
+    const merged = [['hisn-1-2', 'dorar-21']] as [string, string][];
+    const mixed = (first: 'confirmed' | 'rejected', second: 'confirmed' | 'rejected') =>
+      buildBundle(
+        input({
+          dorar: { file: 'dorar.csv', sha256: 'd', rows: [...dorarRows, accuser, cited] },
+          decisions: {
+            ...noDecisions,
+            confirmedMerges: merged,
+            disputeDecisions: [
+              { itemId: 'dorar-21', dorarRow: 'dorar-20', decision: first },
+              { itemId: 'hisn-1-2', dorarRow: 'dorar-20', decision: second },
+            ],
+          },
+        }),
+      ).review.mixedDecisions;
+    expect(mixed('confirmed', 'confirmed')).toEqual([]);
+    expect(mixed('rejected', 'rejected')).toEqual([]);
+    expect(mixed('rejected', 'confirmed')).toEqual([
+      {
+        id: 'dorar-21',
+        lines: [
+          { itemId: 'dorar-21', dorarRow: 'dorar-20', decision: 'rejected' },
+          { itemId: 'hisn-1-2', dorarRow: 'dorar-20', decision: 'confirmed' },
+        ],
+      },
+    ]);
+  });
+
+  it('names decisions that no proposal stands behind any more', () => {
+    const { review } = build([
+      ...confirmed,
+      { itemId: 'hisn-2-1', dorarRow: 'dorar-20', decision: 'confirmed' },
+    ]);
+    expect(review.unmatchedDecisions).toEqual([{ itemId: 'hisn-2-1', dorarRow: 'dorar-20' }]);
+  });
+
+  it('puts these azkar at the top of the report and the sign-off lines at its end', () => {
+    const { review, bundle, approvedSha256 } = build(confirmed);
+    const rows = [...dorarRows, accuser, cited, ownWeak];
+    const lookup = {
+      hisn: new Map(hisnRows.map((r) => [r.id, r])),
+      dorar: new Map(rows.map((r) => [r.id, r])),
+    };
+    const report = renderReport(bundle, review, lookup, 'now', approvedSha256, {});
+    const places = ['#### dorar-21', '#### hisn-1-2', '#### dorar-22', '## Summary'].map((x) =>
+      report.indexOf(x),
+    );
+    expect(places).not.toContain(-1);
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(report).toContain('beside ANOTHER passage');
+    expect(report.indexOf(`approvedSha256: '${approvedSha256}'`)).toBeGreaterThan(places[3]!);
+  });
+});
+
+describe('azkar that leave the app without a decision', () => {
+  const recorded = new Map(buildBundle(input()).annotations.map((a) => [a.id, a]));
+  const vanished = (overrides: Partial<BuildInput>) =>
+    buildBundle(input({ annotations: recorded, ...overrides })).review.vanished;
+
+  it('are named when their row is gone or became part of another zikr', () => {
+    expect(vanished({})).toEqual([]);
+    const without = (rowId: number) => ({
+      dorar: {
+        file: 'dorar.csv',
+        sha256: 'd',
+        rows: dorarRows.filter((r) => r.rowId !== rowId),
+      },
+    });
+    expect(vanished(without(10))).toEqual([{ id: 'dorar-10', nowIn: null }]);
+    expect(
+      vanished({ decisions: { ...noDecisions, confirmedMerges: [['dorar-10', 'hisn-2-1']] } }),
+    ).toEqual([{ id: 'hisn-2-1', nowIn: 'dorar-10' }]);
+  });
+
+  it('are not named when a decision removed them', () => {
+    const disputeDecisions = [
+      { itemId: 'hisn-1-2', dorarRow: 'dorar-12', decision: 'confirmed' as const },
+    ];
+    expect(vanished({ decisions: { ...noDecisions, disputeDecisions } })).toEqual([]);
+  });
+});
+
+describe('azkar that say how often without a bracket', () => {
+  it('are listed for the owner and left without a count', () => {
+    const rows = [...hisnRows, hisnRow(6, 1, 'نادى الجد حفيده ثلاث مرات قبل الغداء')];
+    const said = dorarRow(
+      30,
+      'باب الأذكار',
+      106,
+      '1- لعبت البنت في الحديقة',
+      'قال ((لعبت البنت في الحديقة)) سبع مرات',
+    );
+    const { bundle, review } = buildBundle(
+      input({
+        hisn: { file: 'hisn.csv', sha256: 'h', rows },
+        dorar: { file: 'dorar.csv', sha256: 'd', rows: [...dorarRows, said] },
+      }),
+    );
+    expect(review.possibleCounts).toEqual([
+      { id: 'dorar-30', where: 'evidence' },
+      { id: 'hisn-6-1', where: 'text' },
+    ]);
+    expect(openItems(review)['Azkar that say how often, without a count']).toHaveLength(2);
+    for (const id of ['dorar-30', 'hisn-6-1']) {
+      expect(bundle.items.find((i) => i.id === id)!.count).toBeNull();
+    }
+  });
+});
+
+describe('withoutEnglish', () => {
+  it('drops the translation and changes nothing else', () => {
+    const { items } = buildBundle(input()).bundle;
+    expect(items.some((i) => i.english)).toBe(true);
+    const shipped = withoutEnglish(items);
+    expect(shipped).toEqual(items.map((i) => ({ ...i, english: null })));
+    expect(JSON.stringify(shipped)).not.toContain('school');
+  });
+
+  it('is enforced on what is written', () => {
+    const { bundle } = buildBundle(input());
+    expect(shippingErrors(bundle)).toHaveLength(bundle.items.filter((i) => i.english).length);
+    expect(shippingErrors(bundle)[0]).toContain('dorar-10');
+    expect(shippingErrors({ ...bundle, items: withoutEnglish(bundle.items) })).toEqual([]);
+  });
+});
+
+describe('Hisn IDs', () => {
+  const texts = ['واحد', 'اثنان', 'ثلاثة'];
+  const load = (arabic: string[]) =>
+    splitRetired(parseHisn(arabic.map((a) => ({ 'Category number': '7', Arabic: a }))));
+  const recorded = Object.fromEntries(load(texts).rows.map((r) => [r.id, hash(r.arabic)]));
+  const check = (arabic: string[]) => {
+    const { rows, retired } = load(arabic);
+    return checkHisnIds(rows, retired, recorded, hash);
+  };
+  const clean = { moved: [], missing: [], changed: [], added: [] };
+
+  it('stay as they are for the same rows and for a row added at the end', () => {
+    expect(check(texts)).toEqual(clean);
+    expect(check([...texts, 'أربعة'])).toEqual({ ...clean, added: ['hisn-7-4'] });
+  });
+
+  it('are found to move when a row is put in or taken out', () => {
+    expect(check(['واحد', 'جديد', 'اثنان', 'ثلاثة']).moved).toEqual([
+      { from: 'hisn-7-2', to: 'hisn-7-3' },
+      { from: 'hisn-7-3', to: 'hisn-7-4' },
+    ]);
+    expect(check(['واحد', 'ثلاثة'])).toMatchObject({
+      moved: [{ from: 'hisn-7-3', to: 'hisn-7-2' }],
+      missing: ['hisn-7-3'],
+    });
+  });
+
+  it('keep the place of a row whose Arabic was emptied', () => {
+    expect(load(['واحد', ' ', 'ثلاثة']).rows.map((r) => r.id)).toEqual(['hisn-7-1', 'hisn-7-3']);
+    expect(check(['واحد', '', 'ثلاثة'])).toEqual(clean);
+  });
+
+  it('report a text corrected in place as changed, not moved', () => {
+    expect(check(['واحد', 'اثنتان', 'ثلاثة'])).toEqual({ ...clean, changed: ['hisn-7-2'] });
   });
 });

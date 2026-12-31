@@ -1,6 +1,6 @@
 # Third-party data and code
 
-Libraries installed through npm carry their own licenses in `node_modules`. This file lists data and files that are copied into this repository or bundled into the app.
+The license texts of the libraries in the app (npm packages, Android libraries and the C++ code inside React Native) are in `src/features/about/licenses.json`, collected by `npm run licenses:build` and shown in the app under About. This file lists data and files that are copied into this repository or bundled into the app.
 
 | What | Where | Source | License |
 |---|---|---|---|

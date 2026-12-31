@@ -81,7 +81,13 @@ Every pull request adds a line under `Unreleased` in [CHANGELOG.md](CHANGELOG.md
 npm run version:bump -- patch   # or minor, major: updates package.json, package-lock.json and CHANGELOG.md
 ```
 
-Commit the bump through a pull request, build from `main`, and paste the version's changelog notes into the Play release notes. Release it to internal testing first: install that build from Play, start it and open the five tabs, then promote it. R8 can remove code that only a release build misses, so no test or development build shows such a crash. After the build, tag the commit it was made from (`git tag v<version> && git push origin v<version>`).
+Commit the bump through a pull request. Then, on `main`, rebuild the Azkar bundle and check its sign-off, because the build sends the bundle that is on this computer:
+
+```bash
+npm run content:release-check
+```
+
+If it says the content is not signed off, follow [Signing off](docs/CONTENT_SOURCES.md#signing-off): only the owner does that. A production build refuses a bundle that is not signed off or is older than the decisions in the checkout. When the check passes, build, and paste the version's changelog notes into the Play release notes. Release it to internal testing first: install that build from Play, start it and open the five tabs, then promote it. R8 can remove code that only a release build misses, so no test or development build shows such a crash. After the build, tag the commit it was made from (`git tag v<version> && git push origin v<version>`).
 
 ### Content
 
@@ -90,7 +96,7 @@ The Azkar come from private sources in the `SBL-Advisory/werd-content` repositor
 ```bash
 npm run content:import         # verify the sources' hashes and print their shape
 npm run content:build          # build the bundle and the review report
-npm run content:release-check  # fails unless the review is signed off and nothing new is open
+npm run content:release-check  # builds, and fails unless the owner signed off exactly this content
 ```
 
 Without access, `npm run content:placeholder` writes a bundle with placeholder text so the app still runs.
@@ -107,7 +113,13 @@ Then read the diff of `src/features/location/data/cities.json`: anyone can edit 
 
 The table of time zone names, `src/features/location/data/zones.json`, is built from `zone.tab`, `backward` and `version` of https://data.iana.org/time-zones/tzdb/ with `npm run zones:build -- --from=path/to/folder`.
 
-Third-party data and its licenses are listed in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md).
+### Licenses
+
+Third-party data and its licenses are listed in [docs/THIRD_PARTY.md](docs/THIRD_PARTY.md). The license texts of the libraries in the app are shown from its About screen. After adding, updating or removing a dependency, collect them again (this needs the internet and takes about a minute) and commit the result:
+
+```bash
+npm run licenses:build
+```
 
 ### Windows
 

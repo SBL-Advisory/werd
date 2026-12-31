@@ -1,14 +1,21 @@
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+
 import {
   assertReleasableContent,
   buildAppConfig,
+  bundleHash,
+  contentInputsHash,
   LOCATION_PURPOSE,
+  readContentStatus,
   stripUnused,
   UNUSED_COMPONENTS,
   UNUSED_PERMISSIONS,
 } from '../app.config';
 import { light } from '../src/theme/colors';
 
-const signed = () => ({ placeholder: false, signedOff: true });
+const signed = () => ({ placeholder: false, signedOff: true, current: true, intact: true });
 
 describe('buildAppConfig', () => {
   it('uses the permanent application ID on both platforms', () => {
@@ -32,12 +39,18 @@ describe('buildAppConfig', () => {
 
   it('refuses a production build without signed-off content', () => {
     expect(() => buildAppConfig('production', () => null)).toThrow('has not been built');
-    expect(() =>
-      buildAppConfig('production', () => ({ placeholder: true, signedOff: true })),
-    ).toThrow('placeholder');
-    expect(() =>
-      buildAppConfig('production', () => ({ placeholder: false, signedOff: false })),
-    ).toThrow('not signed off');
+    expect(() => buildAppConfig('production', () => ({ ...signed(), placeholder: true }))).toThrow(
+      'placeholder',
+    );
+    expect(() => buildAppConfig('production', () => ({ ...signed(), signedOff: false }))).toThrow(
+      'not signed off',
+    );
+    expect(() => buildAppConfig('production', () => ({ ...signed(), current: false }))).toThrow(
+      'out of date',
+    );
+    expect(() => buildAppConfig('production', () => ({ ...signed(), intact: false }))).toThrow(
+      'not as the build wrote it',
+    );
     expect(() => assertReleasableContent(signed())).not.toThrow();
   });
 
@@ -96,6 +109,62 @@ describe('buildAppConfig', () => {
 
   it('does not check content for development builds', () => {
     expect(() => buildAppConfig('development', () => null)).not.toThrow();
+  });
+});
+
+describe('readContentStatus', () => {
+  const folder = mkdtempSync(path.join(tmpdir(), 'werd-content-status-'));
+  const file = path.join(folder, 'bundle.json');
+  afterAll(() => rmSync(folder, { recursive: true }));
+
+  it('finds a bundle current only when it was built from the inputs as they are now', () => {
+    const status = (inputsSha256: string | null) => {
+      const bundle = { placeholder: false, signedOff: true, inputsSha256 };
+      writeFileSync(file, JSON.stringify({ ...bundle, bundleSha256: bundleHash(bundle) }));
+      return readContentStatus(file);
+    };
+    expect(status(contentInputsHash())).toEqual(signed());
+    expect(status('0'.repeat(64))).toEqual({ ...signed(), current: false });
+    expect(status(null)).toEqual({ ...signed(), current: false });
+  });
+
+  it('finds a bundle that was edited after the build', () => {
+    const built = {
+      placeholder: false,
+      signedOff: false,
+      inputsSha256: contentInputsHash(),
+      items: [{ id: 'dorar-1', arabic: 'Wording one' }],
+    };
+    const status = (bundle: object) => {
+      writeFileSync(file, JSON.stringify({ ...bundle, bundleSha256: bundleHash(built) }));
+      return readContentStatus(file);
+    };
+    expect(status(built)).toEqual({ ...signed(), signedOff: false });
+    const edited = { ...built, items: [{ id: 'dorar-1', arabic: 'Wording two' }] };
+    expect(status(edited)?.intact).toBe(false);
+    expect(status({ ...built, signedOff: true })?.intact).toBe(false);
+  });
+
+  it('gives another hash when a decision changes, and the same one for other line endings', () => {
+    const root = path.join(folder, 'repo');
+    for (const input of ['content-public/quran', 'scripts/content', 'src/content']) {
+      cpSync(path.join(__dirname, '..', input), path.join(root, input), { recursive: true });
+    }
+    const before = contentInputsHash(root);
+    expect(before).toBe(contentInputsHash());
+
+    const decisions = path.join(root, 'src/content/disputed.ts');
+    const text = readFileSync(decisions, 'utf8').replaceAll('\r\n', '\n');
+    writeFileSync(decisions, text.replaceAll('\n', '\r\n'));
+    expect(contentInputsHash(root)).toBe(before);
+    writeFileSync(decisions, text.replace("'confirmed' }", "'rejected' }"));
+    expect(contentInputsHash(root)).not.toBe(before);
+
+    // The generated bundle holds the hash, so it is not part of it.
+    writeFileSync(decisions, text);
+    mkdirSync(path.join(root, 'src/content/generated'), { recursive: true });
+    writeFileSync(path.join(root, 'src/content/generated/azkar-bundle.json'), '{}');
+    expect(contentInputsHash(root)).toBe(before);
   });
 });
 

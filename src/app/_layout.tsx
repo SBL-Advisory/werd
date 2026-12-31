@@ -181,6 +181,10 @@ function Navigator() {
         />
         <Stack.Screen name="about" options={{ headerShown: true, title: i18n.t('about.title') }} />
         <Stack.Screen
+          name="licenses"
+          options={{ headerShown: true, title: i18n.t('about.licenses.title') }}
+        />
+        <Stack.Screen
           name="location-search"
           options={{ headerShown: true, title: i18n.t('location.chooseCity') }}
         />

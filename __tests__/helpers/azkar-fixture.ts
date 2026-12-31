@@ -31,6 +31,8 @@ export function fixtureBundle(): AzkarBundle {
     schemaVersion: 1,
     placeholder: true,
     signedOff: false,
+    inputsSha256: null,
+    bundleSha256: null,
     sources: [],
     quran: null,
     items: [zikr('dorar-1'), zikr('dorar-2', { count: null }), zikr('dorar-3'), zikr('hisn-1-1')],
