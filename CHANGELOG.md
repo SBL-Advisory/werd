@@ -6,6 +6,12 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.15] - 2026-12-30
+
+### Changed
+
+- Every pull request now also compiles and tests the Android code, checks the app's permissions and runs the tests in two time zones (#82)
+
 ## [1.1.14] - 2026-12-30
 
 ### Added

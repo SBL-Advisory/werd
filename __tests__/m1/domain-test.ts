@@ -57,11 +57,21 @@ describe('direction', () => {
 });
 
 describe('strings', () => {
+  const strings = (o: object, prefix = ''): [key: string, text: string][] =>
+    Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'string' ? [[prefix + k, v]] : strings(v as object, `${prefix}${k}.`),
+    );
+
   it('have the same keys in Arabic and English', () => {
-    const keys = (o: object, prefix = ''): string[] =>
-      Object.entries(o).flatMap(([k, v]) =>
-        typeof v === 'string' ? [prefix + k] : keys(v as object, `${prefix}${k}.`),
-      );
+    const keys = (o: object) => strings(o).map(([key]) => key);
     expect(keys(en).sort()).toEqual(keys(ar).sort());
+  });
+
+  it('have the same placeholders in Arabic and English', () => {
+    const placeholders = (o: object) =>
+      Object.fromEntries(
+        strings(o).map(([key, text]) => [key, (text.match(/\{\{.*?\}\}/g) ?? []).sort()]),
+      );
+    expect(placeholders(en)).toEqual(placeholders(ar));
   });
 });

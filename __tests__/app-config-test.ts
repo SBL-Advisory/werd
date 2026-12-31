@@ -79,6 +79,15 @@ describe('buildAppConfig', () => {
     });
   });
 
+  it('keeps what a release build needs to start through R8', () => {
+    const plugins = buildAppConfig(undefined).plugins ?? [];
+    const build = plugins.find((p) => Array.isArray(p) && p[0] === 'expo-build-properties');
+    const { android } = (build as [string, { android: { extraProguardRules: string } }])[1];
+    expect(android.extraProguardRules).toContain(
+      '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
+    );
+  });
+
   it('does not check content for development builds', () => {
     expect(() => buildAppConfig('development', () => null)).not.toThrow();
   });

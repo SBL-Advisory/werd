@@ -8,6 +8,7 @@ import {
   expoScheduler,
   missingSounds,
   removeUnusedSounds,
+  sendTestNotification,
 } from '@/features/notifications/platform';
 
 const SILENT: AlertSound = { kind: 'silent' };
@@ -34,6 +35,7 @@ jest.mock('expo-notifications', () => ({
   AndroidNotificationVisibility: {},
   SchedulableTriggerInputTypes: { DATE: 'date' },
   scheduleNotificationAsync: jest.fn(async () => 'id'),
+  setNotificationChannelAsync: jest.fn(async () => null),
   getNotificationChannelsAsync: jest.fn(),
   deleteNotificationChannelAsync: jest.fn(async () => undefined),
 }));
@@ -91,6 +93,21 @@ describe('ensureSounds', () => {
     expect(await canPlay(t, AZAN)).toBe(false);
     expect(await canPlay(t, CHIME)).toBe(true);
     expect(await missingSounds([CHIME, AZAN, SILENT])).toEqual(new Set(['content://azan']));
+  });
+});
+
+describe('sendTestNotification', () => {
+  it.each([
+    ["the phone's default", DEFAULT_SOUND, CHANNELS.prayers],
+    ['a chosen sound', CHIME, channelOf(CHIME)],
+    ['silence', SILENT, channelOf(SILENT)],
+    ['a sound that is gone, as the default', AZAN, CHANNELS.prayers],
+  ])('uses the channel of a prayer alert with %s', async (_, sound, channelId) => {
+    mockOnPhone.add('content://chime');
+    await sendTestNotification(t, '#0F5B45', sound);
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenLastCalledWith(
+      expect.objectContaining({ trigger: { channelId } }),
+    );
   });
 });
 

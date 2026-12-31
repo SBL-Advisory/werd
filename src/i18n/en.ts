@@ -7,7 +7,6 @@ export const en: DeepStrings<Strings> = {
   tabs: { home: 'Home', prayer: 'Prayer', azkar: 'Azkar', qibla: 'Qibla', settings: 'Settings' },
   home: {
     greeting: 'Assalamu alaikum',
-    comingSoon: 'Azkar suggested for this time of day will appear here.',
   },
   prayer: {
     title: 'Prayer times',
@@ -191,7 +190,6 @@ export const en: DeepStrings<Strings> = {
     ofTarget: 'of {{target}}',
     tapToCount: 'Tap to count',
     done: 'Done',
-    times: '{{count}} times',
     favorite: 'Add to favorites',
     unfavorite: 'Remove from favorites',
     addToWerd: 'Add to My Werd',
@@ -205,7 +203,6 @@ export const en: DeepStrings<Strings> = {
     verses: 'From the Quran',
     versesSource: 'Quran text from Tanzil (tanzil.net)',
     verse: '{{surah}}:{{ayah}}',
-    textSize: 'Text size',
     smaller: 'Smaller text',
     smallerShort: 'A-',
     largerShort: 'A+',
@@ -355,7 +352,6 @@ export const en: DeepStrings<Strings> = {
     welcomeBody: 'Prayer times, daily azkar and the Qibla. No internet, no ads, no accounts.',
     chooseLanguage: 'Choose the app language',
     continue: 'Continue',
-    back: 'Back',
     locationTitle: 'Your location',
     locationBody:
       'Your location is used only to calculate prayer times and the Qibla. It stays on your phone.',
@@ -369,7 +365,6 @@ export const en: DeepStrings<Strings> = {
       'Location access is turned off for Werd. Allow it in the system settings, then try again.',
     openSystemSettings: 'Open system settings',
     skipLocation: 'Skip for now',
-    currentLocation: 'Current location',
     methodTitle: 'Calculation method',
     methodBody:
       'Authorities calculate prayer times differently. We suggest one for your region; you can change it at any time.',

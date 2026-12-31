@@ -10,7 +10,6 @@ export const ar = {
   },
   home: {
     greeting: 'السلام عليكم',
-    comingSoon: 'تظهر هنا الأذكار المقترحة لهذا الوقت من اليوم.',
   },
   prayer: {
     title: 'مواقيت الصلاة',
@@ -192,7 +191,6 @@ export const ar = {
     ofTarget: 'من {{target}}',
     tapToCount: 'اضغط للعدّ',
     done: 'تمّ',
-    times: '{{count}} مرات',
     favorite: 'أضف إلى المفضلة',
     unfavorite: 'أزل من المفضلة',
     addToWerd: 'أضف إلى وردي',
@@ -206,7 +204,6 @@ export const ar = {
     verses: 'من القرآن الكريم',
     versesSource: 'نص القرآن من مشروع تنزيل (tanzil.net)',
     verse: '{{surah}}:{{ayah}}',
-    textSize: 'حجم الخط',
     smaller: 'تصغير الخط',
     smallerShort: 'أ-',
     largerShort: 'أ+',
@@ -349,7 +346,6 @@ export const ar = {
     welcomeBody: 'مواقيت الصلاة والأذكار اليومية واتجاه القبلة، بلا إنترنت ولا إعلانات ولا حسابات.',
     chooseLanguage: 'اختر لغة التطبيق',
     continue: 'متابعة',
-    back: 'رجوع',
     locationTitle: 'موقعك',
     locationBody: 'يُستخدم موقعك لحساب مواقيت الصلاة واتجاه القبلة فقط، ويبقى على جهازك.',
     useDeviceLocation: 'استخدم موقع الجهاز',
@@ -361,7 +357,6 @@ export const ar = {
       'الوصول إلى الموقع مغلق لتطبيق ورد. اسمح به من إعدادات النظام ثم حاول مرة أخرى.',
     openSystemSettings: 'افتح إعدادات النظام',
     skipLocation: 'تخطَّ الآن',
-    currentLocation: 'الموقع الحالي',
     methodTitle: 'طريقة حساب المواقيت',
     methodBody:
       'تختلف الهيئات في طريقة الحساب. اخترنا لك اقتراحًا بحسب منطقتك، ويمكنك تغييره في أي وقت.',

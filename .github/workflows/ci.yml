@@ -1,5 +1,6 @@
 name: CI
 
+# Without a branch filter for pull requests: stacked ones have another branch as their base.
 on:
   pull_request:
   push:
@@ -12,8 +13,8 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -22,4 +23,92 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
+      # With the phone east of UTC. The job below has it west.
       - run: npm test -- --ci
+        env:
+          TZ: Asia/Riyadh
+
+  # A date read in the phone's time zone by mistake is right in some zones and
+  # a day off in others, so the tests also run on the other side of UTC.
+  test-west-of-utc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm test -- --ci
+        env:
+          TZ: America/Los_Angeles
+
+  # Whether anything changed that the Android job looks at.
+  android-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # A pull request is checked out merged into its base, the first parent.
+          fetch-depth: 2
+      - id: diff
+        # A push to main always counts: pull requests start from the Gradle cache it leaves.
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            modules app.config.ts package.json package-lock.json \
+            scripts/release/check-permissions.ts .github/workflows/ci.yml
+          then changed=false
+          else changed=true
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+  # The Kotlin modules and the permissions of the release build. Needs no secrets
+  # and no private content. Merging the release manifest also bundles the
+  # JavaScript, which takes the placeholder in place of the Azkar.
+  android:
+    needs: android-changes
+    # A skipped job counts as passed. It runs when the job above fails.
+    if: ${{ !cancelled() && needs.android-changes.outputs.changed != 'false' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      - id: gradle-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('package-lock.json', 'modules/*/android/build.gradle') }}
+          restore-keys: gradle-${{ runner.os }}-
+      - run: npm ci
+      - run: npm run content:placeholder
+      - run: npx expo prebuild -p android --no-install
+      - name: Compile and test the modules, and merge the release manifest
+        working-directory: android
+        run: |
+          tasks=(:app:processReleaseMainManifest)
+          for build in ../modules/*/android/build.gradle*; do
+            module=$(basename "$(dirname "$(dirname "$build")")")
+            tasks+=(":$module:compileDebugKotlin" ":$module:testDebugUnitTest")
+          done
+          sh gradlew --no-daemon --build-cache --console=plain "${tasks[@]}"
+      - run: npm run check:permissions
+      # A cache saved by a pull request would be of use to that one only.
+      - if: github.ref == 'refs/heads/main' && steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}

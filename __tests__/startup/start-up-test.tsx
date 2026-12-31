@@ -23,6 +23,7 @@ import { splashMock } from '../helpers/quiet-platform';
 import { newDatabase } from '../helpers/whole-app';
 
 jest.mock('expo-sqlite', () => jest.requireActual('../helpers/whole-app').sqliteMock);
+jest.mock('expo-notifications', () => jest.requireActual('../helpers/fake-notifications'));
 jest.mock('@/features/azkar/content', () => {
   return jest.requireActual('../helpers/azkar-fixture').contentMock;
 });

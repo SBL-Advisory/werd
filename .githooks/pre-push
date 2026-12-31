@@ -1,0 +1,9 @@
+#!/bin/sh
+# Stops a push that would make private religious content public. Git calls it
+# through the hook that `npm run hooks:enable` installs, with the remote's name.
+tsx=node_modules/.bin/tsx
+if [ ! -f "$tsx" ]; then
+  echo "Push stopped: the check for private content needs the packages. Run npm ci here first." >&2
+  exit 1
+fi
+exec "$tsx" scripts/content/check-no-content.ts --pre-push "$1"

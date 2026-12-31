@@ -12,6 +12,7 @@ import { newDatabase } from '../helpers/whole-app';
 
 // The test phone is set to English (United States), whose suggestion is North America.
 jest.mock('expo-sqlite', () => jest.requireActual('../helpers/whole-app').sqliteMock);
+jest.mock('expo-notifications', () => jest.requireActual('../helpers/fake-notifications'));
 jest.mock('@/features/azkar/content', () => {
   return jest.requireActual('../helpers/azkar-fixture').contentMock;
 });
