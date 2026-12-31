@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  cityArea,
   cityName,
   countryName,
   findCity,
@@ -12,6 +13,7 @@ import {
   searchCities,
 } from '@/features/location/cities';
 import {
+  cityDetails,
   locationAtPosition,
   locationOfCity,
   placeLabel,
@@ -23,10 +25,14 @@ import { isValidTimeZone } from '@/features/prayer/domain/zoned-date';
 import {
   addAlternate,
   buildCities,
+  checkTables,
+  cleanArabicName,
   parseCities,
+  parseRegions,
   pickName,
   type Alternates,
 } from '../../scripts/cities/lib';
+import { SEARCH_NAMES } from '../../scripts/cities/search-names';
 
 const MECCA = 104515;
 
@@ -82,6 +88,178 @@ describe('the bundled city list', () => {
 
   it('finds the nearest city to a position', () => {
     expect(nearestCity(21.42, 39.83)?.city.id).toBe(MECCA);
+  });
+});
+
+/** Typed in English, typed in Arabic, country, and the Arabic name the app shows. */
+const KNOWN_CITIES = [
+  // Capitals of the Arab countries
+  ['Cairo', 'القاهرة', 'EG', 'القاهرة'],
+  ['Riyadh', 'الرياض', 'SA', 'الرياض'],
+  ['Abu Dhabi', 'أبو ظبي', 'AE', 'أبوظبي'],
+  ['Kuwait City', 'مدينة الكويت', 'KW', 'مدينة الكويت'],
+  ['Doha', 'الدوحة', 'QA', 'الدوحة'],
+  ['Manama', 'المنامة', 'BH', 'المنامة'],
+  ['Muscat', 'مسقط', 'OM', 'مسقط'],
+  ['Sanaa', 'صنعاء', 'YE', 'صنعاء'],
+  ['Baghdad', 'بغداد', 'IQ', 'بغداد'],
+  ['Damascus', 'دمشق', 'SY', 'دمشق'],
+  ['Beirut', 'بيروت', 'LB', 'بيروت'],
+  ['Amman', 'عمّان', 'JO', 'عمّان'],
+  ['Khartoum', 'الخرطوم', 'SD', 'الخرطوم'],
+  ['Tripoli', 'طرابلس', 'LY', 'طرابلس'],
+  ['Tunis', 'تونس', 'TN', 'تونس'],
+  ['Algiers', 'الجزائر', 'DZ', 'الجزائر'],
+  ['Rabat', 'الرباط', 'MA', 'الرباط'],
+  ['Nouakchott', 'نواكشوط', 'MR', 'نواكشوط'],
+  ['Mogadishu', 'مقديشو', 'SO', 'مقديشو'],
+  ['Moroni', 'موروني', 'KM', 'موروني'],
+  // Other capitals
+  ['London', 'لندن', 'GB', 'لندن'],
+  ['Paris', 'باريس', 'FR', 'باريس'],
+  ['Berlin', 'برلين', 'DE', 'برلين'],
+  ['Ankara', 'أنقرة', 'TR', 'أنقرة'],
+  ['Jakarta', 'جاكارتا', 'ID', 'جاكارتا'],
+  ['Islamabad', 'إسلام آباد', 'PK', 'إسلام آباد'],
+  ['Washington', 'واشنطن', 'US', 'واشنطن'],
+  ['Astana', 'أستانا', 'KZ', 'أستانا'],
+  ['Dushanbe', 'دوشنبه', 'TJ', 'دوشنبه'],
+  // Large cities that had no Arabic name, or a wrong one
+  ['Basra', 'البصرة', 'IQ', 'البصرة'],
+  ['Suez', 'السويس', 'EG', 'السويس'],
+  ['Zarqa', 'الزرقاء', 'JO', 'الزرقاء'],
+  ['Latakia', 'اللاذقية', 'SY', 'اللاذقية'],
+  ['Sharjah', 'الشارقة', 'AE', 'الشارقة'],
+  ['Mohammedia', 'المحمدية', 'MA', 'المحمدية'],
+  ['Sohar', 'صحار', 'OM', 'صحار'],
+  ['Tyre', 'صور', 'LB', 'صور'],
+  ['Medina', 'المدينة المنورة', 'SA', 'المدينة المنورة'],
+  ['El Obeid', 'الأبيض', 'SD', 'الأبيض'],
+  ['Temara', 'تمارة', 'MA', 'تمارة'],
+  ['Unaizah', 'عنيزة', 'SA', 'عنيزة'],
+  ['Wad Madani', 'ود مدني', 'SD', 'ود مدني'],
+  ['6th of October', 'السادس من أكتوبر', 'EG', 'مدينة السادس من أكتوبر'],
+  ['Casablanca', 'الدار البيضاء', 'MA', 'الدار البيضاء'],
+  ['Jeddah', 'جدة', 'SA', 'جدة'],
+  ['Dubai', 'دبي', 'AE', 'دبي'],
+  ['Istanbul', 'إسطنبول', 'TR', 'اسطنبول'],
+] as const;
+
+describe('well-known cities', () => {
+  it.each(KNOWN_CITIES)('%s, %s', (english, arabic, country, shown) => {
+    for (const typed of [english, arabic]) {
+      const [first] = searchCities(typed);
+      expect(first && [first.countryCode, cityName(first, 'ar')]).toEqual([country, shown]);
+    }
+  });
+
+  it.each([
+    ['Qena', 'EG', 'قنا'],
+    ['Beni Suef', 'EG', 'بني سويف'],
+    ['Fayoum', 'EG', 'الفيوم'],
+    ['El Mansoura', 'EG', 'المنصورة'],
+    ['Mansoura', 'EG', 'المنصورة'],
+    ['El Arish', 'EG', 'العريش'],
+    ['El Zagazig', 'EG', 'الزقازيق'],
+    ['Al Khobar', 'SA', 'الخبر'],
+    ['Hodeidah', 'YE', 'الحديدة'],
+    ['Dohuk', 'IQ', 'دهوك'],
+    ['Khorfakkan', 'AE', 'خورفكان'],
+    ['خور فكان', 'AE', 'خورفكان'],
+    ['أمدرمان', 'SD', 'أم درمان'],
+    ['كيبتاون', 'ZA', 'كيب تاون'],
+  ])('%s is found however it is usually spelled', (typed, country, shown) => {
+    const [first] = searchCities(typed);
+    expect(first && [first.countryCode, cityName(first, 'ar')]).toEqual([country, shown]);
+  });
+
+  it.each(
+    Object.entries(SEARCH_NAMES).flatMap(([id, names]) =>
+      names.map((name) => [name, Number(id)] as const),
+    ),
+  )('%s is one more spelling that finds its city (%i)', (typed, id) => {
+    const found = searchCities(typed).slice(0, 5);
+    expect(found.map((c) => c.id)).toContain(id);
+  });
+
+  it.each([
+    ['Nice', 'Nice', 'FR'],
+    ['Caen', 'Caen', 'FR'],
+    ['Orléans', 'Orléans', 'CA'],
+    ['Dili', 'Dili', 'TL'],
+    ["Ma'an", "Ma'an", 'JO'],
+    ['Maan', "Ma'an", 'JO'],
+    ['Ho', 'Ho', 'GH'],
+  ])('%s comes before larger cities whose names only start so', (typed, nameEn, countryCode) => {
+    expect(searchCities(typed)[0]).toMatchObject({ nameEn, countryCode });
+  });
+
+  it('rank by the names of the city before spellings that are only searched for', () => {
+    // Raqqa is larger, and was once Nicephorium.
+    const found = searchCities('nic').map((c) => c.nameEn);
+    expect(found).toContain('Nice');
+    expect(found.indexOf('Raqqa') === -1 || found.indexOf('Raqqa') > found.indexOf('Nice')).toBe(
+      true,
+    );
+  });
+
+  it('are named as the place they are, not as the one beside it', () => {
+    const settlement = findCity(284375);
+    expect(settlement && [settlement.nameEn, settlement.nameAr]).toEqual([
+      'Beitar Illit',
+      'بيتار عيليت',
+    ]);
+    expect(findCity(3527545)?.timeZone).toBe('America/Mexico_City');
+  });
+
+  it('have Arabic names in Arabic letters, without vowel or direction marks', () => {
+    const data = JSON.parse(
+      readFileSync(join(__dirname, '../../src/features/location/data/cities.json'), 'utf8'),
+    ) as { cities: [number, string, string, string, number, number, string][] };
+    const amman = 250441; // عمّان keeps its shadda, which tells it from Oman
+    const odd = data.cities.filter(
+      ([id, , ar]) =>
+        ar !== '' && id !== amman && (/[^\p{Script=Arabic}\d .-]/u.test(ar) || /\p{M}/u.test(ar)),
+    );
+    expect(odd).toEqual([]);
+
+    const arab = 'AE BH DJ DZ EG IQ JO KM KW LB LY MA MR OM PS QA SA SD SO SY TN YE'.split(' ');
+    const unnamed = data.cities.filter(([, , ar, , , , code]) => ar === '' && arab.includes(code));
+    // Names nobody was sure of. A new one here belongs in scripts/cities/arabic-names.ts.
+    expect(unnamed.length).toBeLessThanOrEqual(28);
+  });
+});
+
+describe('cities that share a name', () => {
+  it('show their region, in the search and in the saved label', () => {
+    const springfields = searchCities('Springfield').filter((c) => c.nameEn === 'Springfield');
+    expect(springfields.length).toBeGreaterThan(5);
+    const areas = springfields.map((c) => cityArea(c, 'en'));
+    expect(areas).toContain('Illinois, United States');
+    expect(new Set(areas).size).toBe(areas.length);
+
+    const illinois = springfields.find((c) => cityArea(c, 'en').startsWith('Illinois'));
+    if (!illinois) throw new Error('Springfield, Illinois missing');
+    const saved = locationOfCity(illinois, 'UTC');
+    expect(placeLabel(saved, 'en')).toBe('Springfield, Illinois, United States');
+    expect(placeLabel(saved, 'ar')).toBe('سبرينج فيلد، إلينوي، الولايات المتحدة');
+  });
+
+  it('show only the country when the name is the only one in it', () => {
+    const [cairo] = searchCities('Cairo');
+    expect(cairo && cityArea(cairo, 'en')).toBe('Egypt');
+    expect(cairo && cityDetails([cairo], 'ar').get(cairo.id)).toBe('مصر');
+  });
+
+  it('show coordinates as well when the region is the same too', () => {
+    const results = searchCities('Udaipur');
+    const same = results.filter((c) => cityArea(c, 'en') === 'Rajasthan, India');
+    expect(same).toHaveLength(2);
+    const details = cityDetails(results, 'en');
+    for (const city of same) {
+      expect(details.get(city.id)).toMatch(/^Rajasthan, India · \d+\.\d{3}° N, \d+\.\d{3}° E$/);
+    }
+    expect(details.get(same[0]?.id ?? 0)).not.toBe(details.get(same[1]?.id ?? 0));
   });
 });
 
@@ -144,19 +322,20 @@ describe('building the city list', () => {
     feature: string,
     population: number,
     zone = 'Asia/Riyadh',
+    { otherNames = '', country = 'SA', region = '' } = {},
   ) =>
     [
       id,
       name,
       name,
-      '',
+      otherNames,
       '21.4',
       '39.8',
       'P',
       feature,
-      'SA',
+      country,
       '',
-      '',
+      region,
       '',
       '',
       '',
@@ -177,7 +356,7 @@ describe('building the city list', () => {
         row(5, 'Nowhere', 'PPL', 50000, ''),
       ].join('\n'),
     );
-    const data = buildCities(places, new Map(), 'test');
+    const data = buildCities(places, new Map(), new Map(), 'test');
     expect(data.cities.map((c) => c[1])).toEqual(['Big', 'Small']);
     expect(data.countries.SA).toEqual(['Saudi Arabia', expect.any(String)]);
   });
@@ -199,5 +378,75 @@ describe('building the city list', () => {
     expect(alternates.get(7)?.ar.map((c) => c.name)).toEqual(['جديد']);
     expect(alternates.get(7)?.en).toEqual([]);
     expect(alternates.has(8)).toBe(false);
+  });
+
+  it('shows Arabic names without marks, and drops those not in Arabic letters', () => {
+    expect(cleanArabicName('رَأْس ٱلْخَيْمَة')).toBe('رأس الخيمة');
+    expect(cleanArabicName('حفر الباطن\u200e')).toBe('حفر الباطن');
+    expect(cleanArabicName('قلعة سکر')).toBe('قلعة سكر');
+    expect(cleanArabicName('دايتون، أوهايو')).toBe('دايتون');
+    expect(cleanArabicName('Aş Şuḩār')).toBe('');
+    expect(cleanArabicName('รานา')).toBe('');
+    expect(cleanArabicName('براila')).toBe('');
+  });
+
+  it('takes the checked Arabic name first, then GeoNames, then Wikidata', () => {
+    const rabat = 2538475;
+    const temara = 2529013;
+    const places = parseCities(
+      [row(rabat, 'Rabat', 'PPLC', 3), row(temara, 'Temara', 'PPL', 2), row(1, 'X', 'PPL', 1)].join(
+        '\n',
+      ),
+    );
+    const alternates: Alternates = new Map();
+    const ids = new Set([rabat, 1]);
+    addAlternate(alternates, ['1', String(rabat), 'ar', 'رباط', '1'].join('\t'), ids);
+    addAlternate(alternates, ['2', '1', 'ar', 'سين', '1'].join('\t'), ids);
+    const { cities } = buildCities(places, alternates, new Map(), 'test');
+    expect(cities.map((c) => c[2])).toEqual(['الرباط', 'تمارة', 'سين']);
+    expect(cities[0]?.[3]).toBe('rabat|الرباط|رباط');
+  });
+
+  it('searches the untagged names of Arab countries, in Latin and Arabic letters only', () => {
+    const otherNames = 'Qena,Кена,قنا,قنا';
+    const places = parseCities(
+      [
+        row(1, 'Qina', 'PPL', 2, 'Africa/Cairo', { otherNames, country: 'EG' }),
+        row(2, 'Kena', 'PPL', 1, 'Europe/Paris', { otherNames, country: 'FR' }),
+      ].join('\n'),
+    );
+    const { cities } = buildCities(places, new Map(), new Map(), 'test');
+    expect(cities.map((c) => c[3])).toEqual(['qina||qena|قنا', 'kena']);
+  });
+
+  it('refuses a table entry for a city that is not in the list', () => {
+    expect(() => checkTables(parseCities(row(1, 'Only', 'PPL', 1)))).toThrow(
+      /REVIEWED_NAMES has unknown ids/,
+    );
+  });
+
+  it('adds the region only to cities that share a name in one country', () => {
+    const regions = parseRegions(
+      ['US.OH\tOhio\tOhio\t11', 'US.ME\tMaine\tMaine\t12', 'GB.ENG\tEngland\tEngland\t13'].join(
+        '\n',
+      ),
+    );
+    const us = (region: string) => ({ country: 'US', region });
+    const places = parseCities(
+      [
+        row(1, 'Twin', 'PPL', 4, 'America/New_York', us('OH')),
+        row(2, 'Twin', 'PPL', 3, 'America/New_York', us('ME')),
+        row(3, 'Lone', 'PPL', 2, 'America/New_York', us('OH')),
+        row(4, 'Twin', 'PPL', 1, 'Europe/London', { country: 'GB', region: 'ENG' }),
+      ].join('\n'),
+    );
+    const alternates: Alternates = new Map();
+    addAlternate(alternates, ['1', '11', 'ar', 'ولاية أوهايو'].join('\t'), new Set([11]));
+    const data = buildCities(places, alternates, regions, 'test');
+    expect(data.regions).toEqual([
+      ['Ohio', 'أوهايو'],
+      ['Maine', 'Maine'],
+    ]);
+    expect(data.cities.map((c) => c[9])).toEqual([0, 1, undefined, undefined]);
   });
 });

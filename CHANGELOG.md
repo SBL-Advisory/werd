@@ -6,6 +6,25 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.14] - 2026-12-30
+
+### Added
+
+- Cities that share a name now show their region, so you can choose the right one (#81)
+- City search says that small places are not in the list and what to do instead (#81)
+
+### Changed
+
+- City data is updated from GeoNames (#81)
+
+### Fixed
+
+- City search finds everyday spellings such as Qena, Fayoum, El Mansoura and Al Ahsa (#81)
+- City search lists the city with exactly the name you typed first (#81)
+- Hundreds of cities in Arab countries can now be found and shown in Arabic (#81)
+- Rabat, Basra, Suez, Sharjah, Sohar and other cities show their right Arabic name (#81)
+- The keyboard no longer covers the city search results (#81)
+
 ## [1.1.13] - 2026-12-30
 
 ### Added
