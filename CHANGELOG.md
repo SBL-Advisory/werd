@@ -6,6 +6,12 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.26] - 2026-12-30
+
+### Changed
+
+- The privacy policy says that some phones copy Werd's data when you move to a new phone (#92)
+
 ## [1.1.25] - 2026-12-30
 
 ### Added

@@ -78,7 +78,7 @@ Whatever the report still lists as open is accepted as it stands by the sign-off
 
 ## Before release
 
-1. Permission from dorar.net, sunnah.com and the book's rights holder is recorded below.
+1. Permission from dorar.net, sunnah.com and the book's rights holder is recorded below. The three letters are written, in `permission-requests/` of the private repository; the owner sends them. To release without an answer is the owner's decision alone, made with advice, and recorded in [DECISIONS.md](DECISIONS.md) and here before the release.
 2. The owner has signed off the review report, and `npm run content:release-check` passes on the commit that is built. The production gate in `app.config.ts` refuses a bundle built from other decisions, scripts or Quran text than those in the checkout, and one edited after it was built.
 3. Attributions are shown in the app's sources page.
 
