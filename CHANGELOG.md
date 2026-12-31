@@ -6,6 +6,12 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.27] - 2026-12-30
+
+### Fixed
+
+- The option just chosen in Settings (theme, language) stays a rounded pill on Android instead of turning square (#110)
+
 ## [1.1.26] - 2026-12-30
 
 ### Changed
