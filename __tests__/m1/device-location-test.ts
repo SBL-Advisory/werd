@@ -12,6 +12,7 @@ jest.mock('expo-location', () => ({
   Accuracy: { High: 4 },
   requestForegroundPermissionsAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
+  hasServicesEnabledAsync: jest.fn(async () => true),
 }));
 
 const permission = Location.requestForegroundPermissionsAsync as jest.Mock;
@@ -37,6 +38,7 @@ describe('getDeviceLocation', () => {
         displayName: 'Mecca, Saudi Arabia',
         displayNameAr: 'مكة المكرمة، المملكة العربية السعودية',
         timeZone: 'Asia/Riyadh',
+        phoneTimeZone: 'Asia/Riyadh',
         source: 'device',
       },
     });
@@ -59,6 +61,7 @@ describe('getDeviceLocation', () => {
         displayName: '30.000° S, 140.000° W',
         displayNameAr: '\u206630.000°\u2069 ج، \u2066140.000°\u2069 غ',
         timeZone: 'Asia/Tokyo',
+        phoneTimeZone: 'Asia/Tokyo',
         source: 'device',
       },
     });
@@ -72,7 +75,18 @@ describe('getDeviceLocation', () => {
     expect(position).not.toHaveBeenCalled();
   });
 
+  it('says that location is off only when the phone says so', async () => {
+    permission.mockResolvedValue({ status: 'granted', canAskAgain: true });
+    position.mockRejectedValue(new Error('no fix'));
+    const services = Location.hasServicesEnabledAsync as jest.Mock;
+    services.mockResolvedValue(false);
+    await expect(getDeviceLocation()).resolves.toEqual({ ok: false, reason: 'servicesOff' });
+    services.mockRejectedValue(new Error('no answer'));
+    await expect(getDeviceLocation()).resolves.toEqual({ ok: false, reason: 'unavailable' });
+  });
+
   it('reports a failed permission request or position read as unavailable', async () => {
+    (Location.hasServicesEnabledAsync as jest.Mock).mockResolvedValue(true);
     permission.mockRejectedValue(new Error('no activity'));
     await expect(getDeviceLocation()).resolves.toEqual({ ok: false, reason: 'unavailable' });
     permission.mockResolvedValue({ status: 'granted', canAskAgain: true });

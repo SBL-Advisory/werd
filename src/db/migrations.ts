@@ -92,6 +92,13 @@ export const MIGRATIONS: Migration[] = [
       ALTER TABLE azkar_rounds RENAME TO azkar_progress;
     `,
   },
+  {
+    version: 6,
+    description: "The phone's own time zone when the location was saved",
+    sql: `
+      ALTER TABLE user_location ADD COLUMN phone_time_zone TEXT;
+    `,
+  },
 ];
 
 export const LATEST_VERSION = MIGRATIONS.at(-1)?.version ?? 0;

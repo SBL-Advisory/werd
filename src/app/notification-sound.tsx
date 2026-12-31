@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { ErrorText } from '@/components/error-text';
 import { OptionRow } from '@/components/option-row';
 import { HEADER_EDGES, Screen } from '@/components/screen';
 import { showMessage } from '@/components/show-message';
@@ -150,7 +151,7 @@ export default function NotificationSound() {
       ) : (
         <AppText color="danger">{t('notifications.permissionOff')}</AppText>
       )}
-      {actions.failed ? <AppText color="danger">{t('notifications.actionFailed')}</AppText> : null}
+      {actions.failed ? <ErrorText>{t('notifications.actionFailed')}</ErrorText> : null}
 
       {prayer === 'sunrise' ? (
         <AppText variant="small" color="muted">

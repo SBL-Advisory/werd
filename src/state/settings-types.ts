@@ -28,6 +28,13 @@ export type AppSettings = {
    * such as "EG:NorthAmerica". Each pair is asked about once.
    */
   keptMethods: string[];
+  /**
+   * The phone's time zone in which the user said that the saved place stays, such
+   * as Asia/Riyadh for Cairo. Null again once the phone has left that zone.
+   */
+  keptInZone: string | null;
+  /** The same for zones across a border near the place: kept until another place is saved. */
+  keptNearbyZones: string[];
   /** Step on the Azkar text size scale, 0 smallest. See AZKAR_TEXT_SIZES. */
   azkarTextSize: number;
   widgetDate: WidgetDate;
@@ -47,6 +54,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   hijriAdjustment: 0,
   notifications: DEFAULT_NOTIFICATIONS,
   keptMethods: [],
+  keptInZone: null,
+  keptNearbyZones: [],
   azkarTextSize: 1,
   widgetDate: 'both',
   widgetSunrise: true,
@@ -68,6 +77,11 @@ export type UserLocation = {
   displayNameAr: string | null;
   /** IANA zone, such as Asia/Riyadh. Prayer times are shown in this zone. */
   timeZone: string;
+  /**
+   * The phone's own zone when the place was saved, or since then once it came to
+   * be on the place's own. Missing when it is not known.
+   */
+  phoneTimeZone?: string;
   source: 'device' | 'manual';
 };
 

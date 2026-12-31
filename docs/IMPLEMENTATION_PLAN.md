@@ -386,6 +386,15 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Signs, degrees and percentages stay on the right side of their number in Arabic
 - [ ] Phone: 24-hour clock in an alert and a widget, TalkBack on the ring, the ring in Oslo in June
 
+### Noticing a journey, and clearer location steps (#85)
+
+- [x] When the phone's time zone changes to another place, Home, Prayer and Qibla ask whether the saved place is still right. Nothing changes by itself
+- [x] Checked on every day of 2027 for the common journeys to Makkah and back, and for people who have not moved
+- [x] Qibla says from which place its direction is while the phone's zone and the saved place disagree
+- [x] The phone's own clock can be used for the saved city, in the settings
+- [x] Choosing a city stays possible while locating, and a late position never replaces a choice
+- [ ] Phone: a real change of zone, the card at large text, TalkBack and VoiceOver
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

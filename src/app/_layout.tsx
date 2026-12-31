@@ -12,6 +12,7 @@ import { migrateOnce } from '@/db/migrations';
 import { attachAzkarDatabase } from '@/features/azkar/azkar-store';
 import { useAzkarDay } from '@/features/azkar/use-azkar';
 import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-repository';
+import { usePhoneZoneMemory } from '@/features/location/use-phone-zone';
 import { setForegroundHandler } from '@/features/notifications/platform';
 import { useNotificationRoute } from '@/features/notifications/use-notification-route';
 import { useNotificationSync } from '@/features/notifications/use-notification-sync';
@@ -108,6 +109,12 @@ function AzkarDay() {
   return null;
 }
 
+/** Keeps the phone's own time zone beside the saved place. A leaf, as it reads the clock. */
+function PhoneZoneMemory() {
+  usePhoneZoneMemory();
+  return null;
+}
+
 /**
  * Hides the splash once the first screen is in place, so it never gives way to
  * an empty window. Before onboarding is done the tabs draw nothing and only lead
@@ -179,6 +186,7 @@ function Navigator() {
         />
       </Stack>
       <AzkarDay />
+      <PhoneZoneMemory />
       <SplashGate />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </LocaleProvider>

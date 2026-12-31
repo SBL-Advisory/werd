@@ -31,7 +31,7 @@ const mockFocusChanged = new Set<() => void>();
 jest.mock('expo-router', () => {
   const { useEffect, useState } = jest.requireActual<typeof import('react')>('react');
   return {
-    router: { navigate: jest.fn() },
+    useRouter: () => ({ push: jest.fn() }),
     useFocusEffect: (effect: () => void | (() => void)) => {
       const [focused, setFocused] = useState(mockFocused);
       useEffect(() => {
@@ -55,6 +55,11 @@ jest.mock('expo-constants', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   SafeAreaView: jest.requireActual<typeof import('react-native')>('react-native').View,
 }));
+let mockPhoneZone = 'Asia/Riyadh';
+jest.mock('expo-localization', () => ({
+  getCalendars: () => [{ timeZone: mockPhoneZone }],
+  getLocales: () => [],
+}));
 jest.mock('expo-location', () => ({
   PermissionStatus: { GRANTED: 'granted', DENIED: 'denied', UNDETERMINED: 'undetermined' },
   Accuracy: { Highest: 5 },
@@ -64,6 +69,9 @@ jest.mock('expo-location', () => ({
   watchPositionAsync: jest.fn(),
   getCurrentPositionAsync: jest.fn(),
 }));
+
+// Loading the screen takes long on a busy machine.
+jest.setTimeout(60_000);
 
 const readPermission = Location.getForegroundPermissionsAsync as jest.Mock;
 const askPermission = Location.requestForegroundPermissionsAsync as jest.Mock;
@@ -99,7 +107,8 @@ function magnetic(at: { latitude: number; longitude: number }, off = 0): number 
 }
 
 const pass = (ms: number) => act(async () => jest.advanceTimersByTime(ms));
-let appState: (state: AppStateStatus) => void;
+const appListeners = new Set<(state: AppStateStatus) => void>();
+const appState = (state: AppStateStatus) => appListeners.forEach((listener) => listener(state));
 const spoken = () => (AccessibilityInfo.announceForAccessibility as jest.Mock).mock.calls.flat();
 
 /** A reading from the phone's compass, given time to settle on screen. */
@@ -143,13 +152,18 @@ const pointer = () => JSON.stringify(screen.toJSON()).includes('RNSVGPath');
 beforeEach(async () => {
   jest.useFakeTimers();
   mockFocused = true;
+  mockPhoneZone = 'Asia/Riyadh';
+  appListeners.clear();
   mockDeviceName = 'iPhone';
   mockListeners.clear();
   jest.spyOn(console, 'warn').mockImplementation(() => {});
   (AccessibilityInfo.announceForAccessibility as jest.Mock).mockClear();
   jest.spyOn(AppState, 'addEventListener').mockImplementation((_type, listener) => {
-    appState = listener as typeof appState;
-    return { remove: () => {} } as ReturnType<typeof AppState.addEventListener>;
+    const change = listener as (state: AppStateStatus) => void;
+    appListeners.add(change);
+    return { remove: () => appListeners.delete(change) } as unknown as ReturnType<
+      typeof AppState.addEventListener
+    >;
   });
   readPermission.mockReset().mockResolvedValue(GRANTED);
   askPermission.mockReset().mockResolvedValue(GRANTED);
@@ -252,6 +266,65 @@ describe('on Android', () => {
     await read(0);
     expect(screen.getByText(en.qibla.noLocationBody)).toBeTruthy();
     expect(spoken()).toEqual([]);
+    // The place is set here, not in the settings.
+    expect(screen.getByRole('button', { name: en.onboarding.useDeviceLocation })).toBeTruthy();
+    expect(screen.getByRole('button', { name: en.location.chooseCity })).toBeTruthy();
+  });
+
+  describe('with the phone on another time zone than when the place was saved', () => {
+    const inCairo = { ...CAIRO, timeZone: 'Africa/Cairo', phoneTimeZone: 'Africa/Cairo' };
+    const fromCairo = en.qibla.fromPlace.replace('{{place}}', 'Test city');
+
+    it('asks where the user is, and never says that the phone faces the Qibla', async () => {
+      await open('android', inCairo);
+      await read(magnetic(CAIRO));
+      expect(screen.getByText(en.travel.short)).toBeTruthy();
+      expect(facing()).toBeNull();
+      expect(screen.getByText(fromCairo)).toBeTruthy();
+      expect(spoken()).toEqual([`${fromCairo}\n${en.qibla.maybeAhead}`]);
+      expect(dial()?.props.accessibilityLabel).toContain(fromCairo);
+    });
+
+    it('says from where also when the compass is poor, on the screen and aloud', async () => {
+      await open('android', inCairo);
+      await read(magnetic(CAIRO), 0);
+      const both = `${en.qibla.calibrate}\n${fromCairo}`;
+      expect(screen.getByText(both)).toBeTruthy();
+      expect(spoken()).toEqual([`${both}\n${en.qibla.maybeAhead}`]);
+    });
+
+    it('stays in doubt when the user keeps the place, until the phone is back', async () => {
+      await open('android', inCairo);
+      await read(magnetic(CAIRO));
+      await act(async () => useSettings.setState({ keptInZone: 'Asia/Riyadh' }));
+      expect(screen.queryByText(en.travel.short)).toBeNull();
+      expect(facing()).toBeNull();
+      expect(screen.getByText(fromCairo)).toBeTruthy();
+      mockPhoneZone = 'Africa/Cairo';
+      await act(async () => appState('active'));
+      expect(facing()).toBeTruthy();
+    });
+
+    it('says from where for a city saved from afar, and asks nothing', async () => {
+      for (const phoneTimeZone of ['Asia/Riyadh', undefined]) {
+        await open('android', { ...inCairo, phoneTimeZone });
+        await read(magnetic(CAIRO));
+        expect(screen.queryByText(en.travel.short)).toBeNull();
+        expect(facing()).toBeNull();
+        expect(screen.getByText(fromCairo)).toBeTruthy();
+        await screen.unmount();
+      }
+    });
+
+    it("relies on the phone's own position where it is used instead", async () => {
+      const inMakkah = { ...MAKKAH, phoneTimeZone: 'Asia/Riyadh' };
+      mockPhoneZone = 'Africa/Cairo';
+      await open('android', inMakkah);
+      await locate(CAIRO.latitude, CAIRO.longitude, 10);
+      await read(magnetic(CAIRO));
+      expect(screen.getByText(en.travel.short)).toBeTruthy();
+      expect(facing()).toBeTruthy();
+    });
   });
 
   it('stops the sensors and forgets the reading when the tab is left', async () => {

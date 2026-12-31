@@ -13,6 +13,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/app-text';
+import { ErrorText } from '@/components/error-text';
 import { cityName, searchCities, type City } from '@/features/location/cities';
 import { deviceTimeZone } from '@/features/location/device-location';
 import { cityDetails, locationOfCity } from '@/features/location/place';
@@ -70,7 +71,7 @@ export default function LocationSearch() {
               { color: colors.ink, backgroundColor: colors.surface, borderColor: colors.line },
             ]}
           />
-          {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
+          {failed ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
         </View>
         <FlatList
           data={results}

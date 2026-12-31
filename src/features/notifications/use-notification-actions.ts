@@ -1,7 +1,7 @@
 import { getAllScheduledNotificationsAsync } from 'expo-notifications';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AppState } from 'react-native';
+import { AccessibilityInfo, AppState } from 'react-native';
 
 import { useSettings } from '@/state/settings-store';
 
@@ -101,13 +101,19 @@ export function useNotificationActions() {
   const turnOn = useCallback(
     () =>
       attempt(async () => {
+        // The answer only changes the screen, which a screen reader would not notice.
+        const say = (key: string) => AccessibilityInfo.announceForAccessibility(translate(key));
         const result = await requestNotificationPermission(translate);
         setPermission(result);
         setRefused(result !== 'granted');
-        if (result !== 'granted') return;
+        if (result !== 'granted') {
+          say(result === 'blocked' ? 'notifications.blocked' : 'notifications.denied');
+          return;
+        }
         // In turn with the other changes: one that is being saved would turn them off again.
         const saved = await changePreferences((current) => ({ ...current, enabled: true }));
         if (!saved) throw new Error('Notifications could not be turned on');
+        say('notifications.turnedOn');
         setExact(await exactTimingAllowed());
       }),
     [attempt, translate],

@@ -328,6 +328,7 @@ describe('taps faster than the phone saves', () => {
       const announce = jest
         .spyOn(AccessibilityInfo, 'announceForAccessibility')
         .mockReturnValue(undefined);
+      announce.mockClear();
       await render(<PrayerSettings />);
       const later = ar.prayerSettings.increase.replace('{{name}}', ar.prayers.fajr);
       const earlier = ar.prayerSettings.decrease.replace('{{name}}', ar.prayers.fajr);

@@ -8,9 +8,10 @@ import { locationAtPosition } from './place';
 /**
  * - denied: the user said no, and the app may ask again.
  * - blocked: the system will not show the prompt again; only system settings can allow it.
+ * - servicesOff: permission is granted but location is switched off on the phone.
  * - unavailable: permission is granted but no position could be read.
  */
-export type DeviceLocationFailure = 'denied' | 'blocked' | 'unavailable';
+export type DeviceLocationFailure = 'denied' | 'blocked' | 'servicesOff' | 'unavailable';
 
 export type DeviceLocationResult =
   { ok: true; location: UserLocation } | { ok: false; reason: DeviceLocationFailure };
@@ -20,10 +21,19 @@ export function deviceTimeZone(): string {
   return getCalendars()[0]?.timeZone ?? 'UTC';
 }
 
+async function servicesAreOff(): Promise<boolean> {
+  try {
+    return !(await Location.hasServicesEnabledAsync());
+  } catch (error) {
+    console.warn('The location services could not be checked', error);
+    return false;
+  }
+}
+
 /**
  * Reads the device position through the fused location provider and names it
  * after the nearest bundled city. No address lookup is made: nothing about the
- * position leaves the phone.
+ * position leaves the phone. Without a view of the sky it can take half a minute.
  */
 export async function getDeviceLocation(): Promise<DeviceLocationResult> {
   try {
@@ -48,6 +58,18 @@ export async function getDeviceLocation(): Promise<DeviceLocationResult> {
     };
   } catch (error) {
     console.warn('Device location failed', error);
-    return { ok: false, reason: 'unavailable' };
+    return { ok: false, reason: (await servicesAreOff()) ? 'servicesOff' : 'unavailable' };
+  }
+}
+
+/** Whether what stopped a lookup is gone, after a visit to the system settings. */
+export async function failureIsOver(reason: DeviceLocationFailure): Promise<boolean> {
+  if (reason === 'unavailable') return false;
+  if (reason === 'servicesOff') return !(await servicesAreOff());
+  try {
+    return (await Location.getForegroundPermissionsAsync()).granted;
+  } catch (error) {
+    console.warn('The location permission could not be read', error);
+    return false;
   }
 }

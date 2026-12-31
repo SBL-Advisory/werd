@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
+import { ErrorText } from '@/components/error-text';
 import { OptionRow } from '@/components/option-row';
 import { Rosette } from '@/components/rosette';
 import { Screen } from '@/components/screen';
@@ -64,7 +65,7 @@ export default function Welcome() {
           />
         ))}
       </View>
-      {failed ? <AppText color="danger">{t('common.saveFailed')}</AppText> : null}
+      {failed ? <ErrorText>{t('common.saveFailed')}</ErrorText> : null}
       <Button label={t('onboarding.continue')} busy={busy} onPress={() => void proceed()} />
     </Screen>
   );

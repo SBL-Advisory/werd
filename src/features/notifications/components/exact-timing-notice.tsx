@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { Card } from '@/components/card';
+import { ErrorText } from '@/components/error-text';
 
 import { useNotificationActions } from '../use-notification-actions';
 
@@ -23,7 +24,7 @@ export function ExactTimingNotice() {
         kind="secondary"
         onPress={() => void allowExact()}
       />
-      {failed ? <AppText color="danger">{t('notifications.actionFailed')}</AppText> : null}
+      {failed ? <ErrorText>{t('notifications.actionFailed')}</ErrorText> : null}
     </Card>
   );
 }

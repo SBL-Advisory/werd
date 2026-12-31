@@ -10,7 +10,7 @@ Werd (ورد) is a free app for prayer times, azkar and the Qibla, made by SBL A
 
 Everything below is stored only on your phone, inside the app:
 
-- **Your location.** It is either the city you choose or, if you allow it, your phone's position. Werd uses it to work out prayer times and the Qibla direction on the phone.
+- **Your location.** It is either the city you choose or, if you allow it, your phone's position. Werd uses it to work out prayer times and the Qibla direction on the phone. It keeps the phone's time zone with it, so that it can ask you when the time zone changes, for example after a trip.
 - **Your settings.** This covers the calculation method, the language, the theme and your reminders.
 - **Your azkar.** This covers today's progress, your favorites and your My Werd list. Progress older than a week is removed the next time you open Werd.
 
@@ -79,7 +79,7 @@ If this policy changes, the new version is published here with a new date. For q
 
 كل ما يلي محفوظ على هاتفك فقط، داخل التطبيق:
 
-- **موقعك:** المدينة التي تختارها، أو موقع هاتفك إن سمحت بذلك. يستعمله ورد لحساب مواقيت الصلاة واتجاه القبلة على الهاتف.
+- **موقعك:** المدينة التي تختارها، أو موقع هاتفك إن سمحت بذلك. يستعمله ورد لحساب مواقيت الصلاة واتجاه القبلة على الهاتف. ويحفظ معه المنطقة الزمنية لهاتفك، ليسألك حين تتغير، كما بعد السفر.
 - **إعداداتك:** طريقة الحساب واللغة والمظهر والتنبيهات.
 - **أذكارك:** ما أنجزته اليوم، ومفضلتك، وقائمة وردي. ويُحذف ما مضى عليه أكثر من أسبوع عند فتحك ورد في المرة التالية.
 
