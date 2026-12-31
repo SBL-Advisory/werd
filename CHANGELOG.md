@@ -6,6 +6,17 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.12] - 2026-12-30
+
+### Changed
+
+- With large system text, azkar text now grows more than before (#78)
+
+### Fixed
+
+- Vowel marks and letter tails are no longer cut off in azkar, verses and labels (#78)
+- With large system text, lines of azkar, evidence and references no longer run into each other (#78)
+
 ## [1.1.11] - 2026-12-30
 
 ### Added

@@ -299,6 +299,15 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] On a phone: the splash on a slow phone, the first start on an English and on an Arabic one, the phone's language changed while Werd is open, the look of the card and of the error page
 - [ ] The first start on an iPhone, in both languages
 
+### No vowel mark or letter tail cut off (#78)
+
+- [x] `AppText` draws every text whole: unclipped on Android, with an unclipped copy over a selectable text, and in a larger view on iOS
+- [x] `SourceText` scales the letters and lines of azkar, verses, evidence and references together with the system's text size
+- [x] Tests of both platforms' styles, the hidden copy, the colour that is copied, and the sizes (`__tests__/text/`)
+- [x] Seen on the emulator (API 36, a release build) on 2026-12-30, in Arabic: the sleep list whole at 1.0 in light and 2.0 in dark mode, with 113:4 complete; evidence and references open at 1.5; a word selected, with the highlight on it, copied and pasted visibly into another app
+- [ ] On a phone: TalkBack reads each text once, long references scroll smoothly, Android 13 or older
+- [ ] iPhone: marks whole, nothing moved, buttons beside a text still respond
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

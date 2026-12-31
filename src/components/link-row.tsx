@@ -29,9 +29,11 @@ export function LinkRow({ label, value, name = label, onPress }: Props) {
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
     >
       <AppText style={styles.label}>{label}</AppText>
-      <AppText variant="small" color="muted" numberOfLines={1} style={styles.value}>
-        {value}
-      </AppText>
+      <View style={styles.value}>
+        <AppText variant="small" color="muted" numberOfLines={1}>
+          {value}
+        </AppText>
+      </View>
       <View style={I18nManager.isRTL ? styles.flip : undefined}>
         <Icon name="chevronEnd" color={colors.muted} size={20} />
       </View>

@@ -3,17 +3,10 @@ import * as Application from 'expo-application';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import {
-  Platform,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  useColorScheme,
-} from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { WholeText } from '@/components/app-text';
 import { ar } from '@/i18n/ar';
 import { en } from '@/i18n/en';
 import { dark, light } from '@/theme/colors';
@@ -41,18 +34,18 @@ export function StartupError({ error }: { error: Error }) {
       <ScrollView contentContainerStyle={styles.body}>
         {[ar, en].map((strings, index) => (
           <View key={index} style={styles.block}>
-            <Text
+            <WholeText
               style={[type.title, styles.center, { color: colors.ink }]}
               accessibilityRole="header"
             >
               {strings.startup.title}
-            </Text>
-            <Text style={[type.body, styles.center, { color: colors.muted }]}>
+            </WholeText>
+            <WholeText style={[type.body, styles.center, { color: colors.muted }]}>
               {strings.startup.body}
-            </Text>
-            <Text style={[type.small, styles.center, { color: colors.muted }]}>
+            </WholeText>
+            <WholeText style={[type.small, styles.center, { color: colors.muted }]}>
               {Platform.OS === 'ios' ? strings.startup.lastingIos : strings.startup.lasting}
-            </Text>
+            </WholeText>
           </View>
         ))}
         <Pressable
@@ -61,13 +54,13 @@ export function StartupError({ error }: { error: Error }) {
           onPress={() => void reloadAppAsync('Retry after a start-up failure')}
           style={[styles.button, { backgroundColor: colors.accent }]}
         >
-          <Text style={[type.heading, { color: colors.onAccent }]}>
+          <WholeText style={[type.heading, { color: colors.onAccent }]}>
             {ar.startup.retry} / {en.startup.retry}
-          </Text>
+          </WholeText>
         </Pressable>
-        <Text selectable style={[type.label, styles.center, { color: colors.muted }]}>
+        <WholeText selectable style={[type.label, styles.center, { color: colors.muted }]}>
           {`${error.message}\nWerd ${Application.nativeApplicationVersion ?? '-'} (${Application.nativeBuildVersion ?? '-'})`}
-        </Text>
+        </WholeText>
       </ScrollView>
     </SafeAreaView>
   );
