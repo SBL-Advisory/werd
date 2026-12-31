@@ -13,9 +13,11 @@ import { ContentBanner } from '@/features/azkar/components/content-banner';
 import { AZKAR_TEXT_SIZES, azkarFontSize, ZikrCard } from '@/features/azkar/components/zikr-card';
 import { azkarBundle } from '@/features/azkar/content';
 import { FAVORITES, findNode, MY_WERD, nodeTitle } from '@/features/azkar/domain/lists';
+import { roundId, type Round } from '@/features/azkar/domain/rounds';
 import type { Zikr } from '@/features/azkar/domain/schema';
 import { targetCount } from '@/features/azkar/domain/text';
 import { useAzkarList, useZikrActions } from '@/features/azkar/use-azkar';
+import { useOpenRound } from '@/features/azkar/use-rounds';
 import { useScrollToNext } from '@/features/azkar/use-scroll-to-next';
 import { useSteppedValue } from '@/hooks/use-stepped-value';
 import { saveInTurn } from '@/state/save-in-turn';
@@ -34,14 +36,33 @@ function useListTitle(listId: string): string {
   return t(`azkar.lists.${listId}`, { defaultValue: t('azkar.title') });
 }
 
+/** `day` and `part` name a round, for a reminder that can come before it starts. */
 export default function AzkarReader() {
-  const { list } = useLocalSearchParams<{ list: string }>();
-  const listId = list ?? '';
+  const {
+    list = '',
+    day,
+    part,
+  } = useLocalSearchParams<{
+    list: string;
+    day?: string;
+    part?: string;
+  }>();
+  return <RoundReader key={[list, day, part].join('|')} listId={list} asked={{ day, part }} />;
+}
+
+function RoundReader(props: { listId: string; asked: { day?: string; part?: string } }) {
+  const round = useOpenRound(props.listId, props.asked);
+  // A new round starts at the top of the list.
+  return <Reader key={roundId(round)} round={round} />;
+}
+
+function Reader({ round }: { round: Round }) {
+  const { listId } = round;
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const title = useListTitle(listId);
-  const { items, done, total } = useAzkarList(listId);
-  const actions = useZikrActions(listId);
+  const { items, done, total } = useAzkarList(round);
+  const actions = useZikrActions(round);
   const { list: listRef, scrollPast, ...scrolling } = useScrollToNext(items);
   const reset = useAzkar((s) => s.reset);
   const setSetting = useSettings((s) => s.setSetting);
@@ -61,7 +82,7 @@ export default function AzkarReader() {
         text: t('azkar.reset'),
         style: 'destructive',
         onPress: () => {
-          reset(listId).catch(() => showMessage(t('azkar.actionFailed')));
+          reset(round).catch(() => showMessage(t('azkar.actionFailed')));
         },
       },
     ]);
@@ -71,13 +92,13 @@ export default function AzkarReader() {
     ({ item }: { item: Zikr }) => (
       <ReaderItem
         zikr={item}
-        listId={listId}
+        round={round}
         fontSize={fontSize}
         actions={actions}
         onDone={scrollPast}
       />
     ),
-    [listId, fontSize, actions, scrollPast],
+    [round, fontSize, actions, scrollPast],
   );
 
   const empty =
@@ -144,19 +165,19 @@ export default function AzkarReader() {
 
 const ReaderItem = memo(function ReaderItem({
   zikr,
-  listId,
+  round,
   fontSize,
   actions,
   onDone,
 }: {
   zikr: Zikr;
-  listId: string;
+  round: Round;
   fontSize: number;
   actions: ReturnType<typeof useZikrActions>;
   /** The count that finishes the zikr was made. */
   onDone(id: string): void;
 }) {
-  const count = useAzkar((s) => s.progress[listId]?.[zikr.id] ?? 0);
+  const count = useAzkar((s) => s.progress[roundId(round)]?.[zikr.id] ?? 0);
   const favorite = useAzkar((s) => s.favorites.includes(zikr.id));
   const inWerd = useAzkar((s) => s.myWerd.includes(zikr.id));
   return (

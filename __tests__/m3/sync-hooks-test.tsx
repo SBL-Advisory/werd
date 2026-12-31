@@ -7,7 +7,7 @@ import { DEFAULT_NOTIFICATIONS } from '@/features/notifications/domain/preferenc
 import { syncNotifications } from '@/features/notifications/sync';
 import { useNotificationSync } from '@/features/notifications/use-notification-sync';
 import { syncAzkarWidgets, syncWidgets } from '@/features/widgets/sync';
-import { useWidgetSync } from '@/features/widgets/use-widget-sync';
+import { useAzkarWidgetSync, useWidgetSync } from '@/features/widgets/use-widget-sync';
 import { useSettings } from '@/state/settings-store';
 import { DEFAULT_SETTINGS, type UserLocation } from '@/state/settings-types';
 
@@ -59,7 +59,7 @@ beforeEach(() => {
     calculation: null,
     onboarded: true,
   });
-  useAzkar.setState({ day: '2026-03-10', progress: {}, myWerd: [], favorites: [] });
+  useAzkar.setState({ loaded: true, progress: {}, myWerd: [], favorites: [] });
 });
 afterEach(() => {
   jest.useRealTimers();
@@ -122,7 +122,6 @@ describe('useWidgetSync', () => {
     await appIs('active');
     await act(async () => jest.advanceTimersByTime(5000));
     expect(widgets).not.toHaveBeenCalled();
-    expect(azkarWidgets).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -144,34 +143,48 @@ describe('useWidgetSync', () => {
     await appIs('active');
     expect(widgets).toHaveBeenCalledTimes(3);
   });
+});
+
+describe('useAzkarWidgetSync', () => {
+  const MORNING = 'morning-evening|2026-03-10|morning';
+  const progressOf = () => azkarWidgets.mock.lastCall![0].progress['morning-evening'];
+  const count = (n: number, round = MORNING) =>
+    act(async () => useAzkar.setState({ progress: { [round]: { 'dorar-1': n, 'dorar-2': 1 } } }));
+  const open = () => renderHook(() => useAzkarWidgetSync(new Date()));
+
+  it('waits for onboarding, and until the counts are read', async () => {
+    useSettings.setState({ onboarded: false });
+    await open();
+    await act(async () => jest.advanceTimersByTime(5000));
+    await change({ onboarded: true });
+    await act(async () => useAzkar.setState({ loaded: false }));
+    await act(async () => jest.advanceTimersByTime(5000));
+    expect(azkarWidgets).not.toHaveBeenCalled();
+    await act(async () => useAzkar.setState({ loaded: true }));
+    await act(async () => jest.advanceTimersByTime(1000));
+    expect(azkarWidgets).toHaveBeenCalledTimes(1);
+  });
 
   it('hands the azkar widgets the counts once they pause, or as the app is left', async () => {
-    const progressOf = () => azkarWidgets.mock.lastCall![0].progress['morning-evening'];
-    const count = (n: number) =>
-      act(async () =>
-        useAzkar.setState({ progress: { 'morning-evening': { 'dorar-1': n, 'dorar-2': 1 } } }),
-      );
-    await renderHook(() => useWidgetSync());
+    await open();
     expect(azkarWidgets).not.toHaveBeenCalled();
     await act(async () => jest.advanceTimersByTime(1000));
     expect(azkarWidgets).toHaveBeenCalledTimes(1);
-    const before = progressOf();
+    expect(progressOf().rounds).toEqual([]);
     await count(3);
     expect(azkarWidgets).toHaveBeenCalledTimes(1);
     await appIs('background');
     expect(azkarWidgets).toHaveBeenCalledTimes(2);
-    expect(progressOf().done).toBeGreaterThan(before.done);
+    expect(progressOf().rounds).toHaveLength(1);
+    expect(progressOf().rounds[0]!.done).toBeGreaterThan(0);
     await act(async () => jest.advanceTimersByTime(5000));
     expect(azkarWidgets).toHaveBeenCalledTimes(2);
   });
 
   it("does not show yesterday's counts as today's", async () => {
-    useAzkar.setState({ day: '2026-03-09' });
-    await renderHook(() => useWidgetSync());
+    await count(3, 'morning-evening|2026-03-09|morning');
+    await open();
     await act(async () => jest.advanceTimersByTime(1000));
-    expect(azkarWidgets).not.toHaveBeenCalled();
-    await act(async () => useAzkar.setState({ day: '2026-03-10' }));
-    await act(async () => jest.advanceTimersByTime(1000));
-    expect(azkarWidgets).toHaveBeenCalledTimes(1);
+    expect(progressOf().rounds).toEqual([]);
   });
 });

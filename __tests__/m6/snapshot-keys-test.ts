@@ -124,15 +124,22 @@ describe('what SnapshotStore.kt reads', () => {
     const progress = Object.fromEntries(
       ['waking', 'morning-evening', 'after-prayer', 'sleep', 'my-werd', 'favorites'].map((id) => [
         id,
-        { done: 1, total: 3 },
+        { total: 3, rounds: [{ from: 0, until: 1, done: 1 }] },
       ]),
     );
     await syncAzkarWidgets({ ...INPUT, progress: progress as never });
     const root = JSON.parse(mockStored.azkar!) as Json;
     expect(root.version).toBe(Number(/const val AZKAR_VERSION = (\d+)/.exec(KOTLIN)?.[1]));
-    expectReadable([root], 'parseAzkar', 'root', 9);
+    expectReadable([root], 'parseAzkar', 'root', 7);
     expectReadable([root.labels], 'parseAzkar', 'l', 4);
-    expectReadable(root.lists as Json[], 'parseAzkar', 'list', 4);
+    const lists = root.lists as Json[];
+    expectReadable(lists, 'parseAzkar', 'list', 3);
+    expectReadable(
+      lists.flatMap((list) => list.rounds as Json[]),
+      'parseRounds',
+      'round',
+      3,
+    );
     expectReadable(root.segments as Json[], 'parseAzkar', 's', 3);
     expectAppearance(root);
   });

@@ -15,7 +15,8 @@ import { loadAppSettings, loadCalculation, loadLocation } from '@/db/settings-re
 import { setForegroundHandler } from '@/features/notifications/platform';
 import { useNotificationRoute } from '@/features/notifications/use-notification-route';
 import { useNotificationSync } from '@/features/notifications/use-notification-sync';
-import { useWidgetSync } from '@/features/widgets/use-widget-sync';
+import { useAzkarWidgetSync, useWidgetSync } from '@/features/widgets/use-widget-sync';
+import { useNow } from '@/hooks/use-now';
 import { applyDirection } from '@/i18n/direction';
 import { i18n, initI18n } from '@/i18n';
 import { attachDatabase, useSettings } from '@/state/settings-store';
@@ -99,9 +100,11 @@ function Bootstrap({ children }: PropsWithChildren) {
   return <I18nextProvider i18n={i18n}>{children}</I18nextProvider>;
 }
 
-/** Keeps the Azkar day current. A leaf, so its clock re-renders nothing else. */
+/** Keeps the azkar and their widgets current. A leaf, so its clock re-renders nothing else. */
 function AzkarDay() {
-  useAzkarDay();
+  const now = useNow();
+  useAzkarDay(now);
+  useAzkarWidgetSync(now);
   return null;
 }
 

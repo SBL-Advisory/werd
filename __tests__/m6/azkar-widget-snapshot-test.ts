@@ -1,4 +1,5 @@
 import { widgetAppearance } from '@/features/widgets/domain/appearance';
+import { azkarClock } from '@/features/azkar/domain/clock';
 import { suggestList } from '@/features/azkar/domain/suggestion';
 import { adhanProvider } from '@/features/prayer/domain/prayer-calculation';
 import { addDays, calendarDateIn, instantAt } from '@/features/prayer/domain/zoned-date';
@@ -39,20 +40,29 @@ const TROMSO: UserLocation = {
   displayName: 'Tromso, Norway',
 };
 
+/** Isha comes after midnight there in June. */
+const NANTES: UserLocation = {
+  ...CAIRO,
+  latitude: 47.2173,
+  longitude: -1.5534,
+  timeZone: 'Europe/Paris',
+  countryCode: 'FR',
+  displayName: 'Nantes, France',
+};
+
 const LISTS: AzkarWidgetList[] = [
-  { id: 'waking', name: 'Waking', done: 1, total: 3 },
-  { id: 'morning-evening', name: 'Morning and evening', done: 4, total: 20 },
-  { id: 'after-prayer', name: 'After prayer', done: 0, total: 10 },
-  { id: 'sleep', name: 'Sleep', done: 0, total: 8 },
+  { id: 'waking', name: 'Waking', total: 3, rounds: [{ from: 1, until: 2, done: 1 }] },
+  { id: 'morning-evening', name: 'Morning and evening', total: 20, rounds: [] },
+  { id: 'after-prayer', name: 'After prayer', total: 10, rounds: [] },
+  { id: 'sleep', name: 'Sleep', total: 8, rounds: [] },
 ];
 
 const NOW = new Date('2026-12-12T10:00:00Z');
 
-function build(location: UserLocation | null = CAIRO, timeZone = 'Africa/Cairo', now = NOW) {
+function build(location: UserLocation | null = CAIRO, now = NOW) {
   return buildAzkarSnapshot({
     provider: adhanProvider,
     location,
-    timeZone,
     calculation: CALCULATION,
     language: 'ar',
     theme: 'dark',
@@ -83,22 +93,20 @@ function pick(snapshot: AzkarWidgetSnapshot, at: number) {
 
 /** What the home card does at the same moment. */
 function expected(location: UserLocation, at: Date) {
-  const today = calendarDateIn(at, location.timeZone);
-  return suggestList(
-    at,
-    adhanProvider.daily(location, today, CALCULATION),
-    adhanProvider.daily(location, addDays(today, 1), CALCULATION),
-  );
+  const { schedules } = azkarClock(adhanProvider, at, location.timeZone, location, CALCULATION);
+  return suggestList(at, schedules!);
 }
 
 describe('azkar widget snapshot', () => {
   it.each([
     ['Cairo in December', CAIRO, NOW],
     ['Tromso in June', TROMSO, new Date('2026-06-14T10:00:00Z')],
+    ['Nantes in June', NANTES, new Date('2026-06-14T10:00:00Z')],
+    ['Nantes just after midnight', NANTES, new Date('2026-06-14T22:05:00Z')],
   ])(
     'gives the same suggestion as the home card at every moment of the coming days: %s',
     (_, location, now) => {
-      const snapshot = build(location, location.timeZone, now);
+      const snapshot = build(location, now);
       const step = 7 * 60_000;
       let checked = 0;
       for (let at = now.getTime(); at < snapshot.segmentsUntil; at += step) {
@@ -138,11 +146,8 @@ describe('azkar widget snapshot', () => {
     }
   });
 
-  it('dates the counts to today at the location', () => {
+  it('hands on the rounds and the look as they are', () => {
     const snapshot = build();
-    const today = calendarDateIn(NOW, CAIRO.timeZone);
-    expect(snapshot.dayStart).toBe(instantAt(today, 0, CAIRO.timeZone).getTime());
-    expect(snapshot.dayEnd).toBe(instantAt(addDays(today, 1), 0, CAIRO.timeZone).getTime());
     expect(snapshot.lists).toEqual(LISTS);
     expect(snapshot.version).toBe(AZKAR_SNAPSHOT_VERSION);
     expect(snapshot.rtl).toBe(true);
@@ -150,12 +155,10 @@ describe('azkar widget snapshot', () => {
     expect(snapshot.appearance).toEqual(widgetAppearance('plum', 15));
   });
 
-  it('suggests nothing without a location, but still dates the counts', () => {
-    const snapshot = build(null, 'Asia/Tokyo');
+  it('suggests nothing without a location, but keeps the lists', () => {
+    const snapshot = build(null);
     expect(snapshot.segments).toEqual([]);
     expect(pick(snapshot, NOW.getTime())).toBeUndefined();
-    const today = calendarDateIn(NOW, 'Asia/Tokyo');
-    expect(snapshot.dayStart).toBe(instantAt(today, 0, 'Asia/Tokyo').getTime());
-    expect(snapshot.lists).toHaveLength(4);
+    expect(snapshot.lists).toEqual(LISTS);
   });
 });

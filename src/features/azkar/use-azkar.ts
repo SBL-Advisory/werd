@@ -4,40 +4,51 @@ import { useTranslation } from 'react-i18next';
 import { Share } from 'react-native';
 
 import { showMessage } from '@/components/show-message';
-import { deviceTimeZone } from '@/features/location/device-location';
-import { calendarDateIn, dateKey } from '@/features/prayer/domain/zoned-date';
-import { useNow } from '@/hooks/use-now';
+import { dateKey } from '@/features/prayer/domain/zoned-date';
 import { useSettings } from '@/state/settings-store';
 
 import { useAzkar } from './azkar-store';
 import { azkarBundle } from './content';
 import { listItems, listProgress } from './domain/lists';
+import { roundAt, roundId, type Round } from './domain/rounds';
 import type { Zikr } from './domain/schema';
 import { shareText, targetCount } from './domain/text';
+import { useAzkarClock } from './use-rounds';
 
-/** Today in the location's zone, or the phone's without a location. Progress belongs to it. */
-export function useAzkarDay() {
-  const now = useNow();
-  const timeZone = useSettings((s) => s.location?.timeZone) ?? deviceTimeZone();
-  const today = calendarDateIn(now, timeZone);
-  const key = dateKey(today);
-  const loaded = useAzkar((s) => s.day);
+/**
+ * Reads what is saved, and tries again each minute if that fails. Clears old
+ * counts at the start and with each new day.
+ */
+export function useAzkarDay(now: Date) {
+  const clock = useAzkarClock(now);
+  const loaded = useAzkar((s) => s.loaded);
   const load = useAzkar((s) => s.load);
+  const prune = useAzkar((s) => s.prune);
   useEffect(() => {
-    if (loaded === key) return;
-    load(today).catch((error: unknown) =>
+    if (loaded) return;
+    load(now, clock, azkarBundle()).catch((error: unknown) =>
       console.warn('Azkar progress could not be loaded', error),
     );
-    // Reloads when the day changes or the database is attached again, not on every tick.
+  }, [loaded, load, now, clock]);
+
+  const { today } = clock;
+  const day = dateKey(today);
+  useEffect(() => {
+    if (!loaded) return;
+    prune(today).catch((error: unknown) =>
+      console.warn('Old azkar progress could not be cleared', error),
+    );
+    // With the day, not with each new object for it.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, loaded, load]);
+  }, [loaded, prune, day]);
 }
 
-/** The azkar of a list with today's counts for it. */
-export function useAzkarList(listId: string) {
+/** The azkar of the round's list with its counts. */
+export function useAzkarList(round: Round) {
+  const { listId } = round;
   const myWerd = useAzkar((s) => s.myWerd);
   const favorites = useAzkar((s) => s.favorites);
-  const progress = useAzkar((s) => s.progress[listId]);
+  const progress = useAzkar((s) => s.progress[roundId(round)]);
   const items = useMemo(
     () => listItems(azkarBundle(), listId, { myWerd, favorites }),
     [listId, myWerd, favorites],
@@ -46,25 +57,35 @@ export function useAzkarList(listId: string) {
   return { items, counts, ...listProgress(items, counts) };
 }
 
-/** Progress of several lists at once, for the overview screens. */
-export function useListsProgress(listIds: readonly string[]) {
+/**
+ * Progress of the present round of several lists, for the overview screens.
+ * Renders again when a zikr is finished, not at every repetition.
+ */
+export function useListsProgress(listIds: readonly string[], now: Date) {
+  const clock = useAzkarClock(now);
   const myWerd = useAzkar((s) => s.myWerd);
   const favorites = useAzkar((s) => s.favorites);
-  const progress = useAzkar((s) => s.progress);
-  return useMemo(
-    () =>
+  const lists = useMemo(
+    () => listIds.map((id) => ({ id, items: listItems(azkarBundle(), id, { myWerd, favorites }) })),
+    [listIds, myWerd, favorites],
+  );
+  const rounds = listIds.map((id) => roundId(roundAt(id, now, clock)));
+  // As text, so that equal numbers are the same value.
+  const numbers = useAzkar((s) =>
+    JSON.stringify(
       Object.fromEntries(
-        listIds.map((id) => {
-          const items = listItems(azkarBundle(), id, { myWerd, favorites });
-          return [id, listProgress(items, progress[id] ?? {})];
-        }),
-      ) as Record<string, { done: number; total: number }>,
-    [listIds, myWerd, favorites, progress],
+        lists.map(({ id, items }, i) => [id, listProgress(items, s.progress[rounds[i]!] ?? {})]),
+      ),
+    ),
+  );
+  return useMemo(
+    () => JSON.parse(numbers) as Record<string, { done: number; total: number }>,
+    [numbers],
   );
 }
 
 /** The card actions. Failures are shown, never swallowed. */
-export function useZikrActions(listId: string) {
+export function useZikrActions(round: Round) {
   const { t } = useTranslation();
   const language = useSettings((s) => s.language);
   const count = useAzkar((s) => s.count);
@@ -81,7 +102,7 @@ export function useZikrActions(listId: string) {
 
   return useMemo(
     () => ({
-      count: (zikr: Zikr) => count(listId, zikr.id, targetCount(zikr)),
+      count: (zikr: Zikr) => count(round, zikr.id, targetCount(zikr)),
       favorite: (zikr: Zikr) => {
         toggleFavorite(zikr.id).catch(fail);
       },
@@ -102,6 +123,6 @@ export function useZikrActions(listId: string) {
         Share.share({ message: shareText(zikr, language) }).catch(fail);
       },
     }),
-    [count, toggleFavorite, setMyWerd, listId, language, t, fail],
+    [count, toggleFavorite, setMyWerd, round, language, t, fail],
   );
 }

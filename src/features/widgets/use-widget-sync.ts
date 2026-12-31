@@ -1,26 +1,24 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { AppState } from 'react-native';
 
 import { useAzkar } from '@/features/azkar/azkar-store';
-import { DAILY_LISTS } from '@/features/azkar/domain/lists';
-import { useListsProgress } from '@/features/azkar/use-azkar';
-import { deviceTimeZone } from '@/features/location/device-location';
+import { azkarBundle } from '@/features/azkar/content';
+import type { AzkarClock } from '@/features/azkar/domain/clock';
+import { DAILY_LISTS, listItems, listProgress, type Progress } from '@/features/azkar/domain/lists';
+import { roundAfter, roundAt, roundId } from '@/features/azkar/domain/rounds';
+import { clockAt, useAzkarClock } from '@/features/azkar/use-rounds';
 import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
-import { calendarDateIn, dateKey } from '@/features/prayer/domain/zoned-date';
 import { useSettings } from '@/state/settings-store';
-import type { CalculationSettings, Language, UserLocation } from '@/state/settings-types';
-import type { AppColor } from '@/theme/app-color';
-import type { ThemePreference } from '@/theme/theme';
 
-import { syncAzkarWidgets, syncWidgets } from './sync';
+import { syncAzkarWidgets, syncWidgets, type AzkarWidgetSyncInput } from './sync';
 
 /** Counting taps come quickly; the azkar widget is redrawn once they pause. */
 const AZKAR_SYNC_DELAY_MS = 1000;
 
 /**
- * Refreshes the home screen widgets on launch, on every return to the
+ * Refreshes the prayer widgets on launch, on every return to the
  * foreground and whenever something they show changes. Mounted once, at the
- * root. The daily background task refreshes the prayer widgets too.
+ * root. The daily background task refreshes them too.
  */
 export function useWidgetSync(): void {
   const onboarded = useSettings((s) => s.onboarded);
@@ -66,56 +64,52 @@ export function useWidgetSync(): void {
     color,
     widgetTransparency,
   ]);
-
-  useAzkarWidgetSync({
-    onboarded,
-    location,
-    calculation,
-    language,
-    theme,
-    color,
-    widgetTransparency,
-  });
 }
 
-function useAzkarWidgetSync({
-  onboarded,
-  location,
-  calculation,
-  language,
-  theme,
-  color,
-  widgetTransparency,
-}: {
-  onboarded: boolean;
-  location: UserLocation | null;
-  calculation: CalculationSettings;
-  language: Language;
-  theme: ThemePreference;
-  color: AppColor;
-  widgetTransparency: number;
-}): void {
-  const loadedDay = useAzkar((s) => s.day);
-  const progress = useListsProgress(DAILY_LISTS);
-  // Changes only when a list's numbers do, not on every counted repetition.
-  const progressKey = DAILY_LISTS.map((id) => {
-    const p = progress[id];
-    return p ? `${p.done}/${p.total}` : '-';
-  }).join(',');
-  const progressRef = useRef(progress);
-  useEffect(() => {
-    progressRef.current = progress;
-  });
+/** Every daily list's length and what was done in its present round and the next. */
+function dailyProgress(
+  counts: Record<string, Progress>,
+  now: Date,
+  clock: AzkarClock,
+): AzkarWidgetSyncInput['progress'] {
+  return Object.fromEntries(
+    DAILY_LISTS.map((id) => {
+      const items = listItems(azkarBundle(), id, { myWerd: [], favorites: [] });
+      const present = roundAt(id, now, clock);
+      // A reminder can open the next round before it starts, and the widget may
+      // reach that round without the app being opened again.
+      const rounds = [present, roundAfter(present, clock)].map((round) => ({
+        from: round.start,
+        until: round.end,
+        done: listProgress(items, counts[roundId(round)] ?? {}).done,
+      }));
+      return [id, { total: items.length, rounds: rounds.filter((r) => r.done > 0) }];
+    }),
+  ) as AzkarWidgetSyncInput['progress'];
+}
+
+/**
+ * Keeps the azkar widgets' counts and suggestions current. Mounted once, in a
+ * leaf of the root: it looks at the clock each minute.
+ */
+export function useAzkarWidgetSync(now: Date): void {
+  const onboarded = useSettings((s) => s.onboarded);
+  const location = useSettings((s) => s.location);
+  const language = useSettings((s) => s.language);
+  const theme = useSettings((s) => s.theme);
+  const color = useSettings((s) => s.color);
+  const widgetTransparency = useSettings((s) => s.widgetTransparency);
+  const calculation = useCalculationSettings();
+  const clock = useAzkarClock(now);
+  const loaded = useAzkar((s) => s.loaded);
+  // Changes only when a zikr is finished or a round ends, not on every counted repetition.
+  const progressKey = useAzkar((s) => JSON.stringify(dailyProgress(s.progress, now, clock)));
 
   useEffect(() => {
-    if (!onboarded || !loadedDay) return;
+    if (!onboarded || !loaded) return;
     const sync = () => {
-      // Just after midnight the store may still hold yesterday's counts:
-      // wait for today's rather than show them as today's. The same moment
-      // dates the snapshot, so midnight cannot pass between the two.
-      const now = new Date();
-      const today = dateKey(calendarDateIn(now, location?.timeZone ?? deviceTimeZone()));
-      if (today !== loadedDay) return;
+      // One moment for the rounds and the suggestions, so they cannot disagree.
+      const at = new Date();
       syncAzkarWidgets({
         location,
         calculation,
@@ -123,8 +117,12 @@ function useAzkarWidgetSync({
         theme,
         color,
         widgetTransparency,
-        progress: progressRef.current,
-        now,
+        progress: dailyProgress(
+          useAzkar.getState().progress,
+          at,
+          clockAt(at, location, calculation),
+        ),
+        now: at,
       }).catch((error: unknown) => console.warn('Azkar widget sync failed', error));
     };
     let timer: ReturnType<typeof setTimeout> | null = setTimeout(() => {
@@ -148,7 +146,7 @@ function useAzkarWidgetSync({
     };
   }, [
     onboarded,
-    loadedDay,
+    loaded,
     progressKey,
     location,
     calculation,

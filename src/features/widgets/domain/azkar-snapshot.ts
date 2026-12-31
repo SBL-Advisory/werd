@@ -28,13 +28,16 @@ export type AzkarWidgetLabels = {
   listsDone: string;
 };
 
+/** The azkar finished in one round of a list, shown from `from` until `until`. */
+export type AzkarWidgetRound = { from: number; until: number; done: number };
+
 export type AzkarWidgetList = {
   id: CollectionId;
   /** The list's name in the app's language. */
   name: string;
-  /** Azkar finished today, valid from `dayStart` until `dayEnd`. */
-  done: number;
   total: number;
+  /** The rounds anything was counted in. At any other time nothing is done. */
+  rounds: AzkarWidgetRound[];
 };
 
 /** From `from` until the next segment, `list` is suggested (null: nothing is). */
@@ -54,9 +57,6 @@ export type AzkarWidgetSnapshot = {
   labels: AzkarWidgetLabels;
   /** The daily lists in the order the app shows them. */
   lists: AzkarWidgetList[];
-  /** Today, in milliseconds since the epoch: the counts are for this day only. */
-  dayStart: number;
-  dayEnd: number;
   /** In time order. Empty without a location. */
   segments: AzkarWidgetSegment[];
   /** The segments say nothing from here on. */
@@ -69,8 +69,6 @@ type AzkarSnapshotInput = {
   provider: PrayerCalculationProvider;
   /** Without one there are no prayer times, so nothing is suggested. */
   location: UserLocation | null;
-  /** The zone today is counted in: the location's, or the phone's. */
-  timeZone: string;
   calculation: CalculationSettings;
   language: Language;
   theme: ThemePreference;
@@ -98,17 +96,15 @@ const MINUTE = 60_000;
  * widget picks the last one that has started.
  */
 export function buildAzkarSnapshot(input: AzkarSnapshotInput): AzkarWidgetSnapshot {
-  const { location, timeZone, now } = input;
-  const today = calendarDateIn(now, timeZone);
-  const dayStart = instantAt(today, 0, timeZone).getTime();
-  const dayEnd = instantAt(addDays(today, 1), 0, timeZone).getTime();
+  const { location, now } = input;
   const count = input.days ?? AZKAR_WIDGET_DAYS;
 
   const segments: AzkarWidgetSegment[] = [];
-  let segmentsUntil = dayStart;
+  let segmentsUntil = now.getTime();
   if (location) {
-    // Yesterday, so the widget is right just after midnight, through one
-    // day past the last, whose times the sleep and waking windows need.
+    const today = calendarDateIn(now, location.timeZone);
+    // Through one day past the last, whose times the sleep and waking windows
+    // need. Yesterday's are for the hours before last night's Isha.
     const days = Array.from({ length: count + 2 }, (_, i) => {
       const date = addDays(today, i - 1);
       return {
@@ -116,12 +112,12 @@ export function buildAzkarSnapshot(input: AzkarSnapshotInput): AzkarWidgetSnapsh
         schedule: input.provider.daily(location, date, input.calculation),
       };
     });
-    const pairs = days.slice(0, -1).map((day, i) => ({ ...day, tomorrow: days[i + 1]! }));
+    const shown = days.slice(1, -1);
     segmentsUntil = days[days.length - 1]!.start;
 
     const moments = new Set<number>();
-    for (const { start, schedule } of pairs) {
-      moments.add(start);
+    for (const { start } of shown) moments.add(start);
+    for (const { schedule } of days.slice(0, -1)) {
       for (const { prayer, time } of schedule.times) {
         if (!time || prayer === 'sunrise') continue;
         const at = time.getTime();
@@ -134,14 +130,17 @@ export function buildAzkarSnapshot(input: AzkarSnapshotInput): AzkarWidgetSnapsh
     // before its midnight ends the segments, when Fajr is very early.
     const lastFajr = days[days.length - 1]!.schedule.times.find((t) => t.prayer === 'fajr')?.time;
     if (lastFajr) moments.add(lastFajr.getTime() - WAKING_MINUTES * MINUTE);
-    const sorted = [...moments].filter((t) => t >= pairs[0]!.start && t < segmentsUntil);
+    const sorted = [...moments].filter((t) => t >= shown[0]!.start && t < segmentsUntil);
     sorted.sort((a, b) => a - b);
 
-    let d = 0;
+    let d = 1;
     for (const at of sorted) {
-      while (d + 1 < pairs.length && pairs[d + 1]!.start <= at) d++;
-      const { schedule, tomorrow } = pairs[d]!;
-      const suggestion = suggestList(new Date(at), schedule, tomorrow.schedule);
+      while (d + 1 < days.length - 1 && days[d + 1]!.start <= at) d++;
+      const suggestion = suggestList(new Date(at), [
+        days[d - 1]!.schedule,
+        days[d]!.schedule,
+        days[d + 1]!.schedule,
+      ]);
       const list = suggestion?.list ?? null;
       const title = suggestion ? input.titles[suggestion.moment] : null;
       const last = segments[segments.length - 1];
@@ -157,8 +156,6 @@ export function buildAzkarSnapshot(input: AzkarSnapshotInput): AzkarWidgetSnapsh
     appearance: input.appearance,
     labels: input.labels,
     lists: input.lists,
-    dayStart,
-    dayEnd,
     segments,
     segmentsUntil,
   };

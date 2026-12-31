@@ -6,6 +6,21 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.19] - 2026-12-30
+
+### Changed
+
+- The after-prayer azkar are suggested for 40 minutes after the prayer time instead of 20 (#84)
+
+### Fixed
+
+- The evening azkar no longer open already finished when you read the morning ones, and after-prayer azkar start again with each prayer (#84)
+- Counts are no longer lost at midnight while you read (#84)
+- Where Isha falls after midnight, Werd suggests evening azkar until Isha, then after-prayer azkar (#84)
+- A failed clean-up no longer stops counting or endangers My Werd (#84)
+- A count or favorite made while My Werd is saving is no longer lost (#84)
+- A tap made while a list starts again no longer comes back later (#84)
+
 ## [1.1.18] - 2026-12-30
 
 ### Changed

@@ -6,8 +6,6 @@ data class AzkarSnapshot(
   val theme: String,
   val labels: AzkarLabels,
   val lists: List<AzkarList>,
-  val dayStart: Long,
-  val dayEnd: Long,
   val segments: List<Segment>,
   val segmentsUntil: Long,
   val appearance: Appearance = DEFAULT_APPEARANCE,
@@ -21,7 +19,10 @@ data class AzkarLabels(
   val listsDone: String,
 )
 
-data class AzkarList(val id: String, val name: String, val done: Int, val total: Int)
+data class AzkarList(val id: String, val name: String, val total: Int, val rounds: List<AzkarRound>)
+
+/** What was done in one round of a list, such as the evening azkar, shown from [from] until [until]. */
+data class AzkarRound(val from: Long, val until: Long, val done: Int)
 
 /** From [from] until the next segment, [list] is suggested (null: nothing is). */
 data class Segment(val from: Long, val list: String?, val title: String?)
@@ -48,27 +49,27 @@ data class AzkarState(
 
 object AzkarLogic {
   /**
-   * The state at [now]. The counts belong to the day the app wrote them on:
-   * from midnight on, every list starts again at 0. Past the last segment
-   * nothing is suggested until the app is opened again.
+   * The state at [now]. The counts belong to the rounds the app wrote: when a
+   * list's round is over, it starts again at 0. Past the last segment nothing
+   * is suggested until the app is opened again.
    */
   fun stateAt(snapshot: AzkarSnapshot, now: Long): AzkarState {
-    val today = now >= snapshot.dayStart && now < snapshot.dayEnd
-    val lists = snapshot.lists.map { AzkarListState(it, if (today) it.done else 0) }
+    val lists =
+      snapshot.lists.map { list ->
+        AzkarListState(list, list.rounds.firstOrNull { now >= it.from && now < it.until }?.done ?: 0)
+      }
     val segment =
       if (now >= snapshot.segmentsUntil) null else snapshot.segments.lastOrNull { it.from <= now }
     val suggested = segment?.list?.let { id -> lists.firstOrNull { it.list.id == id } }
     return AzkarState(suggested, if (suggested != null) segment?.title else null, lists)
   }
 
-  /** When what the widget shows next changes on its own: a new suggestion or midnight. */
-  fun nextChange(snapshot: AzkarSnapshot, now: Long): Long? =
-    listOfNotNull(
-        snapshot.segments.firstOrNull { it.from > now }?.from,
-        snapshot.dayEnd.takeIf { it > now },
-        snapshot.segmentsUntil.takeIf { it > now && snapshot.segments.isNotEmpty() },
-      )
-      .minOrNull()
+  /** When what the widget shows next changes on its own: a new suggestion, or a round that starts or ends. */
+  fun nextChange(snapshot: AzkarSnapshot, now: Long): Long? {
+    val rounds = snapshot.lists.flatMap { list -> list.rounds.flatMap { listOf(it.from, it.until) } }
+    val end = snapshot.segmentsUntil.takeIf { snapshot.segments.isNotEmpty() }
+    return (snapshot.segments.map { it.from } + rounds + listOfNotNull(end)).filter { it > now }.minOrNull()
+  }
 
   /** Such as "4/20", with 0-9 digits whatever the phone's language. */
   fun count(done: Int, total: Int): String = "$done/$total"
