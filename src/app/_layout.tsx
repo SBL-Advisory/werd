@@ -1,4 +1,4 @@
-import { LocaleProvider, Stack, type ErrorBoundaryProps } from 'expo-router';
+import { LocaleProvider, Stack, useSegments, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { SQLiteProvider, useSQLiteContext, type SQLiteDatabase } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
@@ -16,7 +16,7 @@ import { setForegroundHandler } from '@/features/notifications/platform';
 import { useNotificationRoute } from '@/features/notifications/use-notification-route';
 import { useNotificationSync } from '@/features/notifications/use-notification-sync';
 import { useWidgetSync } from '@/features/widgets/use-widget-sync';
-import { applyDirection, directionMismatch } from '@/i18n/direction';
+import { applyDirection } from '@/i18n/direction';
 import { i18n, initI18n } from '@/i18n';
 import { attachDatabase, useSettings } from '@/state/settings-store';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
@@ -38,7 +38,8 @@ async function initDatabase(db: SQLiteDatabase) {
 
 /**
  * Catches a failed migration (rethrown by SQLiteProvider) and a failed settings
- * load (rethrown by Bootstrap). Without it the app would crash on every launch.
+ * load (rethrown by Bootstrap), and any error a screen throws later. Without it
+ * the app would crash.
  */
 export function ErrorBoundary({ error }: ErrorBoundaryProps) {
   return (
@@ -82,12 +83,8 @@ function Bootstrap({ children }: PropsWithChildren) {
       if (cancelled) return;
       hydrate({ settings, location, calculation });
       initI18n(settings.language);
-      if (directionMismatch(settings.language)) {
-        await applyDirection(settings.language); // reloads the app
-        return;
-      }
-      setReady(true);
-      await SplashScreen.hideAsync();
+      if (await applyDirection(settings.language)) return; // the app reloads
+      if (!cancelled) setReady(true);
     })().catch((error: unknown) => {
       if (!cancelled) setFailure(error instanceof Error ? error : new Error(String(error)));
     });
@@ -105,6 +102,21 @@ function Bootstrap({ children }: PropsWithChildren) {
 /** Keeps the Azkar day current. A leaf, so its clock re-renders nothing else. */
 function AzkarDay() {
   useAzkarDay();
+  return null;
+}
+
+/**
+ * Hides the splash once the first screen is in place, so it never gives way to
+ * an empty window. Before onboarding is done the tabs draw nothing and only lead
+ * on to it, so the splash waits for that. A leaf, as it renders on every move.
+ */
+function SplashGate() {
+  const onboarded = useSettings((s) => s.onboarded);
+  const inTabs = useSegments()[0] === '(tabs)';
+  const drawn = onboarded || !inTabs;
+  useEffect(() => {
+    if (drawn) SplashScreen.hide();
+  }, [drawn]);
   return null;
 }
 
@@ -164,6 +176,7 @@ function Navigator() {
         />
       </Stack>
       <AzkarDay />
+      <SplashGate />
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </LocaleProvider>
   );

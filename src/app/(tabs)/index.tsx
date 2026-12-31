@@ -10,6 +10,7 @@ import { HomeAzkarCard } from '@/features/azkar/components/home-azkar-card';
 import { deviceTimeZone } from '@/features/location/device-location';
 import { placeLabel } from '@/features/location/place';
 import { DayRing } from '@/features/prayer/components/day-ring';
+import { MethodOfferCard } from '@/features/prayer/components/method-offer-card';
 import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { calendarDateIn } from '@/features/prayer/domain/zoned-date';
 import { usePrayerDay } from '@/features/prayer/use-prayer-day';
@@ -71,6 +72,7 @@ export default function HomeScreen() {
       )}
 
       <HomeAzkarCard now={now} day={day} />
+      <MethodOfferCard />
     </Screen>
   );
 }

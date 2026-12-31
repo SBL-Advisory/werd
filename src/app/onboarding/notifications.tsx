@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -17,6 +17,7 @@ export default function NotificationsStep() {
   const router = useRouter();
   const setSetting = useSettings((s) => s.setSetting);
   const enabled = useSettings((s) => s.notifications.enabled);
+  const onboarded = useSettings((s) => s.onboarded);
   const {
     permission,
     refused,
@@ -28,6 +29,17 @@ export default function NotificationsStep() {
   } = useNotificationActions();
   const [asking, setAsking] = useState(false);
   const { busy, failed, run } = useAsyncAction();
+  const on = enabled && permission === 'granted';
+
+  // Nothing is scheduled before onboarding is done, and this is its last step.
+  // So it ends as soon as the page says that notifications are on, not only when
+  // Start is pressed. A save that fails here is tried again by Start.
+  useEffect(() => {
+    if (!on || onboarded) return;
+    setSetting('onboarded', true).catch((error: unknown) =>
+      console.warn('Onboarding could not be finished early', error),
+    );
+  }, [on, onboarded, setSetting]);
 
   const ask = async () => {
     setAsking(true);
@@ -51,7 +63,7 @@ export default function NotificationsStep() {
       </AppText>
       <AppText color="muted">{t('notifications.onboardingBody')}</AppText>
 
-      {enabled && permission === 'granted' ? (
+      {on ? (
         <Card>
           <AppText variant="heading">{t('notifications.turnedOn')}</AppText>
           {exact === false ? (

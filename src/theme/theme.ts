@@ -20,7 +20,8 @@ export const contentColumn = {
 } as const;
 
 export type ColorScheme = 'light' | 'dark';
-export type ThemePreference = 'system' | ColorScheme;
+export const THEME_PREFERENCES = ['system', 'light', 'dark'] as const;
+export type ThemePreference = (typeof THEME_PREFERENCES)[number];
 
 export type Theme = {
   scheme: ColorScheme;

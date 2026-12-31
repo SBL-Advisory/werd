@@ -8,13 +8,11 @@ import { OptionRow } from '@/components/option-row';
 import { Rosette } from '@/components/rosette';
 import { Screen } from '@/components/screen';
 import { useAsyncAction } from '@/hooks/use-async-action';
-import { applyDirection, directionMismatch } from '@/i18n/direction';
+import { applyDirection } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
 import { useSettings } from '@/state/settings-store';
-import type { Language } from '@/state/settings-types';
+import { LANGUAGES, type Language } from '@/state/settings-types';
 import { space } from '@/theme/theme';
-
-const LANGUAGES: Language[] = ['ar', 'en'];
 
 /** Welcome and language. A language that changes the layout direction restarts the app here. */
 export default function Welcome() {
@@ -33,12 +31,11 @@ export default function Welcome() {
 
   const proceed = () =>
     run(async () => {
+      // Until now it may be the phone's language, which can change later.
+      const chosen = useSettings.getState().language;
+      await setSetting('language', chosen);
       await setSetting('languageConfirmed', true);
-      const saved = useSettings.getState().language;
-      if (directionMismatch(saved)) {
-        await applyDirection(saved); // the app reloads and resumes at the next step
-        return;
-      }
+      if (await applyDirection(chosen)) return; // the app reloads and resumes at the next step
       router.push('/onboarding/location');
     });
 
