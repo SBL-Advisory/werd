@@ -1,9 +1,8 @@
 import { useSettings } from '@/state/settings-store';
 
-import { WerdSounds } from '../../../modules/werd-sounds';
-
 import type { NotificationPreferences } from './domain/preferences';
 import { droppedFiles } from './domain/sounds';
+import { deleteFile, dropFiles } from './sound-files';
 
 export type PreferencesChange = (current: NotificationPreferences) => NotificationPreferences;
 
@@ -20,6 +19,11 @@ export function changePreferences(change: PreferencesChange): Promise<boolean> {
   return run;
 }
 
+/** Resolves once the changes asked for so far are saved, or have failed. */
+export async function changesSaved(): Promise<void> {
+  await queue;
+}
+
 async function save(change: PreferencesChange): Promise<boolean> {
   const before = useSettings.getState().notifications;
   const after = change(before);
@@ -27,21 +31,10 @@ async function save(change: PreferencesChange): Promise<boolean> {
     await useSettings.getState().setSetting('notifications', after);
   } catch (error) {
     console.error('Notification preferences could not be saved', error);
-    // A sound file copied for this choice has no use now.
-    await deleteFiles(droppedFiles(after, before));
+    // A sound file copied for this choice has no use now, and no alert has it.
+    for (const uri of droppedFiles(after, before)) await deleteFile(uri);
     return false;
   }
-  await deleteFiles(droppedFiles(before, after));
+  dropFiles(droppedFiles(before, after));
   return true;
-}
-
-/** Deletes copied sound files. A failure leaves a file behind, nothing worse. */
-async function deleteFiles(uris: string[]): Promise<void> {
-  for (const uri of uris) {
-    try {
-      await WerdSounds?.deleteSoundFile(uri);
-    } catch (error) {
-      console.warn('A sound file could not be deleted', error);
-    }
-  }
 }

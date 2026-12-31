@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
-import { ErrorText } from '@/components/error-text';
 import { LinkRow } from '@/components/link-row';
 import { NavGroup } from '@/components/nav-group';
 import { OptionRow } from '@/components/option-row';
@@ -11,6 +10,9 @@ import { HEADER_EDGES, Screen } from '@/components/screen';
 import { Section } from '@/components/section';
 import { Stepper } from '@/components/stepper';
 import { ToggleRow } from '@/components/toggle-row';
+import { FailureNote } from '@/features/notifications/components/failure-note';
+import { LimitedCategories } from '@/features/notifications/components/limited-categories';
+import { NeedsLocation } from '@/features/notifications/components/needs-location';
 import { soundName, type Translate } from '@/features/notifications/domain/content';
 import {
   MINUTES_PER_DAY,
@@ -23,12 +25,18 @@ import {
   type ReminderKey,
 } from '@/features/notifications/domain/preferences';
 import { chosenSound, playedSound, type AlertSound } from '@/features/notifications/domain/sounds';
-import { CAN_CHOOSE_SOUND, HAS_TIMING_CONTROLS } from '@/features/notifications/platform';
-import { useNotificationActions } from '@/features/notifications/use-notification-actions';
+import { stopAwaitingPermission } from '@/features/notifications/phone-state';
 import {
-  useMissingSounds,
-  useNotificationPreferences,
-} from '@/features/notifications/use-notification-preferences';
+  CAN_CHOOSE_SOUND,
+  HAS_TIMING_CONTROLS,
+  STOPS_UNUSED_APPS,
+} from '@/features/notifications/platform';
+import { useAlertState } from '@/features/notifications/use-alert-state';
+import {
+  useNotificationActions,
+  useScheduledCount,
+} from '@/features/notifications/use-notification-actions';
+import { useNotificationPreferences } from '@/features/notifications/use-notification-preferences';
 import { PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
 import { useFormatTime } from '@/features/prayer/use-format-time';
 import { durationWords, timeWords } from '@/i18n/numbers';
@@ -45,12 +53,17 @@ export default function NotificationSettings() {
   const formatTime = useFormatTime('UTC');
   const router = useRouter();
   const { preferences, update } = useNotificationPreferences();
-  const missing = useMissingSounds(preferences);
+  const { state, permission, exact, limited, isMissing } = useAlertState();
   const actions = useNotificationActions();
+  const scheduled = useScheduledCount();
 
   const setMaster = (value: boolean) => {
-    if (value) void actions.turnOn();
-    else void update((p) => ({ ...p, enabled: false }));
+    if (value) {
+      void actions.turnOn();
+      return;
+    }
+    stopAwaitingPermission();
+    void update((p) => ({ ...p, enabled: false }));
   };
 
   const setPrayer = (prayer: PrayerName, change: Partial<PrayerAlert>) =>
@@ -82,12 +95,7 @@ export default function NotificationSettings() {
     formatTime(new Date(Date.UTC(2000, 0, 1, 0, Math.round(minutes))));
 
   const soundOf = (sound: AlertSound) =>
-    'uri' in sound && missing.has(sound.uri)
-      ? t('notifications.sounds.gone')
-      : soundName(sound, t as unknown as Translate);
-
-  const permissionMissing =
-    preferences.enabled && actions.permission !== null && actions.permission !== 'granted';
+    isMissing(sound) ? t('notifications.sounds.gone') : soundName(sound, t as unknown as Translate);
 
   return (
     <Screen edges={HEADER_EDGES}>
@@ -97,16 +105,20 @@ export default function NotificationSettings() {
           value={preferences.enabled}
           onChange={setMaster}
         />
-        {permissionMissing ? (
+        {state === 'notAllowed' ? (
           <AppText color="danger">{t('notifications.permissionOff')}</AppText>
         ) : null}
-        {actions.refused && actions.permission === 'askable' ? (
+        {actions.refused === 'top' && permission === 'askable' ? (
           <AppText color="muted">{t('notifications.denied')}</AppText>
         ) : null}
-        {actions.permission === 'blocked' ? (
+        {permission === 'blocked' ? (
           <AppText color="muted">{t('notifications.blocked')}</AppText>
         ) : null}
-        {actions.failed ? <ErrorText>{t('notifications.actionFailed')}</ErrorText> : null}
+        {state === 'noLocation' ? <NeedsLocation /> : null}
+        {state === 'category' ? (
+          <LimitedCategories limited={limited} onOpen={() => void actions.openSettings('top')} />
+        ) : null}
+        <FailureNote failure={actions.failure} place="top" />
       </Section>
 
       {preferences.enabled ? (
@@ -218,58 +230,78 @@ export default function NotificationSettings() {
             : 'notifications.reliabilityBodyIos',
         )}
       >
-        <AppText>
-          {actions.permission === 'granted'
-            ? t('notifications.permissionOn')
-            : t('notifications.permissionOff')}
-        </AppText>
-        {actions.permission !== null && actions.permission !== 'granted' ? (
+        {permission === null ? null : (
+          <AppText>
+            {permission === 'granted'
+              ? t('notifications.permissionOn')
+              : t('notifications.permissionOff')}
+          </AppText>
+        )}
+        {permission !== null && permission !== 'granted' ? (
           <Button
             label={
-              actions.permission === 'blocked'
+              permission === 'blocked'
                 ? t('onboarding.openSystemSettings')
                 : t('notifications.allow')
             }
             kind="secondary"
             onPress={() =>
-              void (actions.permission === 'blocked' ? actions.openSettings() : actions.turnOn())
+              void (permission === 'blocked'
+                ? actions.openSettings('permission')
+                : actions.turnOn('permission'))
             }
           />
         ) : null}
+        {actions.refused === 'permission' && permission === 'askable' ? (
+          <AppText color="muted">{t('notifications.denied')}</AppText>
+        ) : null}
+        <FailureNote failure={actions.failure} place="permission" />
         {HAS_TIMING_CONTROLS ? (
           <>
-            {actions.exact !== null ? (
-              <AppText>
-                {actions.exact ? t('notifications.exactOn') : t('notifications.exactOff')}
-              </AppText>
+            {exact !== null ? (
+              <AppText>{exact ? t('notifications.exactOn') : t('notifications.exactOff')}</AppText>
             ) : null}
-            {actions.exact === false ? (
+            {exact === false ? (
               <Button
                 label={t('notifications.allowExact')}
                 kind="secondary"
                 onPress={() => void actions.allowExact()}
               />
             ) : null}
+            <FailureNote failure={actions.failure} place="exact" />
             <AppText color="muted">{t('notifications.battery')}</AppText>
             <Button
               label={t('notifications.openBattery')}
               kind="secondary"
               onPress={() => void actions.openBattery()}
             />
+            <FailureNote failure={actions.failure} place="battery" />
           </>
         ) : null}
-        {actions.scheduled !== null ? (
+        {STOPS_UNUSED_APPS ? (
+          <>
+            <AppText color="muted">{t('notifications.unused')}</AppText>
+            <Button
+              label={t('notifications.openAppPage')}
+              kind="secondary"
+              onPress={() => void actions.openSettings('unused')}
+            />
+            <FailureNote failure={actions.failure} place="unused" />
+          </>
+        ) : null}
+        {scheduled !== null ? (
           <AppText variant="small" color="muted">
-            {t('notifications.scheduled', { count: String(actions.scheduled) })}
+            {t('notifications.scheduled', { count: String(scheduled) })}
           </AppText>
         ) : null}
-        {actions.permission === 'granted' ? (
+        {permission === 'granted' ? (
           <Button
             label={t('notifications.test')}
             kind="secondary"
-            onPress={() => void actions.sendTest()}
+            onPress={() => void actions.sendTest(preferences.prayerSound)}
           />
         ) : null}
+        <FailureNote failure={actions.failure} place="test" />
       </Section>
     </Screen>
   );
@@ -342,6 +374,7 @@ function ReminderCard({
               value={reminder.clockMinutes / CLOCK_STEP}
               min={0}
               max={MINUTES_PER_DAY / CLOCK_STEP - 1}
+              wrap
               display={(steps) => clockText(steps * CLOCK_STEP)}
               spoken={(steps) => clockWords(steps * CLOCK_STEP)}
               onChange={(steps) => onChange({ clockMinutes: steps * CLOCK_STEP })}

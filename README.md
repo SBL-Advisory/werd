@@ -47,7 +47,7 @@ When a pull request changes `modules/`, the app config or the dependencies, CI a
 ```bash
 npm run content:placeholder   # Gradle bundles the JavaScript too; leaves a real bundle in place
 npx expo prebuild -p android --no-install
-cd android && ./gradlew :werd-widgets:testDebugUnitTest :werd-sounds:compileDebugKotlin :app:processReleaseMainManifest
+cd android && ./gradlew :werd-widgets:testDebugUnitTest :werd-sounds:testDebugUnitTest :app:processReleaseMainManifest
 cd .. && npm run check:permissions
 ```
 

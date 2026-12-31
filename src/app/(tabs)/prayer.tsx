@@ -1,5 +1,4 @@
 import { useRouter } from 'expo-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -13,14 +12,13 @@ import { LocationActions } from '@/features/location/components/location-actions
 import { TravelCard } from '@/features/location/components/travel-card';
 import { placeLabel } from '@/features/location/place';
 import { ExactTimingNotice } from '@/features/notifications/components/exact-timing-notice';
-import { useNotificationPermission } from '@/features/notifications/use-notification-actions';
+import { useAlertState, useAlertStateText } from '@/features/notifications/use-alert-state';
 import { MethodOfferCard } from '@/features/prayer/components/method-offer-card';
 import { PrayerThread } from '@/features/prayer/components/prayer-thread';
 import { useCalculationSettings, usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
 import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
-import type { PrayerName } from '@/state/settings-types';
 import { space, touchTarget } from '@/theme/theme';
 
 export default function PrayerScreen() {
@@ -31,25 +29,12 @@ export default function PrayerScreen() {
   const location = useSettings((s) => s.location);
   const language = useSettings((s) => s.language);
   const calculation = useCalculationSettings();
-  const notifications = useSettings((s) => s.notifications);
-  const permission = useNotificationPermission();
+  const { state, prayers, exact } = useAlertState();
+  const alertText = useAlertStateText(state);
   // Bells show only when alerts will really come: switched on and allowed.
-  const alerts = useMemo(
-    () =>
-      notifications.enabled && permission === 'granted'
-        ? (Object.fromEntries(
-            Object.entries(notifications.prayers).map(([p, a]) => [p, a.enabled]),
-          ) as Record<PrayerName, boolean>)
-        : undefined,
-    [notifications, permission],
-  );
+  const alerts = state === 'on' || state === 'category' ? prayers : undefined;
 
   const openAlerts = () => router.push('/notification-settings');
-  const alertState = !notifications.enabled
-    ? t('notifications.turnedOff')
-    : permission !== null && permission !== 'granted'
-      ? t('notifications.permissionOff')
-      : t('notifications.turnedOn');
 
   if (!location || !day) {
     return (
@@ -102,7 +87,7 @@ export default function PrayerScreen() {
 
       <TravelCard />
       <MethodOfferCard />
-      {alerts ? <ExactTimingNotice /> : null}
+      {alerts && exact === false ? <ExactTimingNotice /> : null}
 
       <PrayerThread
         times={day.schedule.times}
@@ -120,7 +105,7 @@ export default function PrayerScreen() {
             key: 'notifications',
             icon: 'bell',
             title: t('notifications.title'),
-            detail: alertState,
+            detail: alertText,
             onPress: openAlerts,
           },
           {

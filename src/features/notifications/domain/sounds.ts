@@ -78,15 +78,57 @@ export function soundsIn(preferences: NotificationPreferences): AlertSound[] {
   return [...byChannel.values()];
 }
 
+/** The title in a media address, if it has one. */
+function titleIn(uri: string): string | undefined {
+  const written = /[?&]title=([^&#]*)/.exec(uri)?.[1];
+  try {
+    return written && decodeURIComponent(written);
+  } catch {
+    return written;
+  }
+}
+
+/**
+ * Whether two addresses name the same media file. The phone's list of sounds
+ * writes the row of a copy made by Werd in another way than Werd got it: with
+ * the volume `external` for `external_primary`, and with or without the title.
+ * The phone can number its media again, so where both have a title it counts.
+ */
+export function sameFile(a: string, b: string): boolean {
+  const row = (uri: string) => addressInList(uri).replace(/\?.*$/, '');
+  if (row(a) !== row(b)) return false;
+  const [one, other] = [titleIn(a), titleIn(b)];
+  return one === undefined || other === undefined || one === other;
+}
+
+/** The address the phone's list of sounds has for a copy made by Werd, by which it marks the row. */
+export function addressInList(uri: string): string {
+  return uri.replace('content://media/external_primary/', 'content://media/external/');
+}
+
+/** The user's own file, if a sound from the phone's list is one that is chosen already. */
+export function ownFile(
+  sound: AlertSound,
+  preferences: NotificationPreferences,
+): AlertSound | null {
+  if (!('uri' in sound)) return null;
+  const { uri } = sound;
+  return soundsIn(preferences).find((s) => s.kind === 'file' && sameFile(s.uri, uri)) ?? null;
+}
+
+/** Whether any chosen sound is this file, in whatever way it names it. */
+export function usesFile(preferences: NotificationPreferences, uri: string): boolean {
+  return soundsIn(preferences).some((s) => 'uri' in s && sameFile(s.uri, uri));
+}
+
 /** The copied files that `before` used and `after` no longer does. */
 export function droppedFiles(
   before: NotificationPreferences,
   after: NotificationPreferences,
 ): string[] {
-  const files = (p: NotificationPreferences) =>
-    soundsIn(p).flatMap((s) => (s.kind === 'file' ? [s.uri] : []));
-  const kept = new Set(files(after));
-  return files(before).filter((uri) => !kept.has(uri));
+  return soundsIn(before).flatMap((s) =>
+    s.kind === 'file' && !usesFile(after, s.uri) ? [s.uri] : [],
+  );
 }
 
 /** Reads a saved sound; null for anything that is not one. */

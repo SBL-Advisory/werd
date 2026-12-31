@@ -7,6 +7,8 @@ export const platformMock = {
   notificationPermission: jest.fn(async () => 'askable'),
   requestNotificationPermission: jest.fn(async () => 'granted'),
   exactTimingAllowed: async () => true,
+  categoryLevels: async () => new Map(),
+  missingSounds: async () => new Set(),
 };
 
 export const syncMock = { syncNotifications: jest.fn(async () => {}), onSynced: () => () => {} };

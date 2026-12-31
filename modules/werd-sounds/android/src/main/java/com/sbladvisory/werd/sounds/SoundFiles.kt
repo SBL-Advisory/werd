@@ -43,7 +43,7 @@ object SoundFiles {
       }
     val collection = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
     val copy = resolver.insert(collection, values) ?: throw IOException("The media store took no file")
-    try {
+    return try {
       val input = resolver.openInputStream(source) ?: throw IOException("The chosen file cannot be read")
       input.use { from ->
         val output = resolver.openOutputStream(copy) ?: throw IOException("The copy cannot be written")
@@ -60,13 +60,25 @@ object SoundFiles {
         }
       }
       resolver.update(copy, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+      // With the title in it, the address still finds this file, and no other, if
+      // the phone numbers its media again.
+      (resolver.canonicalize(copy) ?: copy) to name.substringBeforeLast('.')
     } catch (error: Exception) {
       resolver.delete(copy, null, null)
       throw error
     }
-    // With the title in it, the address still finds this file, and no other, if
-    // the phone numbers its media again.
-    return (resolver.canonicalize(copy) ?: copy) to name.substringBeforeLast('.')
+  }
+
+  /**
+   * Deletes a copy, if its number still belongs to its title. When the copy is
+   * gone, the phone looks for its title alone, and would find the same sound
+   * chosen again, which is in use. A copy the phone has renumbered stays.
+   */
+  fun delete(context: Context, copy: Uri) {
+    val resolver = context.contentResolver
+    val now = resolver.uncanonicalize(copy) ?: return
+    if (now.lastPathSegment != copy.lastPathSegment) return
+    resolver.delete(now, null, null)
   }
 
   /** The file's audio type, or null when it holds no sound the phone can read. */

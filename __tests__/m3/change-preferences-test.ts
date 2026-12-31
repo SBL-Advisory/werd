@@ -7,6 +7,7 @@ import {
   type NotificationPreferences,
 } from '@/features/notifications/domain/preferences';
 import { DEFAULT_SOUND, type AlertSound } from '@/features/notifications/domain/sounds';
+import { deleteDroppedFiles } from '@/features/notifications/sound-files';
 
 const mockState = {
   notifications: null as unknown as NotificationPreferences,
@@ -22,6 +23,8 @@ jest.mock('../../modules/werd-sounds', () => ({
 }));
 
 const file = (id: number): AlertSound => ({ kind: 'file', uri: `content://${id}`, name: 'Azan' });
+/** A sync has moved every alert to the sounds chosen now. */
+const synced = () => deleteDroppedFiles(mockState.notifications);
 const choose = (sound: AlertSound) => (p: NotificationPreferences) => ({
   ...p,
   prayerSound: sound,
@@ -53,13 +56,35 @@ describe('changePreferences', () => {
     expect(await changePreferences(choose(DEFAULT_SOUND))).toBe(true);
   });
 
-  it('deletes the copy of a file once another sound is saved in its place', async () => {
+  it('deletes the copy of a file once another sound is saved and the alerts have it', async () => {
     await changePreferences(choose(file(1)));
+    await synced();
     expect(mockDelete).not.toHaveBeenCalled();
     await changePreferences(choose(file(2)));
+    expect(mockDelete).not.toHaveBeenCalled();
+    await synced();
     expect(mockDelete.mock.calls).toEqual([['content://1']]);
     await changePreferences(choose(DEFAULT_SOUND));
+    await synced();
+    await synced();
     expect(mockDelete.mock.calls).toEqual([['content://1'], ['content://2']]);
+  });
+
+  it('keeps a dropped file while a sync or a setting still has it', async () => {
+    await changePreferences(choose(file(1)));
+    const before = mockState.notifications;
+    await changePreferences(choose(DEFAULT_SOUND));
+    // A sync that began before the change.
+    await deleteDroppedFiles(before);
+    expect(mockDelete).not.toHaveBeenCalled();
+    // Chosen again meanwhile, as a sound of the phone's list.
+    await changePreferences(choose({ kind: 'phone', uri: 'content://1?title=A', name: 'A' }));
+    await deleteDroppedFiles(DEFAULT_NOTIFICATIONS);
+    await synced();
+    expect(mockDelete).not.toHaveBeenCalled();
+    await changePreferences(choose(DEFAULT_SOUND));
+    await synced();
+    expect(mockDelete.mock.calls).toEqual([['content://1']]);
   });
 
   it('keeps the old file and deletes the new copy when saving fails', async () => {

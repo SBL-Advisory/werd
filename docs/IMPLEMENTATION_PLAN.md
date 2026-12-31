@@ -424,6 +424,15 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Long lists draw only what is near the screen
 - [ ] Phone: vibration, the screen staying on, opening speed, TalkBack and VoiceOver in the reader and the My Werd editor
 
+### Alert settings that say what will really happen (#88)
+
+- [x] Settings, Home and Prayer read the phone's own state: permission, categories, exact timing, location
+- [x] The sound list opens on the chosen sound, and the user's own file is recognized in it and kept
+- [x] On Android 12, an alert whose sound can no longer be read still comes, with the default sound
+- [x] Reminder times go past midnight, onto the right day
+- [x] The test alert plays the chosen sound
+- [ ] Phone: Android 12, the update from 1.1.7, the sound lists of Samsung and Pixel, TalkBack
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

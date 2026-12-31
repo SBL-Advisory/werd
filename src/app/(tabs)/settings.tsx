@@ -12,6 +12,7 @@ import { ToggleRow } from '@/components/toggle-row';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { PhoneZoneChoice } from '@/features/location/components/phone-zone-choice';
 import { placeLabel } from '@/features/location/place';
+import { useAlertState, useAlertStateText } from '@/features/notifications/use-alert-state';
 import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
 import { applyDirection } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
@@ -43,8 +44,8 @@ export default function SettingsScreen() {
   const location = useSettings((s) => s.location);
   const setSetting = useSettings((s) => s.setSetting);
   const calculation = useCalculationSettings();
-  const notificationsOn = useSettings((s) => s.notifications.enabled);
   const azkarVibration = useSettings((s) => s.azkarVibration);
+  const alertText = useAlertStateText(useAlertState().state);
 
   const changeLanguage = (next: Language) =>
     saveInTurn(async () => {
@@ -59,7 +60,7 @@ export default function SettingsScreen() {
       key: 'notifications',
       icon: 'bell',
       title: t('notifications.title'),
-      detail: notificationsOn ? t('notifications.turnedOn') : t('notifications.turnedOff'),
+      detail: alertText,
       onPress: () => router.push('/notification-settings'),
     },
     // The widgets are Android's; without them there is nothing to set.

@@ -16,6 +16,8 @@ type Props = {
   value: number;
   min: number;
   max: number;
+  /** Goes on from the first value after the last, and back, as on a clock. */
+  wrap?: boolean;
   /** A value as shown, such as "+2 min". */
   display(value: number): string;
   /** A value in full words for screen readers, where `display` shortens them. */
@@ -62,6 +64,7 @@ export function Stepper({
   value: saved,
   min,
   max,
+  wrap = false,
   display,
   spoken = display,
   onChange,
@@ -71,7 +74,7 @@ export function Stepper({
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { width, fontScale } = useWindowDimensions();
-  const { value, step } = useSteppedValue({ id, value: saved, min, max, save: onChange });
+  const { value, step } = useSteppedValue({ id, value: saved, min, max, wrap, save: onChange });
   const words = spoken(value);
   const speak = useSpokenAfterTaps(words);
 
@@ -107,7 +110,7 @@ export function Stepper({
         <AppText>{label}</AppText>
       </View>
       <View style={[styles.row, styles.buttons, !stacked && styles.controls]}>
-        {button(-1, '−', t('prayerSettings.decrease', { name }), value <= min)}
+        {button(-1, '−', t('prayerSettings.decrease', { name }), !wrap && value <= min)}
         <View style={stacked ? styles.wideValue : styles.value}>
           <AppText
             variant="heading" // Named here and not on the box around it, where TalkBack would stop as well.
@@ -117,7 +120,7 @@ export function Stepper({
             {display(value)}
           </AppText>
         </View>
-        {button(1, '+', t('prayerSettings.increase', { name }), value >= max)}
+        {button(1, '+', t('prayerSettings.increase', { name }), !wrap && value >= max)}
       </View>
     </View>
   );

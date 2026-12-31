@@ -12,6 +12,7 @@ import {
   DEFAULT_SOUND,
   droppedFiles,
   isPrayerChannel,
+  ownFile,
   playedSound,
   readSound,
   soundsIn,
@@ -128,6 +129,45 @@ describe('sounds in the preferences', () => {
     expect(droppedFiles(one, none)).toEqual([AZAN.uri]);
     // The phone's own sounds are not Werd's to delete.
     expect(droppedFiles(none, both)).toEqual([]);
+  });
+});
+
+describe("the user's own file in the phone's list of sounds", () => {
+  const p = prefs((x) => (x.prayers.fajr.sound = AZAN));
+  const listed = (uri: string): AlertSound => ({ kind: 'phone', uri, name: 'Azan' });
+  const row = 'content://media/external/audio/media/26';
+
+  it.each([AZAN.uri, row, `${row}?title=Azan&canonical=1`])('is known by %s', (uri) => {
+    expect(ownFile(listed(uri), p)).toBe(AZAN);
+    // However it is saved, the file is still in use.
+    const after = prefs((x) => (x.prayerSound = listed(uri)));
+    expect(droppedFiles(p, after)).toEqual([]);
+  });
+
+  it('is another file under the same number when the titles differ', () => {
+    const own: AlertSound = { ...AZAN, uri: `${AZAN.uri}?title=My%20azan&canonical=1` };
+    const chosen = prefs((x) => (x.prayerSound = own));
+    const bell = listed(`${row}?title=Bell&canonical=1`);
+    expect(ownFile(bell, chosen)).toBeNull();
+    expect(
+      droppedFiles(
+        chosen,
+        prefs((x) => (x.prayerSound = bell)),
+      ),
+    ).toEqual([own.uri]);
+    for (const title of ['My%20azan', 'My azan']) {
+      expect(ownFile(listed(`${row}?title=${title}&canonical=1`), chosen)).toBe(own);
+    }
+  });
+
+  it.each([
+    `${row}7`,
+    'content://media/internal/audio/media/26',
+    'content://media/1234-5678/audio/media/26',
+  ])('is not %s', (uri) => {
+    expect(ownFile(listed(uri), p)).toBeNull();
+    const after = prefs((x) => (x.prayerSound = listed(uri)));
+    expect(droppedFiles(p, after)).toEqual([AZAN.uri]);
   });
 });
 

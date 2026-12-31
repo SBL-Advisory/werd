@@ -6,10 +6,45 @@ plugins {
 group = 'com.sbladvisory.werd'
 version = '0.1.0'
 
+// The installed expo-notifications: Expo ships it built, or from source when the app asks for that.
+def notificationsVersion = new groovy.json.JsonSlurper().parse(
+  new File(providers.exec {
+    workingDir(rootDir)
+    commandLine('node', '--print', "require.resolve('expo-notifications/package.json')")
+  }.standardOutput.asText.get().trim())
+).version
+def notifications = findProject(':expo-notifications') ?: "host.exp.exponent:expo.modules.notifications:$notificationsVersion"
+
+// Android itself for the tests, as a dependency so that Gradle keeps it with the rest.
+configurations { testAndroid }
+
+def testAndroidJars = tasks.register('testAndroidJars', Sync) {
+  from configurations.testAndroid
+  into layout.buildDirectory.dir('test-android')
+}
+
 android {
   namespace "com.sbladvisory.werd.sounds"
   defaultConfig {
     versionCode 1
     versionName '0.1.0'
   }
+  testOptions {
+    unitTests {
+      includeAndroidResources = true
+      all {
+        dependsOn testAndroidJars
+        systemProperty 'robolectric.offline', 'true'
+        systemProperty 'robolectric.dependency.dir', layout.buildDirectory.dir('test-android').get().asFile.path
+      }
+    }
+  }
+}
+
+dependencies {
+  implementation notifications
+  testImplementation 'junit:junit:4.13.2'
+  // The alarms are too important to test against stand-ins: this runs Android's own code.
+  testImplementation 'org.robolectric:robolectric:4.18.1'
+  testAndroid('org.robolectric:android-all-instrumented:12.1-robolectric-8229987-i7') { transitive = false }
 }

@@ -1,0 +1,4 @@
+<resources>
+  <!-- Whether AlertService takes the place of the receiver of expo-notifications. -->
+  <bool name="werd_checks_alert_sounds">false</bool>
+</resources>

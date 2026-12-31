@@ -10,17 +10,20 @@ type Props = {
   detail?: string;
   selected: boolean;
   onPress: () => void;
+  /** While another choice is being made. */
+  disabled?: boolean;
   /** Without its own border, for use inside another card. */
   bare?: boolean;
 };
 
 /** One choice in a single-choice list. */
-export function OptionRow({ label, detail, selected, onPress, bare }: Props) {
+export function OptionRow({ label, detail, selected, onPress, disabled = false, bare }: Props) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      accessibilityState={{ checked: selected, disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.row,
@@ -30,7 +33,7 @@ export function OptionRow({ label, detail, selected, onPress, bare }: Props) {
               backgroundColor: colors.surface,
               borderColor: selected ? colors.accent : colors.line,
             },
-        { opacity: pressed ? 0.85 : 1 },
+        { opacity: disabled ? 0.5 : pressed ? 0.85 : 1 },
       ]}
     >
       <View style={[styles.dot, { borderColor: selected ? colors.accent : colors.muted }]}>
