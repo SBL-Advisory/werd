@@ -136,7 +136,15 @@ describe('on iOS', () => {
 
   it('leaves a text the width it was given', async () => {
     await render(
-      <Stepper label="Label" value={1} min={0} max={2} display="Value" onChange={() => {}} />,
+      <Stepper
+        id="test"
+        label="Label"
+        value={1}
+        min={0}
+        max={2}
+        display={() => 'Value'}
+        onChange={async () => true}
+      />,
     );
     const style = flat(screen.getByText('Value'));
     const sides = ['Start', 'End'].reduce((sum, side) => sum + number(style[`padding${side}`]), 0);

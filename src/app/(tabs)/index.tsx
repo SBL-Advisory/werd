@@ -15,6 +15,7 @@ import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { calendarDateIn } from '@/features/prayer/domain/zoned-date';
 import { usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
+import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
 import { space, touchTarget } from '@/theme/theme';
 
@@ -29,7 +30,7 @@ export default function HomeScreen() {
   // Without a saved location, the date is the one on the phone.
   const today = day?.date ?? calendarDateIn(now, deviceTimeZone());
   const hijri = formatHijri(today, hijriAdjustment, language);
-  const separator = language === 'ar' ? '، ' : ', ';
+  const separator = listSeparator(language);
 
   return (
     <Screen edges={TAB_EDGES}>

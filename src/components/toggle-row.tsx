@@ -43,7 +43,8 @@ export function ToggleRow({ label, detail, value, disabled = false, onChange, ch
           disabled={disabled}
           onValueChange={onChange}
           trackColor={{ true: colors.accent, false: colors.line }}
-          thumbColor={colors.surface}
+          // Off, the track is almost as pale as the card, so the thumb has to be seen by itself.
+          thumbColor={value ? colors.surface : colors.muted}
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
         />

@@ -1,4 +1,4 @@
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { BeadRow } from '@/components/bead-row';
@@ -74,9 +74,7 @@ export function ListRow({
           </View>
         ) : null}
       </View>
-      <View style={I18nManager.isRTL ? styles.flip : undefined}>
-        <Icon name="chevronEnd" color={colors.muted} size={20} />
-      </View>
+      <Icon name="chevronEnd" color={colors.muted} size={20} />
     </Pressable>
   );
 }
@@ -104,5 +102,4 @@ const styles = StyleSheet.create({
   detail: { flexDirection: 'row', alignItems: 'center', gap: space.xs },
   beads: { marginTop: space.xs },
   strong: { fontWeight: '600' },
-  flip: { transform: [{ scaleX: -1 }] },
 });

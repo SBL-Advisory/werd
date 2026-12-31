@@ -1,12 +1,13 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Button } from '@/components/button';
 import { OptionRow } from '@/components/option-row';
 import { HEADER_EDGES, Screen } from '@/components/screen';
+import { showMessage } from '@/components/show-message';
 import { soundName, type Translate } from '@/features/notifications/domain/content';
 import {
   chosenSound,
@@ -63,11 +64,11 @@ export default function NotificationSound() {
       const picked = await open();
       if (picked.kind === 'cancelled') return;
       if (picked.kind === 'notAudio' || picked.kind === 'tooLarge') {
-        Alert.alert(t(`notifications.sounds.${picked.kind}`));
+        showMessage(t(`notifications.sounds.${picked.kind}`));
       } else if (picked.kind === 'phone' || picked.kind === 'file') {
         const next = { kind: picked.kind, uri: picked.uri, name: picked.name ?? '' };
         if (next.kind === 'phone' && !(await afterSyncs(() => canPlay(translate, next)))) {
-          Alert.alert(t('notifications.sounds.refused'));
+          showMessage(t('notifications.sounds.refused'));
           return;
         }
         choose(next);
@@ -76,7 +77,7 @@ export default function NotificationSound() {
       }
     } catch (error) {
       console.warn('A sound could not be chosen', error);
-      Alert.alert(t('notifications.sounds.failed'));
+      showMessage(t('notifications.sounds.failed'));
     } finally {
       setPicking(false);
     }

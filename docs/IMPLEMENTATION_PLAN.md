@@ -350,6 +350,14 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] Owner: confirm that small widgets switch to dark text from 30% transparency in light mode; over a dark wallpaper it reads worse
 - [ ] Phone: a whole day in Battery Saver, a turned home screen, a launcher of another maker
 
+### Steppers, switches and messages (#87)
+
+- [x] Every tap on plus and minus counts and shows at once; saves run one after another and a failed one puts the number back
+- [x] Labels and buttons keep their room at 320 to 411 dp and text sizes up to 200%, worked out with the app's fonts
+- [x] One helper for messages and one for failed saves; ESLint refuses the old ways
+- [x] Off switches and colour swatches have 3:1 contrast in every colour and mode
+- [ ] Phone: TalkBack on the steppers, and the switches in dark mode
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

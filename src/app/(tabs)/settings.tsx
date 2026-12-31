@@ -1,7 +1,6 @@
 import { useRouter } from 'expo-router';
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { ColorPicker } from '@/components/color-picker';
@@ -12,10 +11,10 @@ import { Segmented } from '@/components/segmented';
 import { LocationActions } from '@/features/location/components/location-actions';
 import { placeLabel } from '@/features/location/place';
 import { useCalculationSettings } from '@/features/prayer/use-prayer-day';
-import { useAsyncAction } from '@/hooks/use-async-action';
 import { applyDirection } from '@/i18n/direction';
 import { initI18n } from '@/i18n';
 import { listSeparator } from '@/i18n/punctuation';
+import { saveInTurn } from '@/state/save-in-turn';
 import { useSettings } from '@/state/settings-store';
 import type { Language } from '@/state/settings-types';
 import { knownAppColor } from '@/theme/app-color';
@@ -43,16 +42,10 @@ export default function SettingsScreen() {
   const setSetting = useSettings((s) => s.setSetting);
   const calculation = useCalculationSettings();
   const notificationsOn = useSettings((s) => s.notifications.enabled);
-  const { failed, run } = useAsyncAction();
-
-  // A failed change can come from anywhere on this page, so it is announced in an alert.
-  useEffect(() => {
-    if (failed) Alert.alert(t('common.saveFailed'));
-  }, [failed, t]);
 
   const changeLanguage = (next: Language) =>
-    run(async () => {
-      if (next === language) return;
+    saveInTurn(async () => {
+      if (next === useSettings.getState().language) return;
       await setSetting('language', next);
       initI18n(next);
       await applyDirection(next);
@@ -116,7 +109,7 @@ export default function SettingsScreen() {
             label={t('settings.theme')}
             options={THEMES.map(({ value, key }) => ({ value, label: t(`settings.${key}`) }))}
             value={theme}
-            onChange={(value) => void run(() => setSetting('theme', value))}
+            onChange={(value) => void saveInTurn(() => setSetting('theme', value))}
           />
         </View>
         <View style={styles.choice}>
@@ -126,7 +119,7 @@ export default function SettingsScreen() {
           <ColorPicker
             label={t('settings.color')}
             value={color}
-            onChange={(value) => void run(() => setSetting('color', value))}
+            onChange={(value) => void saveInTurn(() => setSetting('color', value))}
           />
           {WerdWidgets ? (
             <AppText variant="label" color="muted">

@@ -1,8 +1,9 @@
 import * as Clipboard from 'expo-clipboard';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Share } from 'react-native';
+import { Share } from 'react-native';
 
+import { showMessage } from '@/components/show-message';
 import { deviceTimeZone } from '@/features/location/device-location';
 import { calendarDateIn, dateKey } from '@/features/prayer/domain/zoned-date';
 import { useNow } from '@/hooks/use-now';
@@ -73,7 +74,7 @@ export function useZikrActions(listId: string) {
   const fail = useCallback(
     (error: unknown) => {
       console.warn('Azkar action failed', error);
-      Alert.alert(t('azkar.actionFailed'));
+      showMessage(t('azkar.actionFailed'));
     },
     [t],
   );
@@ -93,7 +94,7 @@ export function useZikrActions(listId: string) {
       },
       copy: (zikr: Zikr) => {
         Clipboard.setStringAsync(shareText(zikr, language))
-          .then(() => Alert.alert(t('azkar.copied')))
+          .then(() => showMessage(t('azkar.copied')))
           .catch(fail);
       },
       share: (zikr: Zikr) => {

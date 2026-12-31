@@ -17,6 +17,7 @@ import { PrayerThread } from '@/features/prayer/components/prayer-thread';
 import { formatGregorian, formatHijri } from '@/features/prayer/domain/format';
 import { useCalculationSettings, usePrayerDay } from '@/features/prayer/use-prayer-day';
 import { useNow } from '@/hooks/use-now';
+import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
 import type { PrayerName } from '@/state/settings-types';
 import { space, touchTarget } from '@/theme/theme';
@@ -66,7 +67,7 @@ export default function PrayerScreen() {
   }
 
   const hijri = formatHijri(day.date, hijriAdjustment, language);
-  const separator = language === 'ar' ? '، ' : ', ';
+  const separator = listSeparator(language);
 
   return (
     <Screen edges={TAB_EDGES}>

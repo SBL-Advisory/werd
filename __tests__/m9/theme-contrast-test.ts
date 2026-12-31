@@ -55,7 +55,17 @@ const GRAPHIC_PAIRS: [Token, Token][] = [
   ['bead', 'surface2'],
   ['beadOnAccent', 'accent'],
   ['bg', 'bead'],
+  // The edge of a colour swatch on its card.
+  ['muted', 'surface'],
 ];
+
+/** Android multiplies the colour of a switch's thumb into its picture, which is not quite white. */
+const THUMB_PICTURE = 0xfa / 0xff;
+const thumb = (hex: string) =>
+  `#${[1, 3, 5]
+    .map((at) => Math.round(parseInt(hex.slice(at, at + 2), 16) * THUMB_PICTURE))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`;
 
 describe('the palette of a colour', () => {
   it('is the Subha palette in Cobalt', () => {
@@ -86,6 +96,16 @@ describe.each(MODES)('the %s palette, %s', (_color, _mode, palette) => {
 
   it.each(GRAPHIC_PAIRS)('keeps %s on %s at 3:1 or more', (mark, ground) => {
     expect(contrast(palette[mark], palette[ground])).toBeGreaterThanOrEqual(3);
+  });
+
+  it('keeps the thumb of a switch apart from its track and card at 3:1 or more', () => {
+    for (const off of [palette.muted, thumb(palette.muted)]) {
+      expect(contrast(off, palette.line)).toBeGreaterThanOrEqual(3);
+      expect(contrast(off, palette.surface)).toBeGreaterThanOrEqual(3);
+    }
+    for (const on of [palette.surface, thumb(palette.surface)]) {
+      expect(contrast(on, palette.accent)).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it('uses six-digit hex colours', () => {

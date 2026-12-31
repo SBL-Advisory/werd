@@ -5,6 +5,7 @@ import Svg, { Circle } from 'react-native-svg';
 
 import { AppText } from '@/components/app-text';
 import { NowBead } from '@/components/now-bead';
+import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
 import { contentMaxWidth, space } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
@@ -74,7 +75,7 @@ export function DayRing({ day, now, timeZone }: Props) {
   const height = 2 * (radius + outY + labelHeight / 2);
   const cx = width / 2;
   const cy = height / 2;
-  const separator = language === 'ar' ? '، ' : ', ';
+  const separator = listSeparator(language);
   const nowBead = point(ring.nowAngle, radius);
 
   return (
@@ -254,7 +255,7 @@ function NextInCentre({
   const countdown = useCountdown(next.time, now);
   const name = t(`prayers.${next.prayer}`);
   const time = formatTime(next.time, timeZone, language);
-  const separator = language === 'ar' ? '، ' : ', ';
+  const separator = listSeparator(language);
   return (
     <View
       accessible

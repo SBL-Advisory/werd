@@ -14,11 +14,12 @@ export function arabicNumerals(text: string): string {
     .replace(/\u066c/g, ',');
 }
 
-type Unit = 'hour' | 'minute';
+type Unit = 'day' | 'hour' | 'minute';
 
 // Arabic counted nouns: 1 and 2 have their own forms, 3 to 10 take the plural,
 // 11 and above take the singular.
 const ARABIC_UNITS: Record<Unit, { one: string; two: string; few: string; many: string }> = {
+  day: { one: 'يوم واحد', two: 'يومان', few: 'أيام', many: 'يومًا' },
   hour: { one: 'ساعة واحدة', two: 'ساعتان', few: 'ساعات', many: 'ساعة' },
   minute: { one: 'دقيقة واحدة', two: 'دقيقتان', few: 'دقائق', many: 'دقيقة' },
 };
@@ -43,6 +44,17 @@ export function durationWords(hours: number, minutes: number, language: Language
     ...(minutes > 0 || hours === 0 ? [count(minutes, 'minute')] : []),
   ];
   return parts.join(language === 'ar' ? ' و' : ' and ');
+}
+
+/** A number of days spelled out for screen readers, such as "2 days". */
+export function daysWords(days: number, language: Language): string {
+  return (language === 'ar' ? arabicCount : englishCount)(days, 'day');
+}
+
+/** A formatted time for screen readers: Arabic marks the half of the day with one letter, spelled out here. */
+export function timeWords(time: string, language: Language): string {
+  if (language !== 'ar') return time;
+  return time.replace(/ص$/, 'صباحًا').replace(/م$/, 'مساءً');
 }
 
 /** The short hour and minute units, such as "h" and "min". */

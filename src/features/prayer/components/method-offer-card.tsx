@@ -5,6 +5,7 @@ import { Button } from '@/components/button';
 import { Card } from '@/components/card';
 import { placeLabel } from '@/features/location/place';
 import { useAsyncAction } from '@/hooks/use-async-action';
+import { inTurn } from '@/state/save-in-turn';
 import { useSettings } from '@/state/settings-store';
 
 import { deviceRegion } from '../domain/default-calculation';
@@ -43,10 +44,20 @@ export function MethodOfferCard() {
     suggested: t(`methods.${offer.method}`),
     place: placeLabel(location, language),
   };
-  const change = () => run(() => setCalculation({ ...calculation, methodId: offer.method }));
+  // With the newest settings, as a change made in the prayer settings may still be on its way.
+  const change = () =>
+    run(() =>
+      inTurn(() => {
+        const latest = useSettings.getState().calculation ?? calculation;
+        return setCalculation({ ...latest, methodId: offer.method });
+      }),
+    );
   const keep = () =>
     run(() =>
-      setSetting('keptMethods', keepMethod(keptMethods, countryCode, calculation.methodId)),
+      inTurn(() => {
+        const kept = useSettings.getState().keptMethods;
+        return setSetting('keptMethods', keepMethod(kept, countryCode, calculation.methodId));
+      }),
     );
 
   return (

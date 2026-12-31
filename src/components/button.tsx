@@ -41,7 +41,7 @@ export function Button({
       {busy ? (
         <ActivityIndicator color={primary ? colors.onAccent : colors.ink} />
       ) : (
-        <AppText variant="heading" color={primary ? 'onAccent' : 'ink'}>
+        <AppText variant="heading" color={primary ? 'onAccent' : 'ink'} style={styles.label}>
           {label}
         </AppText>
       )}
@@ -54,7 +54,10 @@ const styles = StyleSheet.create({
     minHeight: touchTarget,
     borderRadius: radius.pill,
     paddingHorizontal: space.xl,
+    // For a label of two lines; with one, the button keeps its least height.
+    paddingVertical: space.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  label: { textAlign: 'center' },
 });

@@ -1,15 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
-import { Icon, type IconName } from '@/components/icons';
+import { IconButton } from '@/components/icon-button';
 import { HEADER_EDGES, Screen } from '@/components/screen';
+import { showMessage } from '@/components/show-message';
 import { useAzkar } from '@/features/azkar/azkar-store';
 import { SourceText } from '@/features/azkar/components/source-text';
 import { azkarBundle } from '@/features/azkar/content';
 import { itemIndex } from '@/features/azkar/domain/lists';
 import { displayParts } from '@/features/azkar/domain/text';
-import { radius, space, touchTarget } from '@/theme/theme';
+import { radius, space } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
 
 /** Larger text would break many words in the middle: the buttons leave the preview a short line. */
@@ -32,7 +33,7 @@ export default function MyWerdScreen() {
   const ids = myWerd.filter((id) => known.has(id));
 
   const save = (next: string[]) => {
-    setMyWerd(next).catch(() => Alert.alert(t('azkar.actionFailed')));
+    setMyWerd(next).catch(() => showMessage(t('azkar.actionFailed')));
   };
   const move = (index: number, by: number) => {
     const next = [...ids];
@@ -58,19 +59,19 @@ export default function MyWerdScreen() {
           >
             {preview(id)}
           </SourceText>
-          <RowButton
+          <IconButton
             icon="chevronUp"
             label={t('azkar.moveUp')}
             disabled={index === 0}
             onPress={() => move(index, -1)}
           />
-          <RowButton
+          <IconButton
             icon="chevronDown"
             label={t('azkar.moveDown')}
             disabled={index === ids.length - 1}
             onPress={() => move(index, 1)}
           />
-          <RowButton
+          <IconButton
             icon="close"
             label={t('azkar.remove')}
             onPress={() => save(ids.filter((other) => other !== id))}
@@ -78,35 +79,6 @@ export default function MyWerdScreen() {
         </View>
       ))}
     </Screen>
-  );
-}
-
-function RowButton({
-  icon,
-  label,
-  disabled = false,
-  onPress,
-}: {
-  icon: IconName;
-  label: string;
-  disabled?: boolean;
-  onPress(): void;
-}) {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        { backgroundColor: colors.surface2, opacity: disabled ? 0.35 : pressed ? 0.7 : 1 },
-      ]}
-    >
-      <Icon name={icon} color={colors.ink} size={20} />
-    </Pressable>
   );
 }
 
@@ -120,11 +92,4 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   text: { flex: 1 },
-  button: {
-    width: touchTarget,
-    height: touchTarget,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

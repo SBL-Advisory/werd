@@ -1,4 +1,4 @@
-import { I18nManager, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { listSeparator } from '@/i18n/punctuation';
 import { useSettings } from '@/state/settings-store';
@@ -28,22 +28,22 @@ export function LinkRow({ label, value, name = label, onPress }: Props) {
       onPress={onPress}
       style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
     >
-      <AppText style={styles.label}>{label}</AppText>
+      <View style={styles.label}>
+        <AppText>{label}</AppText>
+      </View>
       <View style={styles.value}>
         <AppText variant="small" color="muted" numberOfLines={1}>
           {value}
         </AppText>
       </View>
-      <View style={I18nManager.isRTL ? styles.flip : undefined}>
-        <Icon name="chevronEnd" color={colors.muted} size={20} />
-      </View>
+      <Icon name="chevronEnd" color={colors.muted} size={20} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   row: { minHeight: touchTarget, flexDirection: 'row', alignItems: 'center', gap: space.md },
-  label: { flex: 1 },
-  value: { flexShrink: 1, maxWidth: '75%' },
-  flip: { transform: [{ scaleX: -1 }] },
+  // The label keeps its width, so its words stay whole, and the value is the one that is shortened.
+  label: { maxWidth: '60%' },
+  value: { flexShrink: 1, maxWidth: '75%', marginStart: 'auto' },
 });

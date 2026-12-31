@@ -1,4 +1,4 @@
-import type { ColorValue } from 'react-native';
+import { I18nManager, StyleSheet, View, type ColorValue } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 // Line icons from the design mocks (docs/design/mock-canvas and mock-subha). The
@@ -14,9 +14,7 @@ const PATHS = {
   check: 'M5 12.5l4.5 4.5L19 7.5',
   chevronDown: 'M6 9l6 6 6-6',
   chevronUp: 'M6 15l6-6 6 6',
-  /** Points right; flip it in right-to-left layouts. So does arrowEnd. */
   chevronEnd: 'M9 6l6 6-6 6',
-  /** Points left; flip it in right-to-left layouts. */
   chevronStart: 'M15 6l-6 6 6 6',
   close: 'M6 6l12 12M18 6 6 18',
   refresh: 'M19 12a7 7 0 1 1-2.1-5M19 4v4h-4',
@@ -31,6 +29,9 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
+/** Drawn for left to right. `Icon` turns them around in a right-to-left layout. */
+const ALONG_THE_LINE: readonly IconName[] = ['chevronEnd', 'chevronStart', 'arrowEnd'];
+
 export function Icon({
   name,
   color,
@@ -43,7 +44,7 @@ export function Icon({
   /** Fills the shape too, for a chosen state such as a favorite. */
   filled?: boolean;
 }) {
-  return (
+  const icon = (
     <Svg
       width={size}
       height={size}
@@ -62,4 +63,8 @@ export function Icon({
       />
     </Svg>
   );
+  const flipped = I18nManager.isRTL && ALONG_THE_LINE.includes(name);
+  return flipped ? <View style={styles.flip}>{icon}</View> : icon;
 }
+
+const styles = StyleSheet.create({ flip: { transform: [{ scaleX: -1 }] } });

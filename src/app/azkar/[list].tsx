@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/app-text';
 import { BeadRow } from '@/components/bead-row';
 import { Icon, type IconName } from '@/components/icons';
+import { showMessage } from '@/components/show-message';
 import { useAzkar } from '@/features/azkar/azkar-store';
 import { ContentBanner } from '@/features/azkar/components/content-banner';
 import { AZKAR_TEXT_SIZES, azkarFontSize, ZikrCard } from '@/features/azkar/components/zikr-card';
@@ -16,6 +17,8 @@ import type { Zikr } from '@/features/azkar/domain/schema';
 import { targetCount } from '@/features/azkar/domain/text';
 import { useAzkarList, useZikrActions } from '@/features/azkar/use-azkar';
 import { useScrollToNext } from '@/features/azkar/use-scroll-to-next';
+import { useSteppedValue } from '@/hooks/use-stepped-value';
+import { saveInTurn } from '@/state/save-in-turn';
 import { useSettings } from '@/state/settings-store';
 import { contentColumn, radius, space, touchTarget } from '@/theme/theme';
 import { useTheme } from '@/theme/theme-provider';
@@ -41,16 +44,15 @@ export default function AzkarReader() {
   const actions = useZikrActions(listId);
   const { list: listRef, scrollPast, ...scrolling } = useScrollToNext(items);
   const reset = useAzkar((s) => s.reset);
-  const textStep = useSettings((s) => s.azkarTextSize);
   const setSetting = useSettings((s) => s.setSetting);
-  const fontSize = azkarFontSize(textStep);
-
-  const changeSize = (delta: number) => {
-    const next = Math.max(0, Math.min(AZKAR_TEXT_SIZES.length - 1, textStep + delta));
-    if (next !== textStep) {
-      setSetting('azkarTextSize', next).catch((e: unknown) => console.warn(e));
-    }
-  };
+  const textSize = useSteppedValue({
+    id: 'azkarTextSize',
+    value: useSettings((s) => s.azkarTextSize),
+    min: 0,
+    max: AZKAR_TEXT_SIZES.length - 1,
+    save: (size) => saveInTurn(() => setSetting('azkarTextSize', size)),
+  });
+  const fontSize = azkarFontSize(textSize.value);
 
   const confirmReset = () =>
     Alert.alert(t('azkar.reset'), t('azkar.resetConfirm'), [
@@ -59,7 +61,7 @@ export default function AzkarReader() {
         text: t('azkar.reset'),
         style: 'destructive',
         onPress: () => {
-          reset(listId).catch(() => Alert.alert(t('azkar.actionFailed')));
+          reset(listId).catch(() => showMessage(t('azkar.actionFailed')));
         },
       },
     ]);
@@ -110,14 +112,14 @@ export default function AzkarReader() {
               <ToolButton
                 text={t('azkar.smallerShort')}
                 label={t('azkar.smaller')}
-                disabled={textStep <= 0}
-                onPress={() => changeSize(-1)}
+                disabled={textSize.value <= 0}
+                onPress={() => textSize.step(-1)}
               />
               <ToolButton
                 text={t('azkar.largerShort')}
                 label={t('azkar.larger')}
-                disabled={textStep >= AZKAR_TEXT_SIZES.length - 1}
-                onPress={() => changeSize(1)}
+                disabled={textSize.value >= AZKAR_TEXT_SIZES.length - 1}
+                onPress={() => textSize.step(1)}
               />
               {listId === MY_WERD ? (
                 <ToolButton
