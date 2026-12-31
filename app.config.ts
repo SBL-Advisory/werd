@@ -90,7 +90,12 @@ export const UNUSED_COMPONENTS = {
 
 const remove = (name: string) => ({ $: { 'android:name': name, 'tools:node': 'remove' } });
 
-/** Marks the unused permissions and components for removal when the manifests merge. */
+/**
+ * Marks the unused permissions and components for removal when the manifests
+ * merge, and takes Werd off the phone's list of apps with a language of their
+ * own (Android 13 and later): Werd has its own language setting, so a choice
+ * made there would change nothing.
+ */
 export function stripUnused(manifest: Manifest): Manifest {
   AndroidConfig.Manifest.ensureToolsAvailable(manifest);
   const root = manifest.manifest;
@@ -100,6 +105,7 @@ export function stripUnused(manifest: Manifest): Manifest {
   root['uses-permission'] = [...kept, ...UNUSED_PERMISSIONS.map(remove)];
 
   const app = AndroidConfig.Manifest.getMainApplicationOrThrow(manifest);
+  delete app.$['android:localeConfig'];
   const record = app as unknown as Record<string, { $: Record<string, string> }[] | undefined>;
   for (const [tag, names] of Object.entries(UNUSED_COMPONENTS)) {
     const others = (record[tag] ?? []).filter((c) => !names.some((n) => n === c.$['android:name']));
@@ -113,6 +119,9 @@ export const withStripUnusedAndroid: ConfigPlugin = (config) =>
     mod.modResults = stripUnused(mod.modResults);
     return mod;
   });
+
+/** The app's name under the icon and in the system's settings, by the phone's language. */
+export const APP_NAME = { en: 'Werd', ar: 'ورد' } as const;
 
 /**
  * The text of the location prompt. iOS shows it in the system dialog; the
@@ -290,7 +299,7 @@ export function buildAppConfig(
   // Applied around the whole config, so its manifest change runs after the
   // plugins above have added their parts.
   return withStripUnusedAndroid({
-    name: 'Werd',
+    name: APP_NAME.en,
     slug: 'werd',
     // The EAS project that builds the app (https://expo.dev, account sbl-advisory).
     owner: 'sbl-advisory',
@@ -316,7 +325,13 @@ export function buildAppConfig(
       privacyManifests: IOS_PRIVACY_MANIFEST,
     },
     locales: {
-      ar: { ios: { NSLocationWhenInUseUsageDescription: LOCATION_PURPOSE.ar } },
+      ar: {
+        ios: {
+          CFBundleDisplayName: APP_NAME.ar,
+          NSLocationWhenInUseUsageDescription: LOCATION_PURPOSE.ar,
+        },
+        android: { app_name: APP_NAME.ar },
+      },
     },
     android: {
       package: APP_ID,
@@ -377,21 +392,10 @@ export function buildAppConfig(
         },
       ],
       'expo-background-task',
-      [
-        'expo-build-properties',
-        {
-          android: {
-            // Release builds shrink code with R8 in full mode, which drops the
-            // no-argument constructor Room creates WorkManager's database with
-            // by reflection: the app then crashes at start. Room 2.6 keeps the
-            // class but not its constructor.
-            extraProguardRules: '-keep class * extends androidx.room.RoomDatabase { <init>(); }',
-          },
-        },
-      ],
     ],
     experiments: {
       typedRoutes: true,
+      reactCompiler: true,
     },
   });
 }

@@ -4,7 +4,6 @@
 // Valid from 2025.0 to 2030.0. Replace with the next model before 2030.
 
 export const WMM_EPOCH = 2025.0;
-export const WMM_VALID_UNTIL = 2030.0;
 
 /** n, m, g, h (nT), and their yearly change dg, dh (nT/year). */
 export const WMM_COEFFICIENTS: readonly (readonly [

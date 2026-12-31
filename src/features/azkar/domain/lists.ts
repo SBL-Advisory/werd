@@ -15,10 +15,6 @@ export const FAVORITES = 'favorites';
 /** A list the reader can open: a daily list, My Werd, favorites, or a library section. */
 export type ListId = CollectionId | typeof MY_WERD | typeof FAVORITES | `library:${string}`;
 
-export function isDailyList(id: string): id is CollectionId {
-  return (DAILY_LISTS as readonly string[]).includes(id);
-}
-
 export function libraryListId(nodeId: string): ListId {
   return `library:${nodeId}`;
 }

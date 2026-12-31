@@ -284,7 +284,7 @@ export const en: DeepStrings<Strings> = {
     dateNone: 'No date',
     sunrise: 'Show sunrise',
     sunriseNote: "In the prayer widgets that list the day's times.",
-    colorNote: 'The widgets take the colour of the app. Change it in Settings.',
+    colorNote: 'The widgets take the color of the app. Change it in Settings.',
     transparency: 'Background transparency',
     transparencyNote:
       '{{solid}} is solid and {{clear}} is clear. Only the background fades: the text stays solid.',
@@ -412,8 +412,8 @@ export const en: DeepStrings<Strings> = {
     themeSystem: 'Match device',
     themeLight: 'Light',
     themeDark: 'Dark',
-    color: 'Colour',
-    colorNote: 'Also colours the widgets and the notification icon.',
+    color: 'Color',
+    colorNote: 'Also colors the widgets and the notification icon.',
     colors: {
       cobalt: 'Cobalt',
       green: 'Green',
