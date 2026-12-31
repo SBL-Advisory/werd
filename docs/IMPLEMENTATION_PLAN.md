@@ -308,6 +308,20 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [ ] On a phone: TalkBack reads each text once, long references scroll smoothly, Android 13 or older
 - [ ] iPhone: marks whole, nothing moved, buttons beside a text still respond
 
+### Qibla on turned screens, near Makkah and with an unsure compass (#79)
+
+- [x] Native module `werd-heading` (Android): the direction of the top of the screen at any rotation, true north, with the magnetometer's own accuracy
+- [x] Near Makkah the bearing starts from the phone's position, never saved; without a good one the direction is called approximate, or left out inside Makkah
+- [x] While the compass is unsure, the request to calibrate comes before the direction, on the screen and aloud
+- [x] iPads and landscape windows on iOS show the direction in degrees only
+- [x] Tests of the position, the screen and the native rotation (`__tests__/m13/`, `HeadingTest`)
+- [ ] On a phone: against another compass, the calibration message, a release build
+- [ ] A tablet or foldable in all four rotations
+- [ ] Near Makkah, or with a mock location: how soon and how well the phone finds its position
+- [ ] iPhone: the compass after a magnetic disturbance, a compass that stays at medium accuracy, the position near Makkah
+- [ ] iPad: that Werd knows it is on one, held upright and sideways, before the App Store release
+- [ ] Owner: publish the changed privacy policy together with the release
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

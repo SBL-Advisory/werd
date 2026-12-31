@@ -33,12 +33,19 @@ export function qiblaBearing(latitude: number, longitude: number): number | null
   return normalizeDegrees(Math.atan2(y, x) / RAD);
 }
 
-/** Great-circle distance to the Kaaba, in kilometres. */
-export function distanceToKaabaKm(latitude: number, longitude: number): number {
-  const phi1 = latitude * RAD;
-  const phi2 = KAABA.latitude * RAD;
+type Point = { latitude: number; longitude: number };
+
+/** Great-circle distance between two points, in kilometres. */
+export function distanceKm(from: Point, to: Point): number {
+  const phi1 = from.latitude * RAD;
+  const phi2 = to.latitude * RAD;
   const dPhi = phi2 - phi1;
-  const dLambda = (KAABA.longitude - longitude) * RAD;
+  const dLambda = (to.longitude - from.longitude) * RAD;
   const a = Math.sin(dPhi / 2) ** 2 + Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLambda / 2) ** 2;
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.min(1, Math.sqrt(a)));
+}
+
+/** Great-circle distance to the Kaaba, in kilometres. */
+export function distanceToKaabaKm(latitude: number, longitude: number): number {
+  return distanceKm({ latitude, longitude }, KAABA);
 }

@@ -6,6 +6,23 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.13] - 2026-12-30
+
+### Added
+
+- In and near Makkah, the Qibla is worked out from where your phone is, and Werd asks for that position when it needs it (#79)
+
+### Changed
+
+- On Android the Qibla compass no longer needs location access (#79)
+- Without a compass reading the dial is dimmed, and the reason is shown above it (#79)
+
+### Fixed
+
+- The Qibla is right on tablets and unfolded phones when the screen is turned (#79)
+- Werd no longer says that you face the Qibla while the compass is unreliable, and screen readers now read the request to calibrate (#79)
+- On iPhone the compass starts again by itself after a magnetic disturbance (#79)
+
 ## [1.1.12] - 2026-12-30
 
 ### Changed
