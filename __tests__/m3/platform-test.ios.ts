@@ -1,10 +1,12 @@
 import { Linking, Platform } from 'react-native';
 
 import {
+  dismissOldAlerts,
   ensureChannels,
   exactTimingAllowed,
   expoScheduler,
   HAS_TIMING_CONTROLS,
+  MAX_SCHEDULED,
   openBatterySettings,
   requestExactTiming,
   sendTestNotification,
@@ -23,6 +25,8 @@ describe('notifications on iPhone', () => {
   it('are what this test runs as', () => {
     expect(Platform.OS).toBe('ios');
     expect(HAS_TIMING_CONTROLS).toBe(false);
+    // The system keeps no more than this.
+    expect(MAX_SCHEDULED).toBe(64);
   });
 
   it('need no channels, exact alarm setting or battery list', async () => {
@@ -35,6 +39,19 @@ describe('notifications on iPhone', () => {
     expect(fake.getExactAlarmPermissionsAsync).not.toHaveBeenCalled();
     expect(fake.requestExactAlarmPermissionsAsync).not.toHaveBeenCalled();
     expect(sendIntent).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['prayers', 'timeSensitive'],
+    ['reminders', undefined],
+  ])('get through a Focus only as prayer alerts: %s', async (channelId, level) => {
+    await expoScheduler.schedule({ ...fake.REQUEST, channelId }, 'sig');
+    expect((fake.lastContent() as { interruptionLevel?: string }).interruptionLevel).toBe(level);
+  });
+
+  it('are not cleared, as the system sets no limit on them', async () => {
+    await dismissOldAlerts(new Date());
+    expect(fake.getPresentedNotificationsAsync).not.toHaveBeenCalled();
   });
 
   it('ask for their sound themselves', async () => {

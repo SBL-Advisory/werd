@@ -358,6 +358,17 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] Off switches and colour swatches have 3:1 contrast in every colour and mode
 - [ ] Phone: TalkBack on the steppers, and the switches in dark mode
 
+### Thirty days of prayer alerts (#83)
+
+- [x] Alerts and prayer widgets are planned 30 days ahead: up to 300 alerts on Android, the soonest 64 on iPhone
+- [x] The whole plan is set again once per process, so alerts the system dropped come back
+- [x] A change stops a running sync, and alerts are always set soonest first
+- [x] Old alerts are cleared after a day, so Android's limit of shown notifications is never reached
+- [x] A test fails when the app targets Android 17 while Expo's background task still asks for a network
+- [ ] Phone: how long a change takes with every alert on, on a slow phone
+- [ ] iPhone: alerts during a Focus, once the build has the Time Sensitive capability
+- Step 15 also checks alerts after a restart, and with Werd closed for longer than the planned days. On iPhone these are about 12 with the five prayers and 7 with every alert on. Take Expo's own fix for the network condition (PR #56088) when it is released; no native module of our own
+
 ## Verification
 
 - Typecheck, lint and tests pass locally and in CI on every pull request.

@@ -6,16 +6,20 @@ import { channelOf, DEFAULT_SOUND, type AlertSound } from '@/features/notificati
 import type { PermissionState } from '@/features/notifications/platform';
 import type { SyncInput } from '@/features/notifications/sync';
 import { ar } from '@/i18n/ar';
+import { en } from '@/i18n/en';
+import { durationWords } from '@/i18n/numbers';
 import type { UserLocation } from '@/state/settings-types';
 
-import { FakeScheduler } from '../helpers/fake-scheduler';
+import { FakePhone, FakeScheduler } from '../helpers/fake-scheduler';
 
 const mockPlatform = {
   permission: 'granted' as PermissionState,
   exact: true,
+  limit: 300,
   /** Sounds the phone refuses, by channel. */
   refused: new Set<string>(),
   removeUnusedSounds: jest.fn(async (_: AlertSound[]) => undefined),
+  dismissOldAlerts: jest.fn(async (_: Date) => undefined),
 };
 
 jest.mock('@/features/notifications/platform', () => ({
@@ -27,6 +31,10 @@ jest.mock('@/features/notifications/platform', () => ({
     return mockPlatform.refused.has(idOf(sound)) ? fallback : sound;
   }),
   removeUnusedSounds: (sounds: AlertSound[]) => mockPlatform.removeUnusedSounds(sounds),
+  dismissOldAlerts: (now: Date) => mockPlatform.dismissOldAlerts(now),
+  get MAX_SCHEDULED() {
+    return mockPlatform.limit;
+  },
   exactTimingAllowed: jest.fn(async () => mockPlatform.exact),
   notificationPermission: jest.fn(async () => mockPlatform.permission),
   expoScheduler: null,
@@ -81,17 +89,19 @@ function input(overrides: Partial<SyncInput> = {}): SyncInput {
 beforeEach(() => {
   mockPlatform.permission = 'granted';
   mockPlatform.exact = true;
+  mockPlatform.limit = 300;
   mockPlatform.refused.clear();
   mockPlatform.removeUnusedSounds.mockReset().mockResolvedValue(undefined);
   mockSetAlerts.mockReset();
+  mockPlatform.dismissOldAlerts.mockReset().mockResolvedValue(undefined);
 });
 
 describe('syncNotifications', () => {
-  it('schedules a week of alerts with text in the chosen language', async () => {
+  it('schedules a month of alerts with text in the chosen language', async () => {
     const { syncNotifications } = freshSync();
     const scheduler = new FakeScheduler();
     const result = await syncNotifications(input(), scheduler);
-    expect(result.scheduled.length).toBeGreaterThanOrEqual(6 * 5);
+    expect(result.scheduled.length).toBeGreaterThanOrEqual(29 * 5);
     const fajr = [...scheduler.requests.values()].find((r) => r.id.startsWith('prayer:fajr:'));
     expect(fajr?.title).toBe(ar.prayers.fajr);
     expect(fajr?.channelId).toBe('prayers');
@@ -222,19 +232,169 @@ describe('syncNotifications', () => {
     });
   });
 
-  it('sets every alarm again on the first sync of a process, then only changes', async () => {
+  it('sets the whole plan again on the first sync of a process, then only changes', async () => {
     const scheduler = new FakeScheduler();
     const first = await freshSync().syncNotifications(input(), scheduler);
 
-    // A new process: the record still lists every alarm, but a force-stop may have dropped them.
     const sync = freshSync();
     const again = await sync.syncNotifications(input(), scheduler);
     expect(again.scheduled).toEqual(first.scheduled);
-    expect(again.kept).toEqual([]);
 
     const later = await sync.syncNotifications(input(), scheduler);
     expect(later.scheduled).toEqual([]);
     expect(later.kept).toEqual(first.scheduled);
+  });
+
+  it.each([
+    ['in one process', 0],
+    ['in one process, not opened again', 40],
+    ['in a new process each day', 1],
+  ])('delivers every alert after a force-stop dropped the alarms, %s', async (_, mode) => {
+    const DAY = 24 * 60 * 60_000;
+    const start = Date.parse('2026-03-10T00:30:00Z');
+    const phone = new FakePhone();
+    await freshSync().syncNotifications(input({ now: new Date(start) }), phone);
+    phone.forceStop();
+
+    let sync = freshSync();
+    const perDay: number[] = [];
+    for (let day = 0; day < 28; day++) {
+      if (day > 0 && mode === 1) sync = freshSync();
+      if (day === 0 || mode < 40) {
+        await sync.syncNotifications(input({ now: new Date(start + day * DAY) }), phone);
+      }
+      const before = phone.delivered.length;
+      phone.passUntil(start + (day + 1) * DAY);
+      perDay.push(phone.delivered.length - before);
+    }
+    expect(perDay).toEqual(perDay.map(() => 5));
+    expect(new Set(phone.delivered).size).toBe(phone.delivered.length);
+  });
+
+  describe('ten minutes after Dhuhr', () => {
+    // Dhuhr in Mecca is at 12:31 on this day, 09:31 UTC.
+    const DHUHR = 'prayer:dhuhr:2026-03-10';
+    const before = input({ now: new Date('2026-03-10T09:00:00Z') });
+    const after = input({ now: new Date('2026-03-10T09:41:00Z') });
+
+    it.each([
+      ['the same process', (sync: SyncModule) => sync],
+      ['a new process', () => freshSync()],
+    ])('leaves an alert that Android has yet to deliver alone, in %s', async (_, next) => {
+      const scheduler = new FakeScheduler();
+      const sync = freshSync();
+      await sync.syncNotifications(before, scheduler);
+      expect(scheduler.store.has(DHUHR)).toBe(true);
+      scheduler.calls = [];
+      const result = await next(sync).syncNotifications(after, scheduler);
+      expect(result.late).toEqual([DHUHR]);
+      expect(scheduler.calls.filter((call) => call.endsWith(DHUHR))).toEqual([]);
+      // Its channel may be one no longer chosen.
+      expect(mockPlatform.removeUnusedSounds).toHaveBeenCalledTimes(1);
+    });
+
+    it('does not send again one that was delivered', async () => {
+      const scheduler = new FakeScheduler();
+      const { syncNotifications } = freshSync();
+      await syncNotifications(before, scheduler);
+      // The library drops an alert from its list as it is shown, or at a restart of the phone.
+      scheduler.store.delete(DHUHR);
+      scheduler.calls = [];
+      await syncNotifications(after, scheduler);
+      expect(scheduler.calls.filter((call) => call.endsWith(DHUHR))).toEqual([]);
+    });
+
+    it.each([
+      // Dhuhr is at 11:50 there, so the alert set for Mecca's is of no use.
+      ['the place', { location: { ...MECCA, latitude: 26.4207, longitude: 50.0888 } }],
+      [
+        'the time before the prayer',
+        {
+          preferences: {
+            ...before.preferences,
+            prayers: {
+              ...before.preferences.prayers,
+              dhuhr: { enabled: true, offsetMinutes: -10 },
+            },
+          },
+        },
+      ],
+    ])('cancels it when a change of %s gives it another time', async (_, change) => {
+      const phone = new FakePhone();
+      const { syncNotifications } = freshSync();
+      await syncNotifications(before, phone);
+      const result = await syncNotifications({ ...after, ...change }, phone);
+      expect(result).toMatchObject({ late: [], cancelled: [DHUHR] });
+      expect(phone.alarms.has(DHUHR)).toBe(false);
+    });
+
+    it('still cancels it when alerts are turned off', async () => {
+      const scheduler = new FakeScheduler();
+      const { syncNotifications } = freshSync();
+      await syncNotifications(before, scheduler);
+      await syncNotifications({ ...after, preferences: DEFAULT_NOTIFICATIONS }, scheduler);
+      expect(scheduler.store.size).toBe(0);
+    });
+  });
+
+  it('leaves an alert alone whose time comes while the sync runs', async () => {
+    const DHUHR = 'prayer:dhuhr:2026-03-10';
+    const time = jest.spyOn(Date, 'now').mockReturnValue(0);
+    const phone = new FakePhone();
+    await freshSync().syncNotifications(input({ now: new Date('2026-03-10T09:00:00Z') }), phone);
+    phone.calls = [];
+    const scheduled = phone.scheduled.bind(phone);
+    phone.scheduled = async () => {
+      time.mockReturnValue(20_000);
+      return scheduled();
+    };
+    // Ten seconds before it. A new process and a new colour both set every alert again.
+    const result = await freshSync().syncNotifications(
+      input({ now: new Date('2026-03-10T09:30:50Z'), color: 'maroon' }),
+      phone,
+    );
+    time.mockRestore();
+    expect(result.late).toEqual([DHUHR]);
+    expect(phone.calls.filter((call) => call.endsWith(DHUHR))).toEqual([]);
+    expect(phone.alarms.has(DHUHR)).toBe(true);
+    expect(result.scheduled.length).toBeGreaterThan(100);
+  });
+
+  it('clears old alerts after each sync, and succeeds when that fails', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const { syncNotifications } = freshSync();
+    mockPlatform.dismissOldAlerts.mockRejectedValue(new Error('no'));
+    const result = await syncNotifications(input(), new FakeScheduler());
+    expect(result.scheduled.length).toBeGreaterThan(0);
+    expect(mockPlatform.dismissOldAlerts).toHaveBeenCalledWith(input().now);
+    warn.mockRestore();
+  });
+
+  it.each([
+    ['ar', ar, /[٠-٩۰-۹]/],
+    ['en', en, /[؀-ۿ]/],
+  ] as const)('writes whole texts with the time in them, in %s', async (language, strings, not) => {
+    const scheduler = new FakeScheduler();
+    const preferences = structuredClone(DEFAULT_NOTIFICATIONS);
+    preferences.enabled = true;
+    preferences.prayers.sunrise.enabled = true;
+    preferences.prayers.fajr.offsetMinutes = -10;
+    preferences.prayers.isha.offsetMinutes = 75;
+    for (const reminder of Object.values(preferences.reminders)) reminder.enabled = true;
+    await freshSync().syncNotifications(input({ language, preferences }), scheduler);
+
+    const requests = [...scheduler.requests.values()];
+    const [names, reminders] = [strings.prayers, strings.notifications.reminders];
+    const kinds = new Set(requests.map((r) => r.title));
+    expect(kinds).toEqual(new Set([...Object.values(names), ...Object.values(reminders)]));
+    for (const { id, title, body } of requests) {
+      expect(`${title} ${body}`).not.toMatch(/[{}]|undefined/);
+      expect(`${title} ${body}`).not.toMatch(not);
+      if (id.startsWith('prayer:')) expect(body).toMatch(/\b\d{1,2}:\d{2}\b/);
+    }
+    const body = (kind: string) => requests.find((r) => r.id.startsWith(kind))?.body;
+    expect(body('prayer:fajr:')).toContain(durationWords(0, 10, language));
+    expect(body('prayer:isha:')).toContain(durationWords(1, 15, language));
   });
 
   it('sets the alarms again when exact timing is granted', async () => {
@@ -262,6 +422,141 @@ describe('syncNotifications', () => {
     expect(order).toEqual(['first sync', 'action starts', 'action ends', 'second sync']);
   });
 
+  describe('when settings change while a sync runs', () => {
+    /** Calls back once, as the given number of alerts have been set. */
+    function during(phone: FakePhone, count: number, change: () => void) {
+      const schedule = phone.schedule.bind(phone);
+      let left = count;
+      phone.schedule = async (request, signature) => {
+        await schedule(request, signature);
+        left -= 1;
+        if (left === 0) change();
+      };
+    }
+    const colors = (phone: FakePhone) => [...phone.requests.values()].map((r) => r.color);
+
+    it('stops it, and one more sync does the rest with the last of them', async () => {
+      const { syncNotifications, onSynced } = freshSync();
+      const phone = new FakePhone();
+      const { scheduled: all } = await syncNotifications(input(), phone);
+      const finished = jest.fn();
+      onSynced(finished);
+      mockSetAlerts.mockClear();
+      mockPlatform.removeUnusedSounds.mockClear();
+      phone.calls = [];
+
+      const changes: ReturnType<SyncModule['syncNotifications']>[] = [];
+      let halfway: string[] = [];
+      during(phone, 10, () => {
+        halfway = colors(phone);
+        for (const color of ['plum', 'maroon', 'teal'] as const) {
+          changes.push(syncNotifications(input({ color }), phone));
+        }
+      });
+      const first = await syncNotifications(input({ color: 'maroon' }), phone);
+      // It answers once the phone is up to date, not when it stops.
+      const teal = new FakeScheduler();
+      await freshSync().syncNotifications(input({ color: 'teal' }), teal);
+      expect(phone.store).toEqual(teal.store);
+      expect(first).toMatchObject({ scheduled: all, stopped: false });
+      expect(await Promise.all(changes)).toEqual([first, first, first]);
+
+      // The soonest ten were changed, and the others were still there.
+      expect(halfway).toHaveLength(all.length);
+      expect(new Set(halfway.slice(0, 10))).toEqual(new Set(['#7A1F33']));
+      expect(new Set(halfway.slice(10))).toEqual(new Set(['#1C3799']));
+      expect(phone.calls).toEqual([...all.slice(0, 10), ...all].map((id) => `schedule ${id}`));
+      expect(finished).toHaveBeenCalledTimes(2);
+      expect(mockSetAlerts).toHaveBeenCalledTimes(2);
+      expect(mockPlatform.removeUnusedSounds).toHaveBeenCalledTimes(2);
+    });
+
+    it('still sets every alarm again when the first sync of a process was stopped', async () => {
+      const phone = new FakePhone();
+      const { scheduled: all } = await freshSync().syncNotifications(input(), phone);
+      phone.forceStop();
+      const { syncNotifications } = freshSync();
+      during(phone, 10, () => void syncNotifications(input(), phone));
+      await syncNotifications(input(), phone);
+      expect([...phone.alarms.keys()].sort()).toEqual([...all].sort());
+    });
+
+    it('does not stop it when an action comes before the next sync', async () => {
+      const { syncNotifications, afterSyncs } = freshSync();
+      const phone = new FakePhone();
+      let atAction: string[] = [];
+      let later: Promise<unknown> | undefined;
+      during(phone, 10, () => {
+        void afterSyncs(async () => {
+          atAction = colors(phone);
+        });
+        later = syncNotifications(input({ color: 'maroon' }), phone);
+      });
+      const first = await syncNotifications(input(), phone);
+      expect(first.scheduled.length).toBeGreaterThan(100);
+      await later;
+      expect(atAction).toHaveLength(first.scheduled.length);
+      expect(new Set(atAction)).toEqual(new Set(['#1C3799']));
+      expect(new Set(colors(phone))).toEqual(new Set(['#7A1F33']));
+    });
+
+    it('sets all alerts again when they are turned off and on at once', async () => {
+      const { syncNotifications } = freshSync();
+      const phone = new FakePhone();
+      const { scheduled: all } = await syncNotifications(input(), phone);
+      mockSetAlerts.mockClear();
+      phone.calls = [];
+      const cancelAll = phone.cancelAll.bind(phone);
+      let again: Promise<unknown> | undefined;
+      phone.cancelAll = async () => {
+        await cancelAll();
+        again = syncNotifications(input(), phone);
+      };
+      await syncNotifications(input({ preferences: DEFAULT_NOTIFICATIONS }), phone);
+      await again;
+      // Off in one step: nothing in between leaves some of the days on.
+      expect(phone.calls).toEqual(['cancel all', ...all.map((id) => `schedule ${id}`)]);
+      expect([...phone.alarms.keys()].sort()).toEqual([...all].sort());
+      expect(mockSetAlerts.mock.calls.map(([times]) => times.length)).toEqual([0, all.length]);
+    });
+  });
+
+  it('never has more scheduled than the phone keeps while the plan changes', async () => {
+    mockPlatform.limit = 64;
+    const { syncNotifications } = freshSync();
+    const phone = new FakePhone();
+    await syncNotifications(input(), phone);
+    const sizes: number[] = [];
+    const schedule = phone.schedule.bind(phone);
+    phone.schedule = async (request, signature) => {
+      await schedule(request, signature);
+      sizes.push(phone.store.size);
+    };
+    const preferences = structuredClone(DEFAULT_NOTIFICATIONS);
+    preferences.enabled = true;
+    preferences.prayers.sunrise.enabled = true;
+    for (const reminder of Object.values(preferences.reminders)) reminder.enabled = true;
+    const result = await syncNotifications(input({ preferences }), phone);
+    expect(result.scheduled.length).toBeGreaterThan(20);
+    expect(new Set(sizes)).toEqual(new Set([64]));
+  });
+
+  it('runs a sync asked for after an action after it, not with one before it', async () => {
+    const { syncNotifications, afterSyncs } = freshSync();
+    const scheduler = new FakeScheduler();
+    const colors = () => new Set([...scheduler.requests.values()].map((r) => r.color));
+    let during: Set<string> | undefined;
+    await Promise.all([
+      syncNotifications(input(), scheduler),
+      afterSyncs(async () => {
+        during = colors();
+      }),
+      syncNotifications(input({ color: 'maroon' }), scheduler),
+    ]);
+    expect(during).toEqual(new Set(['#1C3799']));
+    expect(colors()).toEqual(new Set(['#7A1F33']));
+  });
+
   it('runs one sync at a time and carries on after a failure', async () => {
     const { syncNotifications, onSynced } = freshSync();
     const scheduler = new FakeScheduler();
@@ -280,6 +575,8 @@ describe('syncNotifications', () => {
       () => order.push('first ok'),
       () => order.push('first failed'),
     );
+    // Once it runs: a sync that still waits is joined by the next one.
+    await Promise.resolve();
     const next = syncNotifications(input(), scheduler).then((r) =>
       order.push(`second scheduled ${r.scheduled.length > 0}`),
     );

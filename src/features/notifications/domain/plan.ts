@@ -13,17 +13,25 @@ import type { CalculationSettings, PrayerName, UserLocation } from '@/state/sett
 
 import { REMINDER_KEYS, REMINDER_PRAYER, type NotificationPreferences } from './preferences';
 
-/** How many days ahead are scheduled. The app and a daily background task keep this topped up. */
-export const HORIZON_DAYS = 7;
+/**
+ * How many days ahead are scheduled. The app and a background task keep this
+ * topped up, but the task needs a network, so a phone that is offline and
+ * whose user does not open Werd lives on this alone.
+ */
+export const HORIZON_DAYS = 30;
 
 /**
- * Most notifications scheduled at once. Android 12 and later refuse more than
- * 500 alarms per app; each notification is one alarm. A week of five prayers,
- * sunrise and three reminders fits.
+ * How long after its time an alert may still be on its way: without exact
+ * alarms Android delivers one up to an hour late.
  */
-export const MAX_SCHEDULED = 64;
+export const LATE_MINUTES = 65;
 
 export const ID_PREFIXES = ['prayer:', 'reminder:'] as const;
+
+/** Whether a notification is an alert this app planned, not a test or another one. */
+export function isPlannedId(id: string): boolean {
+  return ID_PREFIXES.some((prefix) => id.startsWith(prefix));
+}
 
 export type PlannedNotification =
   | {
@@ -49,7 +57,8 @@ type PlanInput = {
   preferences: NotificationPreferences;
   now: Date;
   days?: number;
-  limit?: number;
+  /** Most notifications the phone keeps scheduled; the soonest are taken. */
+  limit: number;
 };
 
 /**
@@ -65,7 +74,7 @@ export function planNotifications({
   preferences,
   now,
   days = HORIZON_DAYS,
-  limit = MAX_SCHEDULED,
+  limit,
 }: PlanInput): PlannedNotification[] {
   if (!preferences.enabled) return [];
   const today = calendarDateIn(now, location.timeZone);
@@ -83,6 +92,19 @@ export function planNotifications({
     .filter((n) => n.fireAt.getTime() > now.getTime())
     .sort((a, b) => a.fireAt.getTime() - b.fireAt.getTime())
     .slice(0, limit);
+}
+
+/**
+ * The alerts whose time has just come, by ID, with that time in milliseconds.
+ * One that is still scheduled for it is not old: Android has yet to deliver it.
+ */
+export function justDue(input: Omit<PlanInput, 'days' | 'limit'>): Map<string, number> {
+  const from = new Date(input.now.getTime() - LATE_MINUTES * 60_000);
+  // Two days, as midnight can lie between the two moments.
+  const recent = planNotifications({ ...input, now: from, days: 2, limit: Infinity });
+  return new Map(
+    recent.filter((n) => n.fireAt <= input.now).map((n) => [n.id, n.fireAt.getTime()]),
+  );
 }
 
 function prayerAlerts(

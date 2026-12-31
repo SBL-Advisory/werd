@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 import { requestFor, CHANNELS, type Translate } from '@/features/notifications/domain/content';
-import { planNotifications, MAX_SCHEDULED } from '@/features/notifications/domain/plan';
+import { HORIZON_DAYS, justDue, planNotifications } from '@/features/notifications/domain/plan';
 import {
   DEFAULT_NOTIFICATIONS,
   normalizePreferences,
@@ -163,6 +163,7 @@ describe('planNotifications', () => {
     provider: fakeProvider(),
     location: place(RIYADH),
     calculation: CALCULATION,
+    limit: Infinity,
   };
 
   it('plans nothing while the master switch is off', () => {
@@ -172,21 +173,21 @@ describe('planNotifications', () => {
     );
   });
 
-  it('plans the rest of today and the next six days, soonest first', () => {
+  it('plans the rest of today and the next 29 days, soonest first', () => {
     const plan = planNotifications({
       ...base,
       preferences: prefs(),
       now: at(MARCH_10, 13, 0, RIYADH),
     });
-    // Asr, Maghrib and Isha today, then five prayers on each of six days. Sunrise is off.
-    expect(plan).toHaveLength(3 + 6 * 5);
+    // Asr, Maghrib and Isha today, then five prayers on each of 29 days. Sunrise is off.
+    expect(plan).toHaveLength(3 + 29 * 5);
     expect(plan.slice(0, 4).map((n) => n.id)).toEqual([
       'prayer:asr:2026-03-10',
       'prayer:maghrib:2026-03-10',
       'prayer:isha:2026-03-10',
       'prayer:fajr:2026-03-11',
     ]);
-    expect(plan.at(-1)?.id).toBe('prayer:isha:2026-03-16');
+    expect(plan.at(-1)?.id).toBe('prayer:isha:2026-04-08');
     const times = plan.map((n) => n.fireAt.getTime());
     expect(times).toEqual([...times].sort((a, b) => a - b));
     expect(new Set(plan.map((n) => n.id)).size).toBe(plan.length);
@@ -258,7 +259,7 @@ describe('planNotifications', () => {
       preferences,
       now: at({ year: 2026, month: 3, day: 5 }, 12, 0, NEW_YORK),
     });
-    expect(plan).toHaveLength(7);
+    expect(plan).toHaveLength(HORIZON_DAYS);
     for (const n of plan) {
       const local = zonedParts(n.fireAt, NEW_YORK);
       expect([local.hour, local.minute]).toEqual([22, 0]);
@@ -271,10 +272,10 @@ describe('planNotifications', () => {
       for (const r of Object.values(p.reminders)) r.enabled = true;
     });
     const now = at(MARCH_10, 0, 0, RIYADH);
-    const all = planNotifications({ ...base, preferences, now, days: 10, limit: 1000 });
-    const capped = planNotifications({ ...base, preferences, now, days: 10 });
-    expect(all.length).toBeGreaterThan(MAX_SCHEDULED);
-    expect(capped).toEqual(all.slice(0, MAX_SCHEDULED));
+    const all = planNotifications({ ...base, preferences, now });
+    const capped = planNotifications({ ...base, preferences, now, limit: 64 });
+    expect(all.length).toBeGreaterThan(64);
+    expect(capped).toEqual(all.slice(0, 64));
   });
 
   it('works with the real calculation in a far-from-solar-time zone', () => {
@@ -284,8 +285,9 @@ describe('planNotifications', () => {
       calculation: { ...CALCULATION, methodId: 'MuslimWorldLeague' },
       preferences: prefs(),
       now: new Date('2026-03-10T00:00:00Z'),
+      limit: Infinity,
     });
-    expect(plan.length).toBeGreaterThanOrEqual(6 * 5);
+    expect(plan.length).toBeGreaterThanOrEqual(29 * 5);
     for (const n of plan) {
       if (n.kind !== 'prayer') continue;
       const [, , key] = n.id.split(':');
@@ -293,6 +295,35 @@ describe('planNotifications', () => {
       const day = `${local.year}-${String(local.month).padStart(2, '0')}-${String(local.day).padStart(2, '0')}`;
       expect(day).toBe(key);
     }
+  });
+});
+
+describe('justDue', () => {
+  const base = { provider: fakeProvider(), location: place(RIYADH), calculation: CALCULATION };
+
+  it.each([
+    ['at its minute', 12, 0, ['prayer:dhuhr:2026-03-10']],
+    ['an hour late', 13, 0, ['prayer:dhuhr:2026-03-10']],
+    ['long past', 13, 6, []],
+    ['before its time', 11, 59, []],
+    ["yesterday's, after midnight", 0, 20, ['prayer:isha:2026-03-09']],
+  ])('names an alert %s', (_, hour, minute, ids) => {
+    const now = at(MARCH_10, hour, minute, RIYADH);
+    expect([...justDue({ ...base, preferences: prefs(), now }).keys()]).toEqual(ids);
+  });
+
+  it('gives the time it was planned for', () => {
+    const preferences = prefs((p) => (p.prayers.dhuhr.offsetMinutes = 5));
+    const now = at(MARCH_10, 12, 10, RIYADH);
+    expect([...justDue({ ...base, preferences, now })]).toEqual([
+      ['prayer:dhuhr:2026-03-10', at(MARCH_10, 12, 5, RIYADH).getTime()],
+    ]);
+  });
+
+  it('leaves out an alert that is turned off', () => {
+    const preferences = prefs((p) => (p.prayers.dhuhr.enabled = false));
+    const now = at(MARCH_10, 12, 10, RIYADH);
+    expect(justDue({ ...base, preferences, now }).size).toBe(0);
   });
 });
 
@@ -322,7 +353,13 @@ describe('reconcile', () => {
     const changedB = request(b.id, 1, 'new body');
     const d = request('prayer:asr:2026-03-10', 3);
     const result = await reconcile(scheduler, [a, changedB, d], EXACT);
-    expect(result).toEqual({ scheduled: [b.id, d.id], cancelled: [c.id], kept: [a.id] });
+    expect(result).toEqual({
+      scheduled: [b.id, d.id],
+      cancelled: [c.id],
+      kept: [a.id],
+      late: [],
+      stopped: false,
+    });
     expect(scheduler.store.get(b.id)).toBe(signatureOf(changedB, true));
     expect([...scheduler.store.keys()].sort()).toEqual([a.id, b.id, d.id].sort());
   });
@@ -351,14 +388,137 @@ describe('reconcile', () => {
     expect([...scheduler.store.keys()]).toEqual(['test']);
   });
 
-  it('sets every alarm again when forced, as after a force-stop', async () => {
+  it('sets current ones again when told to, as after a force-stop', async () => {
     const scheduler = new FakeScheduler();
-    const wanted = [request('prayer:fajr:2026-03-10', 0), request('prayer:isha:2026-03-10', 5)];
+    const wanted = [0, 5, 6].map((minute) => request(`prayer:fajr:2026-03-1${minute}`, minute));
     await reconcile(scheduler, wanted, EXACT);
-    scheduler.calls = [];
     const result = await reconcile(scheduler, wanted, { exact: true, force: true });
     expect(result.scheduled).toEqual(wanted.map((w) => w.id));
-    expect(result.kept).toEqual([]);
+  });
+
+  it('cancels all in one step when none is wanted, but never the ones it did not plan', async () => {
+    const scheduler = new FakeScheduler();
+    const planned = [request('prayer:fajr:2026-03-10', 0), request('prayer:asr:2026-03-10', 1)];
+    await reconcile(scheduler, planned, EXACT);
+    scheduler.calls = [];
+    expect((await reconcile(scheduler, [], EXACT)).cancelled).toEqual(planned.map(({ id }) => id));
+    expect(scheduler.calls).toEqual(['cancel all']);
+
+    await reconcile(scheduler, planned, EXACT);
+    scheduler.store.set('test-notification', null);
+    await reconcile(scheduler, [], EXACT);
+    expect([...scheduler.store.keys()]).toEqual(['test-notification']);
+  });
+
+  it('works soonest first, cancelling too, and stops when asked', async () => {
+    const [a, b, c, d] = [0, 1, 2, 3].map((n) => request(`prayer:fajr:2026-03-1${n}`, n * 10));
+    const scheduler = new FakeScheduler();
+    await reconcile(scheduler, [d!, b!, a!], EXACT);
+    const wanted = [request(a!.id, 0, 'new'), c!, request(d!.id, 30, 'new')];
+    const order = [
+      `schedule ${a!.id}`,
+      `cancel ${b!.id}`,
+      `schedule ${c!.id}`,
+      `schedule ${d!.id}`,
+    ];
+    for (const count of [0, 1, 2, 3, 4]) {
+      const phone = new FakeScheduler();
+      phone.store = new Map(scheduler.store);
+      const stop = () => phone.calls.length === count;
+      const result = await reconcile(phone, wanted, { exact: true, stop });
+      expect(phone.calls).toEqual(order.slice(0, count));
+      expect(result.stopped).toBe(count < 4);
+    }
+  });
+
+  it('makes room for new ones at the far end', async () => {
+    const [a, b, c, d] = [0, 1, 2, 3].map((n) => request(`prayer:fajr:2026-03-1${n}`, n * 10));
+    const scheduler = new FakeScheduler();
+    await reconcile(scheduler, [b!, c!, d!], EXACT);
+    scheduler.calls = [];
+    const result = await reconcile(scheduler, [a!, b!], { exact: true, limit: 3 });
+    expect(scheduler.calls).toEqual([`cancel ${d!.id}`, `schedule ${a!.id}`, `cancel ${c!.id}`]);
+    expect(result).toMatchObject({ kept: [b!.id], cancelled: [d!.id, c!.id] });
+  });
+
+  describe('with an alert whose time has come', () => {
+    const a = request('prayer:dhuhr:2026-03-10', 0);
+    const next = request('prayer:asr:2026-03-10', 30);
+    const now = new Date(Date.UTC(2026, 2, 10, 12, 10));
+    const due = new Map([[a.id, a.fireAt.getTime()]]);
+    const clock = () => now.getTime();
+
+    it.each([
+      ['as it was', true],
+      ['after exact timing changed', false],
+    ])('leaves it to be delivered, neither cancelled nor set again, %s', async (_, exact) => {
+      const scheduler = new FakeScheduler();
+      await reconcile(scheduler, [a, next], { exact: true });
+      scheduler.calls = [];
+      const result = await reconcile(scheduler, [next], { exact, force: true, due });
+      expect(result.late).toEqual([a.id]);
+      expect(scheduler.calls).toEqual([`schedule ${next.id}`]);
+      expect(scheduler.requests.get(a.id)).toBe(a);
+    });
+
+    it.each([
+      ['set for a minute later, as after a move of some streets', 1, [a.id], []],
+      ['set for three minutes later', 3, [], [a.id]],
+    ])('goes by its time when %s', async (_, minutes, late, cancelled) => {
+      const scheduler = new FakeScheduler();
+      const old = { ...a, fireAt: new Date(a.fireAt.getTime() + minutes * 60_000) };
+      await reconcile(scheduler, [old], EXACT);
+      expect(await reconcile(scheduler, [next], { exact: true, due })).toMatchObject({
+        late,
+        cancelled,
+      });
+    });
+
+    it('cancels it once it is no longer due, or was turned off', async () => {
+      const scheduler = new FakeScheduler();
+      await reconcile(scheduler, [a], EXACT);
+      const result = await reconcile(scheduler, [], { exact: true, due: new Map() });
+      expect(result).toMatchObject({ cancelled: [a.id], late: [] });
+    });
+
+    it.each([
+      ['later', 30],
+      ['earlier', -5],
+    ])('cancels one still scheduled for %s than the settings now say', async (_, minute) => {
+      const scheduler = new FakeScheduler();
+      await reconcile(scheduler, [request(a.id, minute)], EXACT);
+      expect(await reconcile(scheduler, [], { exact: true, due })).toMatchObject({
+        cancelled: [a.id],
+        late: [],
+      });
+    });
+
+    it('does not set one whose time came since it was planned', async () => {
+      const scheduler = new FakeScheduler();
+      await reconcile(scheduler, [a], EXACT);
+      scheduler.calls = [];
+      const options = { exact: true, force: true, clock };
+      const result = await reconcile(scheduler, [a, next], options);
+      expect(result).toMatchObject({ late: [a.id], scheduled: [next.id] });
+      expect(scheduler.calls).toEqual([`schedule ${next.id}`]);
+
+      // Nor one that is not there, or that is still set for another time.
+      expect(await reconcile(new FakeScheduler(), [a], options)).toMatchObject({
+        late: [],
+        scheduled: [],
+      });
+      scheduler.store.set(a.id, signatureOf(request(a.id, 50), true));
+      expect((await reconcile(scheduler, [a, next], options)).cancelled).toEqual([a.id]);
+    });
+
+    it('moves it when the settings now say later', async () => {
+      const scheduler = new FakeScheduler();
+      await reconcile(scheduler, [a], EXACT);
+      const moved = request(a.id, 40);
+      const result = await reconcile(scheduler, [moved], { exact: true, due });
+      expect(result).toMatchObject({ scheduled: [a.id], late: [] });
+      expect(scheduler.requests.get(a.id)).toBe(moved);
+    });
   });
 
   it('sets the alarms again once exact timing is allowed', async () => {

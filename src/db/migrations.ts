@@ -97,3 +97,17 @@ export async function migrate(db: Database, migrations: Migration[] = MIGRATIONS
   }
   return currentVersion(db);
 }
+
+let last: Promise<unknown> = Promise.resolve();
+
+/**
+ * Migrates the app's database, for everything that opens it. The app and the
+ * background task can start side by side on one connection, where a second
+ * migration would land inside the first one's transaction. So they take turns:
+ * the later one waits, and finds nothing left to do, or tries again what failed.
+ */
+export function migrateOnce(db: Database): Promise<number> {
+  const run = last.then(() => migrate(db));
+  last = run.catch(() => undefined);
+  return run;
+}

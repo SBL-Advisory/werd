@@ -144,7 +144,7 @@ export const en: DeepStrings<Strings> = {
     reliabilityBody:
       'Android may delay notifications to save battery. These settings help them arrive on time.',
     reliabilityBodyIos:
-      'Werd schedules your alerts a week ahead on the phone. Open it at least once a week so they keep coming.',
+      'Werd schedules your alerts ahead on the phone: about 12 days of the five prayers, or 7 days with every alert on. Open it at least once a week so they keep coming.',
     permissionOn: 'Notifications are allowed.',
     permissionOff: 'Notifications are not allowed.',
     allow: 'Allow notifications',

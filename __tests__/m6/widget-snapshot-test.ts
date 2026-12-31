@@ -1,3 +1,4 @@
+import { HORIZON_DAYS } from '@/features/notifications/domain/plan';
 import { adhanProvider, PRAYER_NAMES } from '@/features/prayer/domain/prayer-calculation';
 import { widgetAppearance } from '@/features/widgets/domain/appearance';
 import {
@@ -62,9 +63,10 @@ function build(language: 'ar' | 'en', now = new Date('2026-12-12T10:00:00Z'), sh
 }
 
 describe('widget snapshot', () => {
-  it('holds yesterday and the coming week, each day from local midnight', () => {
+  it('holds yesterday and the days the alerts are planned for, each from local midnight', () => {
     const snapshot = build('en');
     expect(snapshot.version).toBe(WIDGET_SNAPSHOT_VERSION);
+    expect(WIDGET_DAYS).toBe(HORIZON_DAYS);
     expect(snapshot.days).toHaveLength(WIDGET_DAYS + 1);
     expect(snapshot.days[0]?.date).toBe('2026-12-11');
     expect(snapshot.days[1]?.date).toBe('2026-12-12');
