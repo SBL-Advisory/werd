@@ -49,6 +49,8 @@ export const en: DeepStrings<Strings> = {
       'Far from the equator, twilight may not end in summer, so Fajr and Isha are estimated by one of these rules.',
     adjustments: 'Adjust times',
     adjustmentsBody: 'Add or remove minutes to match your mosque timetable.',
+    ramadanIsha:
+      'In Ramadan, Isha is already set to 2 hours after Maghrib, as in the Umm al-Qura calendar, so add no minutes for it.',
     minutes: '{{value}} min',
     hijri: 'Hijri date',
     hijriBody: 'If the month began earlier or later where you live.',

@@ -6,6 +6,16 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.10] - 2026-12-30
+
+### Fixed
+
+- With the Umm al-Qura method, Isha in Ramadan is 2 hours after Maghrib; if you added 30 minutes to Isha yourself, set it back to 0 (#76)
+- Far from the equator, Isha no longer comes hours too early on a night or two in summer (#76)
+- In the far north, Asr is correct in winter and always between Dhuhr and Maghrib (#76)
+- In the far south, the automatic high latitude rule no longer puts Isha and Fajr at almost the same minute (#76)
+- A prayer is no longer shown as 1 minute away after its time has begun (#76)
+
 ## [1.1.9] - 2026-12-30
 
 ### Changed

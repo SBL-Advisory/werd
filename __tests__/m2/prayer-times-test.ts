@@ -4,13 +4,15 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { CalculationMethod } from 'adhan';
+
 import {
   adhanProvider,
   MAX_ADJUSTMENT_MINUTES,
   PRAYER_NAMES,
 } from '@/features/prayer/domain/prayer-calculation';
 import { prayerDay, secondsUntil } from '@/features/prayer/domain/schedule';
-import { zonedParts, type CalendarDate } from '@/features/prayer/domain/zoned-date';
+import { addDays, zonedParts, type CalendarDate } from '@/features/prayer/domain/zoned-date';
 import type { CalculationMethodId, HighLatitudeRule } from '@/features/prayer/domain/methods';
 import type { CalculationSettings, PrayerName, UserLocation } from '@/state/settings-types';
 
@@ -88,7 +90,7 @@ describe('published timetables', () => {
   const files = readdirSync(FIXTURES).filter((f) => f.endsWith('.json'));
 
   it('are all present', () => {
-    expect(files).toHaveLength(7);
+    expect(files).toHaveLength(8);
   });
 
   // The phone's own time zone must not change the result.
@@ -122,6 +124,56 @@ describe('published timetables', () => {
       });
     }
   }
+});
+
+describe('methods without a published timetable here', () => {
+  // The angles each authority uses, so that an adhan update cannot move them unseen.
+  it.each([
+    ['MuslimWorldLeague', 18, 17],
+    ['Egyptian', 19.5, 17.5],
+    ['Karachi', 18, 18],
+    ['NorthAmerica', 15, 15],
+  ] as const)('%s keeps its Fajr and Isha angles', (method, fajrAngle, ishaAngle) => {
+    expect(CalculationMethod[method]()).toMatchObject({ fajrAngle, ishaAngle, ishaInterval: 0 });
+  });
+});
+
+describe('Isha in Ramadan', () => {
+  const makkah = place(21.4225, 39.8262, 'Asia/Riyadh');
+  const minutesToIsha = (day: string, calc: CalculationSettings) => {
+    const schedule = adhanProvider.daily(makkah, date(day), calc);
+    return (timeOf(schedule, 'isha').getTime() - timeOf(schedule, 'maghrib').getTime()) / 60_000;
+  };
+
+  // Ramadan 1448 is 8 February to 8 March 2027 in the Umm al-Qura calendar.
+  it.each([
+    ['2027-02-07', 90],
+    ['2027-02-08', 120],
+    ['2027-02-21', 120],
+    ['2027-03-08', 120],
+    ['2027-03-09', 90],
+  ])('is by the Umm al-Qura timetable on %s: %i minutes after Maghrib', (day, minutes) => {
+    for (const deviceZone of ['UTC', 'Pacific/Kiritimati', 'America/Los_Angeles']) {
+      process.env.TZ = deviceZone;
+      expect(minutesToIsha(day, settings({ methodId: 'UmmAlQura' }))).toBe(minutes);
+    }
+  });
+
+  it('is 7:51 PM in Riyadh on 21 February 2027', () => {
+    const riyadh = place(24.7136, 46.6753, 'Asia/Riyadh');
+    const calc = settings({ methodId: 'UmmAlQura' });
+    const isha = timeOf(adhanProvider.daily(riyadh, date('2027-02-21'), calc), 'isha');
+    expect(localMinutes(isha, 'Asia/Riyadh')).toBe(clockMinutes('7:51 PM'));
+  });
+
+  it('is not changed for the other methods', () => {
+    expect(minutesToIsha('2027-02-21', settings({ methodId: 'Qatar' }))).toBe(90);
+  });
+
+  it('still takes the user minutes', () => {
+    const calc = settings({ methodId: 'UmmAlQura', adjustmentsMinutes: { isha: -30 } });
+    expect(minutesToIsha('2027-02-21', calc)).toBe(90);
+  });
 });
 
 describe('the next prayer', () => {
@@ -250,6 +302,117 @@ describe('high latitudes', () => {
     expect(timeOf(middle, 'isha').getTime()).not.toBe(timeOf(seventh, 'isha').getTime());
     expect(timeOf(middle, 'dhuhr').getTime()).toBe(timeOf(seventh, 'dhuhr').getTime());
   });
+
+  it('gives times on whole minutes', () => {
+    const london = place(51.5074, -0.1278, 'Europe/London');
+    const schedule = adhanProvider.daily(london, date('2026-06-21'), settings());
+    for (const { prayer, time } of schedule.times) {
+      expect([prayer, time && time.getTime() % 60_000]).toEqual([prayer, 0]);
+    }
+    // So a prayer is no longer "next" once the clock shows its minute.
+    for (const prayer of ['fajr', 'isha'] as const) {
+      const tick = new Date(Math.floor(timeOf(schedule, prayer).getTime() / 60_000) * 60_000);
+      const day = prayerDay(adhanProvider, london, settings(), tick);
+      expect(day.previous?.prayer).toBe(prayer);
+      expect(day.next?.prayer).not.toBe(prayer);
+    }
+  });
+
+  it('recommends the same rule in the far south as in the far north', () => {
+    const ushuaia = place(-54.8, -68.3, 'America/Argentina/Ushuaia');
+    const times = (calc: CalculationSettings) =>
+      adhanProvider.daily(ushuaia, date('2026-12-30'), calc).times;
+    expect(times(settings())).toEqual(times(settings({ highLatitudeRule: 'SeventhOfTheNight' })));
+    // Isha and the Fajr after it leave a night between them.
+    const isha = timeOf(adhanProvider.daily(ushuaia, date('2026-12-29'), settings()), 'isha');
+    const fajr = timeOf(adhanProvider.daily(ushuaia, date('2026-12-30'), settings()), 'fajr');
+    expect(fajr.getTime() - isha.getTime()).toBeGreaterThan(3 * 3_600_000);
+  });
+
+  it('keeps the middle of the night as the recommended rule nearer the equator', () => {
+    const wellington = place(-41.29, 174.78, 'Pacific/Auckland');
+    const times = (calc: CalculationSettings) =>
+      adhanProvider.daily(wellington, date('2026-12-30'), calc).times;
+    expect(times(settings())).toEqual(times(settings({ highLatitudeRule: 'MiddleOfTheNight' })));
+  });
+});
+
+describe('Asr where the sun stays low', () => {
+  const tromso = place(69.6496, 18.956, 'Europe/Oslo');
+  const murmansk = place(68.9792, 33.0925, 'Europe/Moscow');
+  const reykjavik = place(64.1355, -21.8954, 'Atlantic/Reykjavik');
+
+  const vernadsky = place(-65.25, -64.26, 'UTC');
+
+  // Worked out apart from the app: the sun's altitude from the PyEphem library or by
+  // Meeus' formulas, and the time it falls to the altitude of Asr's shadow.
+  it.each([
+    ['Tromso', tromso, '2027-01-25', '12:10 PM', '12:16 PM'],
+    ['Tromso', tromso, '2027-02-10', '12:55 PM', '1:14 PM'],
+    ['Tromso', tromso, '2027-04-10', '4:24 PM', '5:24 PM'],
+    ['Tromso', tromso, '2027-11-15', '11:46 AM', '11:53 AM'],
+    ['Murmansk', murmansk, '2027-01-20', '1:08 PM', '1:11 PM'],
+    ['Reykjavik', reykjavik, '2027-01-12', '2:12 PM', '2:26 PM'],
+    ['the far south', vernadsky, '2027-06-05', '4:35 PM', '4:42 PM'],
+    ['the far south', vernadsky, '2027-07-10', '4:45 PM', '4:54 PM'],
+  ])('is right in %s', (_, where, day, standard, hanafi) => {
+    for (const [asrMethod, want] of [
+      ['standard', standard],
+      ['hanafi', hanafi],
+    ] as const) {
+      const asr = timeOf(adhanProvider.daily(where, date(day), settings({ asrMethod })), 'asr');
+      const got = localMinutes(asr, where.timeZone);
+      expect([day, Math.abs(got - clockMinutes(want)) <= 1]).toEqual([day, true]);
+    }
+  });
+
+  // Moonsighting Committee adds 5 minutes to Dhuhr, which leaves Asr the least room.
+  it.each([
+    ['Tromso', 'MuslimWorldLeague', tromso],
+    ['Tromso', 'MoonsightingCommittee', tromso],
+    ['Murmansk', 'MuslimWorldLeague', murmansk],
+    ['Murmansk', 'MoonsightingCommittee', murmansk],
+  ] as const)('comes between Dhuhr and Maghrib on every day in %s (%s)', (_, methodId, where) => {
+    for (const asrMethod of ['standard', 'hanafi'] as const) {
+      const wrong: string[] = [];
+      let previous: number | null = null;
+      for (let i = 0; i < 365; i++) {
+        const day = addDays({ year: 2026, month: 7, day: 1 }, i);
+        const schedule = adhanProvider.daily(where, day, settings({ methodId, asrMethod }));
+        const [dhuhr, asr, maghrib] = (['dhuhr', 'asr', 'maghrib'] as const).map(
+          (prayer) => timeOf(schedule, prayer).getTime() / 60_000,
+        ) as [number, number, number];
+        // It also moves little from day to day against Dhuhr, polar night included.
+        const jumped = previous !== null && Math.abs(asr - dhuhr - previous) > 10;
+        if (!(dhuhr < asr && asr < maghrib) || jumped) wrong.push(JSON.stringify(day));
+        previous = asr - dhuhr;
+      }
+      expect(wrong).toEqual([]);
+    }
+  });
+
+  it('is rounded up where the method rounds up', () => {
+    // Singapore rounds up, Kuwait to the nearest minute; neither moves Asr.
+    const later = new Set<number>();
+    for (let i = 0; i < 30; i++) {
+      const day = addDays({ year: 2027, month: 2, day: 1 }, i);
+      const [up, nearest] = (['Singapore', 'Kuwait'] as const).map((methodId) =>
+        timeOf(adhanProvider.daily(reykjavik, day, settings({ methodId })), 'asr').getTime(),
+      ) as [number, number];
+      later.add((up - nearest) / 60_000);
+    }
+    expect([...later].sort()).toEqual([0, 1]);
+  });
+
+  it('takes the user minutes', () => {
+    const base = adhanProvider.daily(tromso, date('2026-12-01'), settings());
+    const moved = adhanProvider.daily(
+      tromso,
+      date('2026-12-01'),
+      settings({ adjustmentsMinutes: { dhuhr: 30, asr: 2 } }),
+    );
+    expect(timeOf(moved, 'asr').getTime() - timeOf(base, 'asr').getTime()).toBe(2 * 60_000);
+  });
 });
 
 describe('adjustments', () => {
@@ -277,5 +440,77 @@ describe('adjustments', () => {
     expect(timeOf(moved, 'asr').getTime() - timeOf(base, 'asr').getTime()).toBe(
       MAX_ADJUSTMENT_MINUTES * 60_000,
     );
+  });
+});
+
+describe('nights the sun only just reaches the angle of Isha or Fajr', () => {
+  const goslar = place(51.9042, 10.4277, 'Europe/Berlin');
+  const bearsden = place(55.9154, -4.3338, 'Europe/London');
+  const oslo = place(59.9139, 10.7522, 'Europe/Oslo');
+  const ushuaia = place(-54.8, -68.3, 'America/Argentina/Ushuaia');
+
+  // By the recommended rule: sunset and a seventh of the night.
+  it.each([
+    ['Goslar', 'MuslimWorldLeague', '2027-07-18', '10:36 PM', goslar],
+    ['Bearsden', 'MuslimWorldLeague', '2027-08-05', '10:27 PM', bearsden],
+    ['Oslo', 'Kuwait', '2027-08-20', '10:12 PM', oslo],
+    ['Oslo', 'Egyptian', '2027-08-20', '10:12 PM', oslo],
+  ] as const)('Isha in %s by %s on %s is at %s', (_, methodId, day, want, where) => {
+    const isha = timeOf(adhanProvider.daily(where, date(day), settings({ methodId })), 'isha');
+    expect(localMinutes(isha, where.timeZone)).toBe(clockMinutes(want));
+  });
+
+  it('Isha and Fajr are at the angle itself where the rule allows it', () => {
+    // From Meeus' formulas: the sun is 18 degrees down at 12:44 AM in London on
+    // the night of 21 July 2026, and at 1:57 AM in Ushuaia on 1 February 2027.
+    const calc = settings({ methodId: 'Karachi', highLatitudeRule: 'MiddleOfTheNight' });
+    const london = place(51.5074, -0.1278, 'Europe/London');
+    const isha = timeOf(adhanProvider.daily(london, date('2026-07-21'), calc), 'isha');
+    expect(localMinutes(isha, london.timeZone)).toBe(clockMinutes('12:44 AM'));
+    const fajr = timeOf(adhanProvider.daily(ushuaia, date('2027-02-01'), calc), 'fajr');
+    expect(localMinutes(fajr, ushuaia.timeZone)).toBe(clockMinutes('1:57 AM'));
+  });
+
+  const cities = [
+    ['Goslar', goslar],
+    ['Bearsden', bearsden],
+    ['Oslo', oslo],
+    ['Paris', place(48.8534, 2.3488, 'Europe/Paris')],
+    ['Berlin', place(52.52, 13.405, 'Europe/Berlin')],
+    ['Reykjavik', place(64.1355, -21.8954, 'Atlantic/Reykjavik')],
+    ['Ushuaia', ushuaia],
+    ['Punta Arenas', place(-53.1638, -70.9171, 'America/Punta_Arenas')],
+  ] as const;
+
+  it.each(cities)('Isha and Fajr move by minutes from day to day in %s', (_, where) => {
+    const jumps: string[] = [];
+    for (const methodId of ['MuslimWorldLeague', 'Egyptian', 'Singapore', 'Tehran'] as const) {
+      const previous = new Map<PrayerName, number>();
+      for (let i = 0; i < 366; i++) {
+        const day = addDays({ year: 2027, month: 1, day: 1 }, i);
+        const schedule = adhanProvider.daily(where, day, settings({ methodId }));
+        for (const prayer of ['fajr', 'isha'] as const) {
+          const time = timeOf(schedule, prayer).getTime() / 60_000 - i * 1440;
+          if (Math.abs(time - (previous.get(prayer) ?? time)) > 5) {
+            jumps.push(`${methodId} ${prayer} ${JSON.stringify(day)}`);
+          }
+          previous.set(prayer, time);
+        }
+        if (timeOf(schedule, 'isha') < timeOf(schedule, 'maghrib')) {
+          jumps.push(`${methodId} Isha before Maghrib ${JSON.stringify(day)}`);
+        }
+      }
+    }
+    expect(jumps).toEqual([]);
+  });
+
+  it("Tehran's Maghrib is right where the sun only just reaches its angle", () => {
+    // From Meeus' formulas: 132 minutes after sunset, not the 122 adhan gives.
+    const tromso = place(69.6496, 18.956, 'Europe/Oslo');
+    const at = (methodId: CalculationMethodId) => {
+      const calc = settings({ methodId, highLatitudeRule: 'MiddleOfTheNight' });
+      return timeOf(adhanProvider.daily(tromso, date('2027-05-03'), calc), 'maghrib').getTime();
+    };
+    expect((at('Tehran') - at('Kuwait')) / 60_000).toBe(132);
   });
 });
