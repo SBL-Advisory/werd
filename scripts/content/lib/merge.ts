@@ -34,6 +34,8 @@ export type Decisions = {
   reviewedVerseItems: string[];
   /** Counts taken from brackets that are not count notes, by stored ID. */
   bracketCounts: Record<string, number[]>;
+  /** Counts the owner set where the source has no bracket for one, by stored ID. 1 is one tap. */
+  ownerCounts: Record<string, number>;
 };
 
 /**
@@ -120,6 +122,8 @@ export type Review = {
    * often. It may speak of something else, so the owner decides.
    */
   possibleCounts: { id: string; where: 'text' | 'evidence' }[];
+  /** Counts in owner-counts.ts that answer no open question any more. Any fails the build. */
+  unmatchedOwnerCounts: string[];
   /** Brackets that say how often but are too long to be count notes. */
   longCountNotes: { id: string; words: number }[];
   incompleteEnglish: string[];
@@ -362,6 +366,7 @@ export function buildBundle(input: BuildInput): BuildResult {
     wrongBracketCounts: [],
     extraNumbers: [],
     possibleCounts: [],
+    unmatchedOwnerCounts: [],
     longCountNotes: [],
     incompleteEnglish: [],
     missingReferences: [],
@@ -375,6 +380,7 @@ export function buildBundle(input: BuildInput): BuildResult {
   const verseIndex = indexByOpening(quran);
   const annotations: Annotation[] = [];
   const items: Zikr[] = [];
+  const answeredCounts = new Set<string>();
 
   for (const group of groupList) {
     const id = group[0]!;
@@ -446,10 +452,17 @@ export function buildBundle(input: BuildInput): BuildResult {
       }
     }
     if (noteCount === null && !listed && marks.length === 0) {
-      if (mentionsTimes(arabic)) review.possibleCounts.push({ id, where: 'text' });
-      else if (dorarRow && mentionsTimes(dorarRow.text))
-        review.possibleCounts.push({ id, where: 'evidence' });
+      const where = mentionsTimes(arabic)
+        ? 'text'
+        : dorarRow && mentionsTimes(dorarRow.text)
+          ? 'evidence'
+          : null;
+      if (where && decisions.ownerCounts[id] !== undefined) answeredCounts.add(id);
+      else if (where) review.possibleCounts.push({ id, where });
     }
+    // One tap is what a zikr without a count asks for.
+    const ownerCount =
+      answeredCounts.has(id) && decisions.ownerCounts[id]! > 1 ? decisions.ownerCounts[id]! : null;
     const hisnMember = group.map((m) => hisnById.get(m)).find(Boolean);
 
     // English from Hisn, where it has one.
@@ -508,7 +521,7 @@ export function buildBundle(input: BuildInput): BuildResult {
       arabic,
       arabicSource: dorarRow ? 'dorar' : 'hisn',
       segments,
-      count: bracketCount ?? noteCount,
+      count: bracketCount ?? noteCount ?? ownerCount,
       english,
       evidence: dorarRow?.text.trim() ? dorarRow.text : null,
       references,
@@ -522,6 +535,10 @@ export function buildBundle(input: BuildInput): BuildResult {
   for (const [id, listed] of Object.entries(decisions.bracketCounts)) {
     if (!storedIds.has(id)) review.wrongBracketCounts.push({ id, listed, source: [] });
   }
+
+  review.unmatchedOwnerCounts = Object.keys(decisions.ownerCounts).filter(
+    (id) => !answeredCounts.has(id),
+  );
 
   // 7. Hisn items found only inside Dorar's evidence text, for review.
   const evidenceIndex = dorarAll

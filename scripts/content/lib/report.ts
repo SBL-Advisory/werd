@@ -100,6 +100,7 @@ export function renderReport(
   when: string,
   approvedSha256: string,
   bracketCounts: Record<string, number[]>,
+  ownerCounts: Record<string, number>,
 ): string {
   const out: string[] = [];
   const line = (s = ''): void => void out.push(s);
@@ -245,6 +246,12 @@ export function renderReport(
     line(`  - ${fullText(id, lookup)}`);
   }
   line();
+  line('Counts set by the owner (`src/content/owner-counts.ts`), where the source has no bracket:');
+  for (const [id, count] of Object.entries(ownerCounts)) {
+    line(`- ${where(id, lookup)}: ${count === 1 ? 'one tap' : count}`);
+    line(`  - ${fullText(id, lookup)}`);
+  }
+  line();
   line('Brackets that say how often but are too long to be a count note, shown as wording:');
   for (const n of review.longCountNotes) line(`- ${where(n.id, lookup)}: ${n.words} words`);
   line();
@@ -260,7 +267,7 @@ export function renderReport(
     '**To decide:** azkar whose own sentence says how often, while the counter asks for one tap. The',
   );
   line(
-    'source gives no bracket to take a count from, so a count here needs a change in the pipeline:',
+    'source gives no bracket to take a count from. Put the number the owner chose in `owner-counts.ts`, or 1:',
   );
   listPossible('text');
   line(

@@ -18,6 +18,7 @@ import {
   DISTINCT_PAIRS,
   REJECTED_MERGES,
 } from '../../src/content/merge-decisions';
+import { OWNER_COUNTS } from '../../src/content/owner-counts';
 import { SIGN_OFF } from '../../src/content/sign-off';
 import { CONFIRMED_VERSES, REVIEWED_VERSE_ITEMS } from '../../src/content/verses';
 import { readAnnotations, writeAnnotations } from './lib/annotations';
@@ -90,6 +91,7 @@ const { bundle, review, annotations, approvedSha256 } = buildBundle({
     confirmedVerses: CONFIRMED_VERSES,
     reviewedVerseItems: REVIEWED_VERSE_ITEMS,
     bracketCounts: BRACKET_COUNTS,
+    ownerCounts: OWNER_COUNTS,
   },
   collections: COLLECTION_SOURCES,
   annotations: committedAnnotations,
@@ -135,6 +137,14 @@ if (review.wrongBracketCounts.length > 0) {
             `'${c.id}' lists [${c.listed.join(', ')}], the source says [${c.source.join(', ')}]`,
         )
         .join('\n  '),
+  );
+}
+if (review.unmatchedOwnerCounts.length > 0) {
+  fail(
+    'src/content/owner-counts.ts sets a count for azkar that are not in the app, get their count from the\n' +
+      'source, or no longer say how often:\n  ' +
+      review.unmatchedOwnerCounts.join('\n  ') +
+      '\nFind out what changed in the sources or the decisions before touching the count.',
   );
 }
 if (review.staleAnnotations.length > 0) {
@@ -185,7 +195,15 @@ const lookup = {
 };
 writeFileSync(
   report,
-  renderReport(bundle, review, lookup, new Date().toISOString(), approvedSha256, BRACKET_COUNTS),
+  renderReport(
+    bundle,
+    review,
+    lookup,
+    new Date().toISOString(),
+    approvedSha256,
+    BRACKET_COUNTS,
+    OWNER_COUNTS,
+  ),
 );
 
 const pending = pendingReview(review);

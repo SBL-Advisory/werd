@@ -403,7 +403,7 @@ Issue #62, from `main`. The owner approved the mock in `docs/design/mock-subha/`
 - [x] The review report starts with what the owner has to decide
 - [x] No English text in the bundle, as it is not shown
 - [x] The licenses of the shipped libraries are in the app, made by `npm run licenses:build`
-- [ ] Owner: read section 0 and "To decide" of the report, decide, and sign off again. Until then no production build is made
+- [x] Owner: read section 0 and "To decide" of the report, decided, and signed off again (2026-12-31, #112)
 - [ ] Phone: the licenses screen in Arabic, and the counters of 33 and 100
 
 ### App shell, updates and React Compiler (#90)
