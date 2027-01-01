@@ -119,6 +119,7 @@ const noDecisions: Decisions = {
   confirmedVerses: {},
   reviewedVerseItems: [],
   bracketCounts: {},
+  ownerCounts: {},
 };
 
 function input(overrides: Partial<BuildInput> = {}): BuildInput {
@@ -654,7 +655,7 @@ describe('the grounds of a dispute', () => {
       hisn: new Map(hisnRows.map((r) => [r.id, r])),
       dorar: new Map(rows.map((r) => [r.id, r])),
     };
-    const report = renderReport(bundle, review, lookup, 'now', approvedSha256, {});
+    const report = renderReport(bundle, review, lookup, 'now', approvedSha256, {}, {});
     const places = ['#### dorar-21', '#### hisn-1-2', '#### dorar-22', '## Summary'].map((x) =>
       report.indexOf(x),
     );
@@ -694,21 +695,27 @@ describe('azkar that leave the app without a decision', () => {
 });
 
 describe('azkar that say how often without a bracket', () => {
-  it('are listed for the owner and left without a count', () => {
-    const rows = [...hisnRows, hisnRow(6, 1, 'نادى الجد حفيده ثلاث مرات قبل الغداء')];
-    const said = dorarRow(
-      30,
-      'باب الأذكار',
-      106,
-      '1- لعبت البنت في الحديقة',
-      'قال ((لعبت البنت في الحديقة)) سبع مرات',
-    );
-    const { bundle, review } = buildBundle(
+  const rows = [...hisnRows, hisnRow(6, 1, 'نادى الجد حفيده ثلاث مرات قبل الغداء')];
+  const said = dorarRow(
+    30,
+    'باب الأذكار',
+    106,
+    '1- لعبت البنت في الحديقة',
+    'قال ((لعبت البنت في الحديقة)) سبع مرات',
+  );
+  const build = (ownerCounts: Record<string, number>) =>
+    buildBundle(
       input({
         hisn: { file: 'hisn.csv', sha256: 'h', rows },
         dorar: { file: 'dorar.csv', sha256: 'd', rows: [...dorarRows, said] },
+        decisions: { ...noDecisions, ownerCounts },
       }),
     );
+  const countOf = (bundle: { items: { id: string; count: number | null }[] }, id: string) =>
+    bundle.items.find((i) => i.id === id)!.count;
+
+  it('are listed for the owner and left without a count', () => {
+    const { bundle, review } = build({});
     expect(review.possibleCounts).toEqual([
       { id: 'dorar-30', where: 'evidence' },
       { id: 'hisn-6-1', where: 'text' },
@@ -717,6 +724,32 @@ describe('azkar that say how often without a bracket', () => {
     for (const id of ['dorar-30', 'hisn-6-1']) {
       expect(bundle.items.find((i) => i.id === id)!.count).toBeNull();
     }
+  });
+
+  it('count as often as the owner decided, and are no longer asked about', () => {
+    const { bundle, review } = build({ 'dorar-30': 3, 'hisn-6-1': 100 });
+    expect(countOf(bundle, 'dorar-30')).toBe(3);
+    expect(countOf(bundle, 'hisn-6-1')).toBe(100);
+    expect(review.possibleCounts).toEqual([]);
+    expect(review.unmatchedOwnerCounts).toEqual([]);
+  });
+
+  it('stay at one tap without a count when the owner decided so', () => {
+    const { bundle, review } = build({ 'hisn-6-1': 1 });
+    expect(countOf(bundle, 'hisn-6-1')).toBeNull();
+    expect(review.possibleCounts).toEqual([{ id: 'dorar-30', where: 'evidence' }]);
+  });
+
+  it('need another approval when the owner changes a count', () => {
+    expect(build({ 'hisn-6-1': 3 }).approvedSha256).not.toBe(
+      build({ 'hisn-6-1': 7 }).approvedSha256,
+    );
+  });
+
+  it('reports a count for a zikr that raises no such question', () => {
+    const { bundle, review } = build({ 'hisn-1-1': 7, 'hisn-99-1': 3 });
+    expect(review.unmatchedOwnerCounts).toEqual(['hisn-1-1', 'hisn-99-1']);
+    expect(countOf(bundle, 'hisn-6-1')).toBeNull();
   });
 });
 

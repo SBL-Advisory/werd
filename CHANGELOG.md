@@ -6,6 +6,20 @@ Add each change under `Unreleased` in the pull request that makes it. `npm run v
 
 ## [Unreleased]
 
+## [1.1.28] - 2026-12-31
+
+### Added
+
+- Azkar that were left out are back after another review, among them three in the morning and evening list and one in the waking list (#112)
+
+### Changed
+
+- The counter asks for the number of times in eight more azkar whose text or evidence states it (#112)
+
+### Removed
+
+- One entry that named a kind of takbeer and held no zikr to read (#112)
+
 ## [1.1.27] - 2026-12-30
 
 ### Fixed
